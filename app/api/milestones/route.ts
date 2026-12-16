@@ -1,11 +1,8 @@
 import { NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
 import { clip } from "@/lib/guard";
 import { prisma } from "@/lib/prisma";
 
 export async function POST(request: Request) {
-  const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const key = clip(body?.key, 80);
   if (!key) return NextResponse.json({ error: "Missing milestone" }, { status: 400 });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { rememberedName } from "@/components/remembered-name";
 import { safeLink } from "@/lib/links";
 import type { ReviewCard } from "@/lib/review";
 import { formatShort, formatTimeCt } from "@/lib/time";
@@ -67,7 +68,7 @@ export function InboxBoard({ items: initial, initialKey }: { items: ReviewCard[]
     const response = await fetch(`/api/review/items/${encodeURIComponent(card.postKey)}/decision`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ decision, ...extra }),
+      body: JSON.stringify({ decision, label: rememberedName(), ...extra }),
     });
     const body = (await response.json().catch(() => null)) as { message?: string; error?: string; item?: ReviewCard } | null;
     setPending(false);
