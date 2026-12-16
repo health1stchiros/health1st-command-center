@@ -48,25 +48,25 @@ export async function bootstrap() {
       .map((entry) => entry.name)
       .sort();
     const goal = await client.query(`select to_regclass('public."Goal"') as goal`);
-    if (goal.rows[0]?.goal && done.size === 0) {
-      for (const name of folders) {
-        await client.query("insert into schema_migrations (name) values ($1) on conflict do nothing", [name]);
-        console.log(`bootstrap: ${name} already present`);
-      }
-    } else {
-      for (const name of folders) {
-        if (done.has(name)) continue;
-        const sql = await readFile(path.join(migrationsDir, name, "migration.sql"), "utf8");
-        await client.query("begin");
-        try {
-          await client.query(sql);
-          await client.query("insert into schema_migrations (name) values ($1)", [name]);
-          await client.query("commit");
-          console.log(`bootstrap: applied ${name}`);
-        } catch (error) {
-          await client.query("rollback");
-          throw error;
-        }
+    const applied = new Set(done);
+    const init = folders.find((name) => name.endsWith("_init"));
+    if (init && goal.rows[0]?.goal && !applied.has(init)) {
+      await client.query("insert into schema_migrations (name) values ($1) on conflict do nothing", [init]);
+      applied.add(init);
+      console.log(`bootstrap: ${init} already present`);
+    }
+    for (const name of folders) {
+      if (applied.has(name)) continue;
+      const sql = await readFile(path.join(migrationsDir, name, "migration.sql"), "utf8");
+      await client.query("begin");
+      try {
+        await client.query(sql);
+        await client.query("insert into schema_migrations (name) values ($1)", [name]);
+        await client.query("commit");
+        console.log(`bootstrap: applied ${name}`);
+      } catch (error) {
+        await client.query("rollback");
+        throw error;
       }
     }
 

@@ -184,7 +184,7 @@ export function InboxBoard({ items: initial, initialKey }: { items: ReviewCard[]
               .join(" · ")}
           </p>
           <div className="mt-3 flex h-36 items-center justify-center rounded-3xl bg-soft text-sm text-muted">
-            {card.media[0] ? "Media attached" : "Sample · no clinic photo yet"}
+            {card.media[0] ? "Media attached" : card.isSample ? "Sample · no clinic photo yet" : "Photo not attached yet. See the photo notes."}
           </div>
           {card.hook ? <p className="mt-3 text-sm font-semibold">Hook: {card.hook}</p> : null}
           {card.caption ? (
