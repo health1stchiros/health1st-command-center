@@ -1,4 +1,14 @@
 import { GHL_LOCATION_ID } from "./clinic";
+import {
+  DR_GINA_TAG,
+  FRONT_DESK_TAG,
+  IG_FIRST_TAG,
+  IG_FIRST_TAG_ID,
+  assembleFollowUps,
+  type FollowUp,
+  type FollowUpPerson,
+  type FollowUpTask,
+} from "./follow-ups";
 import { addIsoDays, mondayOnOrBefore, todayChicago } from "./time";
 
 const BASE = "https://services.leadconnectorhq.com";
@@ -23,6 +33,13 @@ export type GhlSnapshot = {
   errors: string[];
 };
 
+export type GhlFollowUps = {
+  configured: boolean;
+  frontDesk: FollowUp[];
+  drGina: FollowUp[];
+  note: string | null;
+};
+
 const EMPTY: GhlSnapshot = {
   configured: false,
   locationId: GHL_LOCATION_ID,
@@ -33,7 +50,15 @@ const EMPTY: GhlSnapshot = {
   errors: [],
 };
 
+const EMPTY_FOLLOW_UPS: GhlFollowUps = {
+  configured: false,
+  frontDesk: [],
+  drGina: [],
+  note: "These lists stay empty until the GoHighLevel key is added.",
+};
+
 let cache: { at: number; value: GhlSnapshot } | null = null;
+let followCache: { at: number; value: GhlFollowUps } | null = null;
 
 export async function readGhl(): Promise<GhlSnapshot> {
   const key = process.env.GHL_API_KEY?.trim() ?? "";
@@ -74,7 +99,47 @@ export async function readGhl(): Promise<GhlSnapshot> {
   return snapshot;
 }
 
-async function ghl(key: string, path: string, init?: RequestInit): Promise<{ status: number; json: unknown } | { error: string }> {
+/** Open tasks and action-tag contacts. Nothing from this call is written to the database. */
+export async function readFollowUps(): Promise<GhlFollowUps> {
+  const key = process.env.GHL_API_KEY?.trim() ?? "";
+  if (!key) return { ...EMPTY_FOLLOW_UPS };
+  if (followCache && Date.now() - followCache.at < 2 * 60 * 1000) return followCache.value;
+
+  const [igFirst, igFirstId, frontTag, ginaTag, tasks] = await Promise.all([
+    searchTagged(key, IG_FIRST_TAG),
+    searchTagged(key, IG_FIRST_TAG_ID),
+    searchTagged(key, FRONT_DESK_TAG),
+    searchTagged(key, DR_GINA_TAG),
+    searchOpenTasks(key),
+  ]);
+
+  const people = [...igFirst.people, ...igFirstId.people, ...frontTag.people, ...ginaTag.people];
+  const known = new Set(people.map((person) => person.id));
+  const missing: string[] = [];
+  for (const task of tasks.tasks) {
+    if (!task.contactId || task.contact || known.has(task.contactId) || missing.includes(task.contactId)) continue;
+    missing.push(task.contactId);
+    if (missing.length >= 25) break;
+  }
+  people.push(...(await lookupNames(key, missing)));
+
+  const assembled = assembleFollowUps(people, tasks.tasks);
+  const tagError = [igFirst, igFirstId, frontTag, ginaTag].find((item) => item.error)?.error ?? null;
+  const note =
+    tasks.error && tagError
+      ? "Open tasks and action tags could not be read."
+      : (tasks.error ?? tagError);
+  const value: GhlFollowUps = {
+    configured: true,
+    frontDesk: assembled.frontDesk,
+    drGina: assembled.drGina,
+    note,
+  };
+  followCache = { at: Date.now(), value };
+  return value;
+}
+
+async function ghl(key: string, path: string, init?: RequestInit): Promise<{ status: number; json: unknown } | { error: string; status?: number }> {
   try {
     const response = await fetch(`${BASE}${path}`, {
       ...init,
@@ -89,7 +154,7 @@ async function ghl(key: string, path: string, init?: RequestInit): Promise<{ sta
       signal: AbortSignal.timeout(8000),
     });
     const json = await response.json().catch(() => null);
-    if (!response.ok) return { error: `GoHighLevel returned ${response.status} for ${path.split("?")[0]}.` };
+    if (!response.ok) return { error: `GoHighLevel returned ${response.status} for ${path.split("?")[0]}.`, status: response.status };
     return { status: response.status, json };
   } catch {
     return { error: "Could not reach GoHighLevel." };
@@ -176,4 +241,85 @@ function readTotal(value: unknown): number | null {
 function asRecord(value: unknown): Record<string, unknown> | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   return value as Record<string, unknown>;
+}
+
+function slimPerson(value: unknown): FollowUpPerson | null {
+  const row = asRecord(value);
+  if (!row) return null;
+  const id = typeof row.id === "string" ? row.id : "";
+  if (!id) return null;
+  const tags = Array.isArray(row.tags) ? row.tags.filter((tag): tag is string => typeof tag === "string") : [];
+  const date = typeof row.dateUpdated === "string" ? row.dateUpdated : typeof row.dateAdded === "string" ? row.dateAdded : null;
+  return {
+    id,
+    first: typeof row.firstName === "string" ? row.firstName : null,
+    last: typeof row.lastName === "string" ? row.lastName : null,
+    tags,
+    date,
+  };
+}
+
+async function searchTagged(key: string, tag: string): Promise<{ people: FollowUpPerson[]; error: string | null }> {
+  const result = await ghl(key, "/contacts/search", {
+    method: "POST",
+    body: JSON.stringify({
+      locationId: GHL_LOCATION_ID,
+      pageLimit: 25,
+      filters: [{ field: "tags", operator: "eq", value: tag }],
+    }),
+  });
+  // A missing tag, or a filter this location does not accept, is an empty list.
+  if ("error" in result) {
+    if (result.status === 400 || result.status === 404 || result.status === 422) return { people: [], error: null };
+    return { people: [], error: "Action tags could not be read." };
+  }
+  const record = asRecord(result.json);
+  const rows = Array.isArray(record?.contacts) ? record.contacts : [];
+  return { people: rows.map(slimPerson).filter((person): person is FollowUpPerson => Boolean(person)), error: null };
+}
+
+async function searchOpenTasks(key: string): Promise<{ tasks: FollowUpTask[]; error: string | null }> {
+  const result = await ghl(key, `/locations/${encodeURIComponent(GHL_LOCATION_ID)}/tasks/search`, {
+    method: "POST",
+    body: JSON.stringify({ completed: false, limit: 40, skip: 0 }),
+  });
+  if ("error" in result) {
+    if (result.status === 400 || result.status === 404 || result.status === 422) return { tasks: [], error: null };
+    return { tasks: [], error: "Open tasks could not be read. Tagged contacts are still listed." };
+  }
+  const record = asRecord(result.json);
+  const rows = Array.isArray(record?.tasks) ? record.tasks : [];
+  const tasks: FollowUpTask[] = [];
+  for (const value of rows) {
+    const row = asRecord(value);
+    if (!row || row.completed === true) continue;
+    const contactRow = asRecord(row.contact);
+    const contact = contactRow ? slimPerson(contactRow) : null;
+    tasks.push({
+      title: typeof row.title === "string" ? row.title : null,
+      dueDate: typeof row.dueDate === "string" ? row.dueDate : null,
+      contactId: typeof row.contactId === "string" ? row.contactId : contact?.id ?? null,
+      contact: contact ? { first: contact.first, last: contact.last, tags: contact.tags, date: contact.date } : null,
+    });
+  }
+  return { tasks, error: null };
+}
+
+async function lookupNames(key: string, ids: string[]): Promise<FollowUpPerson[]> {
+  const people: FollowUpPerson[] = [];
+  for (let i = 0; i < ids.length; i += 5) {
+    const batch = ids.slice(i, i + 5);
+    const found = await Promise.all(
+      batch.map(async (id) => {
+        const result = await ghl(key, `/contacts/${encodeURIComponent(id)}`);
+        if ("error" in result) return null;
+        const record = asRecord(result.json);
+        return slimPerson(record?.contact ?? record);
+      }),
+    );
+    for (const person of found) {
+      if (person) people.push(person);
+    }
+  }
+  return people;
 }

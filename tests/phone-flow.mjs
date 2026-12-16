@@ -44,6 +44,11 @@ try {
   await page.getByTestId("staff-password").fill(env.STAFF_PASSWORD);
   await page.getByTestId("sign-in-submit").click();
   await page.waitForSelector("[data-testid=today-inbox]");
+  const desk = await page.getByTestId("needs-front-desk").innerText();
+  if (!desk.includes("Needs front desk")) fail(`front desk list missing: ${desk}`);
+  if (!desk.includes("GoHighLevel")) fail(`front desk list should explain the missing key: ${desk}`);
+  const gina = await page.getByTestId("needs-dr-gina").innerText();
+  if (!gina.includes("Needs Dr. Gina")) fail(`dr gina list missing: ${gina}`);
   await page.screenshot({ path: `${shots}/today-phone.png` });
   const headline = await page.getByTestId("today-headline").innerText();
   if (!headline.includes("80,000")) fail(`today headline missing sample goal: ${headline}`);
@@ -120,6 +125,11 @@ try {
 
 try {
   await page.setViewportSize({ width: 360, height: 700 });
+  await page.goto(`${base}/today`, { waitUntil: "domcontentloaded" });
+  await page.waitForSelector("[data-testid=needs-front-desk]");
+  const todayOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 2);
+  if (todayOverflow) fail("today overflows at 360px");
+  await page.screenshot({ path: `${shots}/today-narrow.png` });
   await page.goto(`${base}/grow`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector("[data-testid=grow-headline]");
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 2);

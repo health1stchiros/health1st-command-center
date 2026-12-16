@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { FollowUpLists } from "@/components/follow-up-lists";
 import { PageHeader } from "@/components/page-header";
 import { SwipeDeck } from "@/components/swipe-deck";
 import { getSession } from "@/lib/auth";
+import { readFollowUps } from "@/lib/ghl";
 import { prisma } from "@/lib/prisma";
 import { countNeedsReview, listCards } from "@/lib/review";
 import { buildStand, type GoalRow, type MilestoneRow, type WeekRow } from "@/lib/stand";
@@ -12,7 +14,7 @@ export const metadata = { title: "Today" };
 export default async function TodayPage() {
   const session = await getSession();
   const today = todayChicago();
-  const [waitingCount, openQuestions, cards, briefing, weeks, goals, milestones] = await Promise.all([
+  const [waitingCount, openQuestions, cards, briefing, weeks, goals, milestones, followUps] = await Promise.all([
     countNeedsReview(),
     prisma.reviewItem.count({ where: { itemType: "question", currentStatus: "needs_review", incomplete: false } }),
     listCards(),
@@ -20,6 +22,7 @@ export default async function TodayPage() {
     prisma.weekStat.findMany(),
     prisma.goal.findMany({ orderBy: { title: "asc" } }),
     prisma.milestone.findMany(),
+    readFollowUps(),
   ]);
   const stale = cards.filter((card) => {
     if (card.currentStatus !== "approved" || !card.approvedAt) return false;
@@ -50,6 +53,7 @@ export default async function TodayPage() {
     <>
       <PageHeader eyebrow={formatLong(today)} title="Today" subtitle={`${greeting()}, ${firstName}. The clinic's day, not a personal briefing.`} />
       {briefing?.isSample ? <p className="mb-3 rounded-2xl bg-butter px-3 py-2 text-xs font-semibold">Sample plan. Not a live clinic briefing.</p> : null}
+      <FollowUpLists data={followUps} />
       <Link href="/inbox" className="mb-3 block rounded-card bg-butter p-4 shadow-card" data-testid="today-inbox">
         <p className="font-serif text-2xl">{waitingCount ? `${waitingCount} waiting for you` : "Inbox is clear"}</p>
         <p className="mt-1 text-sm">{openQuestions ? `${openQuestions} open question${openQuestions === 1 ? "" : "s"}` : "No open questions"}</p>

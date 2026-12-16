@@ -30,7 +30,7 @@ The page sends `Content-Security-Policy: frame-ancestors` for:
 
 There is no `X-Frame-Options` header, so those sites can embed the app. In production the session cookie is `SameSite=None; Secure; Partitioned` so it can persist inside the iframe.
 
-GoHighLevel is read-only. Set `GHL_API_KEY` to a private integration token for location `fTFGd5okuF0iXd8mkQje`. Until that key exists, Grow and Plan use manual totals and sample content. The app requests contact counts, open-opportunity counts, and Social Planner posts. It does not write to GoHighLevel and it does not save contact records.
+GoHighLevel is read-only. Set `GHL_API_KEY` to a private integration token for location `fTFGd5okuF0iXd8mkQje`. Until that key exists, Grow and Plan use manual totals and sample content, and the Today lists stay empty. The app requests contact counts, open-opportunity counts, Social Planner posts, open tasks, and contacts carrying the tags `ig-first` (id `XfGF2FkeHVOc2rNzbSiv`), `needs-front-desk`, and `needs-dr-gina`. A tag that is not in the location yet leaves that list empty. The dashboard shows a first name, last initial, reason, and date only. It does not write to GoHighLevel and it does not save contact records.
 
 ## What is sample
 

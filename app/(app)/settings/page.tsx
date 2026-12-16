@@ -79,7 +79,9 @@ export default async function SettingsPage() {
           Paste the public app URL ending in <span className="font-semibold">/today</span> into the Custom Menu Link. This build allows framing from {FRAME_ANCESTORS.join(", ")}.
         </p>
         <p className="mt-2 text-sm">Location id {GHL_LOCATION_ID}. Private integration key: {ghlOn ? "saved on the server" : "not added"}.</p>
-        <p className="mt-2 text-sm text-muted">Read-only. Contact records are not stored. Counts and Social Planner previews are requested live.</p>
+        <p className="mt-2 text-sm text-muted">
+          Read-only. Today lists open tasks and contacts tagged ig-first, needs-front-desk, or needs-dr-gina. The screen shows a first name, last initial, reason, and date. Contact records are not stored.
+        </p>
       </section>
       <section className="mb-3 rounded-card border border-line bg-card p-4">
         <h2 className="font-serif text-2xl">Yearly calendar</h2>
