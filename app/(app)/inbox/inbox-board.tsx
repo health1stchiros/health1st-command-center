@@ -180,25 +180,42 @@ export function InboxBoard({ items: initial, initialKey }: { items: ReviewCard[]
             {card.title}
           </h2>
           <p className="mt-1 text-sm text-muted">
-            {[card.platforms.join(" · "), card.plannedDate ? formatShort(card.plannedDate) : null, formatTimeCt(card.plannedTimeCt)]
+            {[card.format ? `Format: ${card.format}` : null, card.platforms.join(" · "), card.plannedDate ? formatShort(card.plannedDate) : null, formatTimeCt(card.plannedTimeCt)]
               .filter(Boolean)
               .join(" · ")}
           </p>
+          {card.badges.length > 0 ? (
+            <div className="mt-3 flex flex-wrap gap-1">
+              {card.badges.map((badge) => (
+                <span key={badge} className="rounded-full bg-butter px-3 py-1 text-xs font-semibold">
+                  {badge}
+                </span>
+              ))}
+            </div>
+          ) : null}
           <div className="mt-3 flex h-36 items-center justify-center rounded-3xl bg-soft text-sm text-muted">
             {card.media[0] ? "Media attached" : card.isSample ? "Sample · no clinic photo yet" : "Photo not attached yet. See the photo notes."}
           </div>
           {card.hook ? <p className="mt-3 text-sm font-semibold">Hook: {card.hook}</p> : null}
           {card.caption ? (
-            <details className="mt-2">
-              <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">Read full caption</summary>
+            <details className="mt-2" open>
+              <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">Full caption</summary>
               <p className="whitespace-pre-wrap text-sm leading-6">{card.caption}</p>
             </details>
           ) : null}
-          {card.script || card.voiceoverScript ? (
+          {card.cta ? <p className="mt-2 text-sm"><span className="font-semibold">CTA: </span>{card.cta}</p> : null}
+          {card.hashtags ? <p className="mt-2 text-sm leading-6"><span className="font-semibold">Hashtags: </span>{card.hashtags}</p> : null}
+          {card.audioNote ? <p className="mt-2 text-sm leading-6"><span className="font-semibold">Audio: </span>{card.audioNote}</p> : null}
+          {card.googleCopy ? (
+            <details className="mt-2">
+              <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">Google Business version</summary>
+              <p className="whitespace-pre-wrap text-sm leading-6">{card.googleCopy}</p>
+            </details>
+          ) : null}
+          {card.script ? (
             <details className="mt-1">
-              <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">Read script</summary>
-              <p className="whitespace-pre-wrap text-sm leading-6">{card.script || card.voiceoverScript}</p>
-              <p className="mt-2 text-xs text-muted">The camera teleprompter is not in this version. The script stays on the card and is never recorded here.</p>
+              <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">Slides</summary>
+              <p className="whitespace-pre-wrap text-sm leading-6">{card.script}</p>
             </details>
           ) : null}
           {card.needsVoiceover ? (
@@ -216,8 +233,13 @@ export function InboxBoard({ items: initial, initialKey }: { items: ReviewCard[]
             </a>
           ) : null}
           {linkHref ? (
-            <a className="mt-1 block text-sm font-semibold text-accent-deep" href={linkHref} target="_blank" rel="noreferrer">
-              Open link
+            <a className="mt-2 inline-flex min-h-11 items-center rounded-full bg-accent px-4 text-sm font-semibold text-white" href={linkHref} target="_blank" rel="noreferrer">
+              {linkHref.includes("canva.com") ? "Open in Canva" : "Open link"}
+            </a>
+          ) : null}
+          {card.canvaAlt ? (
+            <a className="mt-2 ml-2 inline-flex min-h-11 items-center rounded-full border border-line px-4 text-sm font-semibold" href={card.canvaAlt} target="_blank" rel="noreferrer">
+              Alt design in Canva
             </a>
           ) : null}
           {progressLabel(card) ? (

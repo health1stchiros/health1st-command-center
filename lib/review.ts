@@ -34,6 +34,12 @@ export type ReviewCard = {
   progressNote: string | null;
   scheduledFor: string | null;
   link: string | null;
+  cta: string | null;
+  hashtags: string | null;
+  audioNote: string | null;
+  googleCopy: string | null;
+  badges: string[];
+  canvaAlt: string | null;
   isSample: boolean;
   complianceHold: boolean;
   teamUpdated: boolean;
@@ -74,6 +80,12 @@ export function toCard(item: ReviewItem): ReviewCard {
     progressNote: item.progressNote,
     scheduledFor: item.scheduledFor,
     link: safeLink(item.link),
+    cta: item.cta,
+    hashtags: item.hashtags,
+    audioNote: item.audioNote,
+    googleCopy: item.googleCopy,
+    badges: parseStringArray(item.badges ?? "[]"),
+    canvaAlt: safeLink(item.canvaAlt),
     isSample: item.isSample,
     complianceHold: item.complianceHold,
     teamUpdated: item.teamUpdated,
