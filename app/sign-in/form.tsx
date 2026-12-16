@@ -41,11 +41,13 @@ export function SignInForm({ configured }: { configured: boolean }) {
   return (
     <form onSubmit={onSubmit} data-hydrated={ready ? "yes" : "no"} className="mt-6 flex flex-col gap-3">
       <label className="text-sm font-semibold" htmlFor="name">
-        Your name
-        <input id="name" name="name" data-testid="staff-name" autoComplete="name" placeholder="So decisions show who made them" className="mt-1 w-full min-h-11 rounded-2xl border border-line bg-card px-3" />
+        Name on decisions
+        <span className="mt-1 block text-sm font-normal leading-5 text-muted">A label only. It is not an account, and it is not checked.</span>
+        <input id="name" name="name" data-testid="staff-name" autoComplete="name" placeholder="Shown on approvals" className="mt-1 w-full min-h-11 rounded-2xl border border-line bg-card px-3" />
       </label>
       <label className="text-sm font-semibold" htmlFor="password">
         Staff password
+        <span className="mt-1 block text-sm font-normal leading-5 text-muted">The shared password is the only way in.</span>
         <input id="password" name="password" type="password" required data-testid="staff-password" autoComplete="current-password" className="mt-1 w-full min-h-11 rounded-2xl border border-line bg-card px-3" />
       </label>
       {error ? (

@@ -1,16 +1,98 @@
-import { execSync } from "child_process";
-import { createRequire } from "module";
+import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { readdir, readFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import pg from "pg";
 
-const require = createRequire(import.meta.url);
-const { PrismaClient } = require("@prisma/client");
+const here = path.dirname(fileURLToPath(import.meta.url));
 
-const url = process.env.DATABASE_URL ?? "";
-if (url.startsWith("postgres")) {
-  execSync("prisma migrate deploy", { stdio: "inherit" });
-  const prisma = new PrismaClient();
-  const goals = await prisma.goal.count();
-  await prisma.$disconnect();
-  if (goals === 0) {
-    execSync("tsx prisma/seed.ts", { stdio: "inherit" });
+function projectRoot() {
+  const candidates = [path.resolve(here, ".."), process.cwd(), path.resolve(process.cwd(), "..")];
+  for (const dir of candidates) {
+    if (existsSync(path.join(dir, "prisma/migrations")) && existsSync(path.join(dir, "package.json"))) return dir;
   }
+  return path.resolve(here, "..");
+}
+
+function databaseUrl() {
+  return process.env.DATABASE_URL_UNPOOLED?.trim() || process.env.DATABASE_URL?.trim() || "";
+}
+
+function safeError(error) {
+  const message = error instanceof Error ? error.message : "database bootstrap failed";
+  return message.replace(/postgres(?:ql)?:\/\/\S+/gi, "postgres://redacted");
+}
+
+export async function bootstrap() {
+  const url = databaseUrl();
+  if (!url.startsWith("postgres")) {
+    console.log("bootstrap: no database url, skipping");
+    return;
+  }
+
+  const root = projectRoot();
+  const client = new pg.Client({ connectionString: url });
+  await client.connect();
+  try {
+    await client.query("set lock_timeout = '60s'");
+    await client.query("select pg_advisory_lock(7272741)");
+    await client.query(
+      "create table if not exists schema_migrations (name text primary key, applied_at timestamptz not null default now())",
+    );
+    const done = new Set((await client.query("select name from schema_migrations")).rows.map((row) => row.name));
+    const migrationsDir = path.join(root, "prisma/migrations");
+    const folders = (await readdir(migrationsDir, { withFileTypes: true }))
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort();
+    const goal = await client.query(`select to_regclass('public."Goal"') as goal`);
+    if (goal.rows[0]?.goal && done.size === 0) {
+      for (const name of folders) {
+        await client.query("insert into schema_migrations (name) values ($1) on conflict do nothing", [name]);
+        console.log(`bootstrap: ${name} already present`);
+      }
+    } else {
+      for (const name of folders) {
+        if (done.has(name)) continue;
+        const sql = await readFile(path.join(migrationsDir, name, "migration.sql"), "utf8");
+        await client.query("begin");
+        try {
+          await client.query(sql);
+          await client.query("insert into schema_migrations (name) values ($1)", [name]);
+          await client.query("commit");
+          console.log(`bootstrap: applied ${name}`);
+        } catch (error) {
+          await client.query("rollback");
+          throw error;
+        }
+      }
+    }
+
+    const goals = await client.query(`select count(*)::int as n from "Goal"`);
+    if (goals.rows[0].n === 0) seed(root);
+  } finally {
+    await client.query("select pg_advisory_unlock(7272741)").catch(() => undefined);
+    await client.end();
+  }
+}
+
+function seed(root) {
+  const require = createRequire(path.join(root, "package.json"));
+  const tsx = require.resolve("tsx/cli");
+  execFileSync(process.execPath, [tsx, path.join(root, "prisma/seed.ts")], {
+    cwd: root,
+    stdio: "inherit",
+    env: process.env,
+  });
+  console.log("bootstrap: seeded sample rows");
+}
+
+const isDirectRun = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isDirectRun) {
+  bootstrap().catch((error) => {
+    console.error("bootstrap:", safeError(error));
+    process.exit(1);
+  });
 }

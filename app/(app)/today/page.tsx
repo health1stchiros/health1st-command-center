@@ -7,6 +7,7 @@ import { readFollowUps } from "@/lib/ghl";
 import { prisma } from "@/lib/prisma";
 import { countNeedsReview, listCards } from "@/lib/review";
 import { buildStand, type GoalRow, type MilestoneRow, type WeekRow } from "@/lib/stand";
+import { safeLink } from "@/lib/links";
 import { ageLabel, formatLong, formatShort, formatTimeCt, greeting, mondayOnOrBefore, todayChicago } from "@/lib/time";
 
 export const metadata = { title: "Today" };
@@ -121,7 +122,8 @@ function parseList(value: string | null | undefined): { text: string; url?: stri
       if (!item || typeof item !== "object") continue;
       const row = item as { text?: unknown; url?: unknown };
       if (typeof row.text !== "string") continue;
-      items.push({ text: row.text, url: typeof row.url === "string" ? row.url : undefined });
+      const url = typeof row.url === "string" ? safeLink(row.url) : null;
+      items.push({ text: row.text, url: url ?? undefined });
     }
     return items;
   } catch {

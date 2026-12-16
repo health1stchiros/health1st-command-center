@@ -1,6 +1,7 @@
 import type { ReviewItem } from "@prisma/client";
 import { prisma } from "./prisma";
 import { clip } from "./guard";
+import { safeLink } from "./links";
 
 export type ReviewCard = {
   postKey: string;
@@ -59,20 +60,20 @@ export function toCard(item: ReviewItem): ReviewCard {
     options: parseStringArray(item.optionsJson),
     currentStatus: item.currentStatus,
     destination: item.destination,
-    originalTakeUrl: item.originalTakeUrl,
+    originalTakeUrl: safeLink(item.originalTakeUrl),
     needsVoiceover: item.needsVoiceover,
     voiceoverNote: item.voiceoverNote,
     voiceoverScript: item.voiceoverScript,
     ownerAgent: item.ownerAgent,
     assignee: item.assignee,
-    previewUrl: item.previewUrl,
+    previewUrl: safeLink(item.previewUrl),
     media: parseMedia(item.mediaJson),
     missingReason: item.missingReason,
     incomplete: item.incomplete,
     progress: item.progress,
     progressNote: item.progressNote,
     scheduledFor: item.scheduledFor,
-    link: item.link,
+    link: safeLink(item.link),
     isSample: item.isSample,
     complianceHold: item.complianceHold,
     teamUpdated: item.teamUpdated,
@@ -112,6 +113,14 @@ export async function upsertReviewItem(body: Body) {
   const postKey = clip(body.post_key, 120);
   if (!postKey) return { error: "post_key is required", status: 400 as const };
   const existing = await prisma.reviewItem.findUnique({ where: { postKey } });
+  const originalTake = takeLink(body, "original_take_url", existing?.originalTakeUrl ?? null);
+  if ("error" in originalTake) return { error: originalTake.error, status: 400 as const };
+  const preview = takeLink(body, "preview_url", existing?.previewUrl ?? null);
+  if ("error" in preview) return { error: preview.error, status: 400 as const };
+  const link = takeLink(body, "link", existing?.link ?? null);
+  if ("error" in link) return { error: link.error, status: 400 as const };
+  const mediaResult = mediaFrom(body);
+  if (mediaResult && "error" in mediaResult) return { error: mediaResult.error, status: 400 as const };
   const keys = Object.keys(body);
   const progressKeys = new Set(["post_key", "progress", "progress_note", "scheduled_for", "link"]);
   const progressOnly = Boolean(existing && body.progress && keys.every((key) => progressKeys.has(key)));
@@ -126,7 +135,7 @@ export async function upsertReviewItem(body: Body) {
         progress,
         progressNote: body.progress_note != null ? clip(body.progress_note, 500) : existing.progressNote,
         scheduledFor: body.scheduled_for != null ? clip(body.scheduled_for, 80) : existing.scheduledFor,
-        link: body.link != null ? clip(body.link, 500) : existing.link,
+        link: link.value,
       },
     });
     return { item: toCard(item), status: 200 as const };
@@ -141,7 +150,7 @@ export async function upsertReviewItem(body: Body) {
   const incomingVersion = body.version != null ? Number(body.version) : null;
   const versionBump = Boolean(existing && incomingVersion != null && incomingVersion > existing.version);
   const platforms = asStringArray(body.platforms) ?? (existing ? parseStringArray(existing.platforms) : []);
-  const media = mediaFrom(body) ?? (existing ? parseMedia(existing.mediaJson) : []);
+  const media = mediaResult ? mediaResult.media : existing ? parseMedia(existing.mediaJson) : [];
   const options = asStringArray(body.options) ?? (existing ? parseStringArray(existing.optionsJson) : []);
   const data = {
     postKey,
@@ -162,20 +171,20 @@ export async function upsertReviewItem(body: Body) {
       ? "needs_review"
       : clip(body.current_status, 40) || existing?.currentStatus || "needs_review",
     destination: pick(body, "destination", existing?.destination ?? null, 80),
-    originalTakeUrl: pick(body, "original_take_url", existing?.originalTakeUrl ?? null, 500),
+    originalTakeUrl: originalTake.value,
     needsVoiceover: boolPick(body, "needs_voiceover", existing?.needsVoiceover ?? false),
     voiceoverNote: pick(body, "voiceover_note", existing?.voiceoverNote ?? null, 500),
     voiceoverScript: pick(body, "voiceover_script", existing?.voiceoverScript ?? null, 20000),
     ownerAgent: owner,
     assignee: pick(body, "assignee", existing?.assignee ?? null, 120),
-    previewUrl: pick(body, "preview_url", existing?.previewUrl ?? null, 500),
+    previewUrl: preview.value,
     mediaJson: JSON.stringify(media),
     missingReason: pick(body, "missing_reason", existing?.missingReason ?? null, 200),
     incomplete: boolPick(body, "incomplete", existing?.incomplete ?? false),
     progress: versionBump ? null : existing?.progress ?? null,
     progressNote: versionBump ? null : existing?.progressNote ?? null,
     scheduledFor: versionBump ? null : existing?.scheduledFor ?? null,
-    link: body.link != null ? clip(body.link, 500) : existing?.link ?? null,
+    link: link.value,
     isSample: boolPick(body, "is_sample", existing?.isSample ?? false),
     complianceHold: boolPick(body, "compliance_hold", existing?.complianceHold ?? false),
     teamUpdated: versionBump ? true : existing?.teamUpdated ?? false,
@@ -217,11 +226,26 @@ function asStringArray(value: unknown): string[] | null {
   return null;
 }
 
-function mediaFrom(body: Body): { url: string; type: string }[] | null {
+function takeLink(body: Body, key: string, fallback: string | null): { error: string } | { value: string | null } {
+  if (!(key in body)) return { value: safeLink(fallback) };
+  if (body[key] == null || (typeof body[key] === "string" && body[key].trim() === "")) return { value: null };
+  const value = safeLink(body[key]);
+  if (!value) return { error: "Links must be http, https, tel, mailto, or a path that starts with /." };
+  return { value };
+}
+
+function mediaFrom(body: Body): { error: string } | { media: { url: string; type: string }[] } | null {
   if (!("media_urls" in body) && !("media_files" in body)) return null;
   const urls = asStringArray(body.media_urls) ?? asStringArray(body.media_files) ?? [];
   const types = asStringArray(body.media_types) ?? [];
-  return urls.slice(0, 12).map((url, index) => ({ url: url.slice(0, 500), type: types[index] || "file" }));
+  const media: { url: string; type: string }[] = [];
+  for (const [index, url] of urls.slice(0, 12).entries()) {
+    if (!url.trim()) continue;
+    const safe = safeLink(url);
+    if (!safe) return { error: "Media links must be http, https, tel, mailto, or a path that starts with /." };
+    media.push({ url: safe, type: types[index] || "file" });
+  }
+  return { media };
 }
 
 function parseStringArray(value: string): string[] {
@@ -241,8 +265,9 @@ function parseMedia(value: string): { url: string; type: string }[] {
       .map((item) => {
         if (!item || typeof item !== "object") return null;
         const row = item as { url?: unknown; type?: unknown };
-        if (typeof row.url !== "string") return null;
-        return { url: row.url, type: typeof row.type === "string" ? row.type : "file" };
+        const url = safeLink(row.url);
+        if (!url) return null;
+        return { url, type: typeof row.type === "string" ? row.type : "file" };
       })
       .filter((item): item is { url: string; type: string } => Boolean(item));
   } catch {

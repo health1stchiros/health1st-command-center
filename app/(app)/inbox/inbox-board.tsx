@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { safeLink } from "@/lib/links";
 import type { ReviewCard } from "@/lib/review";
 import { formatShort, formatTimeCt } from "@/lib/time";
 
@@ -55,6 +56,8 @@ export function InboxBoard({ items: initial, initialKey }: { items: ReviewCard[]
   }, [focus, visible]);
 
   const card = visible[Math.min(index, Math.max(0, visible.length - 1))] ?? null;
+  const originalHref = safeLink(card?.originalTakeUrl);
+  const linkHref = safeLink(card?.link);
   const waiting = items.filter((item) => item.currentStatus === "approved" && (!item.progress || item.progress === "approved")).length;
 
   async function decide(decision: string, extra?: { editNote?: string; chosenOption?: string }) {
@@ -206,13 +209,13 @@ export function InboxBoard({ items: initial, initialKey }: { items: ReviewCard[]
             {card.destination ? ` · Goes to ${card.destination}` : ""}
             {card.assignee ? ` · ${card.assignee}` : ""}
           </p>
-          {card.originalTakeUrl ? (
-            <a className="mt-1 inline-block text-sm font-semibold text-accent-deep" href={card.originalTakeUrl}>
+          {originalHref ? (
+            <a className="mt-1 inline-block text-sm font-semibold text-accent-deep" href={originalHref}>
               Original take
             </a>
           ) : null}
-          {card.link ? (
-            <a className="mt-1 block text-sm font-semibold text-accent-deep" href={card.link} target="_blank" rel="noreferrer">
+          {linkHref ? (
+            <a className="mt-1 block text-sm font-semibold text-accent-deep" href={linkHref} target="_blank" rel="noreferrer">
               Open link
             </a>
           ) : null}

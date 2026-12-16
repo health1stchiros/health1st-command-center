@@ -12,7 +12,7 @@ export default async function SignInPage() {
       <p className="mt-4 text-xs font-semibold uppercase tracking-[0.16em] text-accent">Clinic team</p>
       <h1 className="mt-1 font-serif text-4xl leading-none">Health 1st Command Center</h1>
       <p className="mt-3 text-sm leading-6 text-muted">
-        Shared staff access for {CLINIC.name}. It is meant to open inside GoHighLevel. One password unlocks it for the team.
+        Shared staff access for {CLINIC.name}. It is meant to open inside GoHighLevel. One shared password unlocks it for the team. The name you type is only a label on decisions, and it is not checked.
       </p>
       <SignInForm configured={passwordConfigured()} />
       <p className="mt-6 text-xs leading-5 text-muted">
