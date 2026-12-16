@@ -110,6 +110,9 @@ export async function countNeedsReview(): Promise<number> {
 }
 
 export function compareCards(a: ReviewCard, b: ReviewCard): number {
+  const adue = a.badges.some((badge) => badge.startsWith("Due tomorrow")) ? 0 : 1;
+  const bdue = b.badges.some((badge) => badge.startsWith("Due tomorrow")) ? 0 : 1;
+  if (adue !== bdue) return adue - bdue;
   const ad = a.plannedDate ?? "9999-99-99";
   const bd = b.plannedDate ?? "9999-99-99";
   if (ad !== bd) return ad < bd ? -1 : 1;

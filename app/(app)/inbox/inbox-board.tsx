@@ -396,6 +396,9 @@ function inFilter(item: ReviewCard, filter: Filter) {
 }
 
 function sortCards(a: ReviewCard, b: ReviewCard) {
+  const adue = a.badges.some((badge) => badge.startsWith("Due tomorrow")) ? 0 : 1;
+  const bdue = b.badges.some((badge) => badge.startsWith("Due tomorrow")) ? 0 : 1;
+  if (adue !== bdue) return adue - bdue;
   const ad = a.plannedDate ?? "9999-99-99";
   const bd = b.plannedDate ?? "9999-99-99";
   if (ad !== bd) return ad < bd ? -1 : 1;

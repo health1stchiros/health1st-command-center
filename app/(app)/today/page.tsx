@@ -69,7 +69,11 @@ export default async function TodayPage() {
               <li key={card.postKey}>
                 <Link href={`/inbox?item=${card.postKey}`} className="block min-h-11 rounded-2xl bg-soft px-3 py-2">
                   <span className="block text-sm font-semibold">{card.title}</span>
-                  <span className="text-xs text-muted">{card.format || "Post"} · Instagram</span>
+                  <span className="text-xs text-muted">
+                    {[card.format || "Post", "Instagram", card.badges.find((badge) => badge.startsWith("Due tomorrow"))]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </span>
                 </Link>
               </li>
             ))}
