@@ -38,4 +38,4 @@ Seeded posts, weeks, goals, milestones, ideas, and the Today plan are marked Sam
 
 ## Stack
 
-Next.js App Router, TypeScript, Tailwind, Prisma. This copy uses SQLite because no clinic Postgres was provisioned. Point `DATABASE_URL` at Postgres and change the Prisma datasource provider when the clinic has a database.
+Next.js App Router, TypeScript, Tailwind, Prisma, Postgres. The published app declares its database in `cursor-app.json`. On first boot it applies migrations and loads the sample rows only when the database is empty.
