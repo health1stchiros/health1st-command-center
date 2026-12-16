@@ -225,3 +225,16 @@ model FunIdea {
   text      String
   createdAt DateTime @default(now())
 }
+
+model DecisionPrompt {
+  id         String   @id
+  audience   String
+  kind       String
+  title      String
+  prompt     String
+  linkedKeys String
+  answer     String?
+  notes      String?
+  status     String   @default("open")
+  createdAt  DateTime @default(now())
+}

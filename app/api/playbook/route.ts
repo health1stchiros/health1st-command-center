@@ -76,5 +76,54 @@ export async function POST(request: Request) {
     return NextResponse.json({ task });
   }
 
+  if (body.type === "decision") {
+    const id = clip(body.id, 80);
+    const answer = clip(body.answer, 40);
+    const notes = clip(body.notes, 2000);
+    const line = clip(body.line, 300);
+    if (!id || !answer) return NextResponse.json({ error: "Choose an answer." }, { status: 400 });
+    const card = await prisma.decisionPrompt.findUnique({ where: { id } });
+    if (!card) return NextResponse.json({ error: "Card not found" }, { status: 404 });
+    if (id === "decide-gina-line" && answer === "line" && !line) {
+      return NextResponse.json({ error: "Write the line, or delete the placeholder." }, { status: 400 });
+    }
+    if (id === "decide-self-pay" && answer === "yes") {
+      const disclaimer = "Self-pay only; not available with insurance, Medicare, auto or work-comp claims.";
+      const post = await prisma.reviewItem.findUnique({ where: { postKey: "pin-how-to-work" } });
+      if (post && !post.caption?.includes(disclaimer)) {
+        await prisma.reviewItem.update({
+          where: { postKey: "pin-how-to-work" },
+          data: { caption: `${post.caption ?? ""}\n\n${disclaimer}` },
+        });
+      }
+    }
+    if (id === "decide-adjustment" && answer === "mention") {
+      const sentence = "A same-day first adjustment is billed separately.";
+      const post = await prisma.reviewItem.findUnique({ where: { postKey: "pin-how-to-work" } });
+      if (post && !post.caption?.includes(sentence)) {
+        await prisma.reviewItem.update({
+          where: { postKey: "pin-how-to-work" },
+          data: { caption: `${post.caption ?? ""}\n\n${sentence}` },
+        });
+      }
+    }
+    if (id === "decide-gina-line") {
+      const post = await prisma.reviewItem.findUnique({ where: { postKey: "pin-about-us" } });
+      const placeholder = "[Dr. Gina: add your own line here]";
+      if (post?.caption?.includes(placeholder)) {
+        const caption =
+          answer === "delete"
+            ? post.caption.replace(`\n${placeholder}`, "").replace(placeholder, "").replace(/\n{3,}/g, "\n\n")
+            : post.caption.replace(placeholder, line ?? "");
+        await prisma.reviewItem.update({ where: { postKey: "pin-about-us" }, data: { caption } });
+      }
+    }
+    const saved = await prisma.decisionPrompt.update({
+      where: { id },
+      data: { answer, notes, status: "answered" },
+    });
+    return NextResponse.json({ card: saved });
+  }
+
   return NextResponse.json({ error: "Unknown playbook action" }, { status: 400 });
 }
