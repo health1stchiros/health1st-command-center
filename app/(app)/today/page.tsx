@@ -1,0 +1,188 @@
+import Link from "next/link";
+import { PageHeader } from "@/components/page-header";
+import { SwipeDeck } from "@/components/swipe-deck";
+import { getSession } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { countNeedsReview, listCards } from "@/lib/review";
+import { buildStand, type GoalRow, type MilestoneRow, type WeekRow } from "@/lib/stand";
+import { ageLabel, formatLong, formatShort, formatTimeCt, greeting, mondayOnOrBefore, todayChicago } from "@/lib/time";
+
+export const metadata = { title: "Today" };
+
+export default async function TodayPage() {
+  const session = await getSession();
+  const today = todayChicago();
+  const [waitingCount, openQuestions, cards, briefing, weeks, goals, milestones] = await Promise.all([
+    countNeedsReview(),
+    prisma.reviewItem.count({ where: { itemType: "question", currentStatus: "needs_review", incomplete: false } }),
+    listCards(),
+    prisma.briefing.findUnique({ where: { id: "latest" } }),
+    prisma.weekStat.findMany(),
+    prisma.goal.findMany({ orderBy: { title: "asc" } }),
+    prisma.milestone.findMany(),
+  ]);
+  const stale = cards.filter((card) => {
+    if (card.currentStatus !== "approved" || !card.approvedAt) return false;
+    if (card.progress && card.progress !== "approved") return false;
+    return Date.now() - new Date(card.approvedAt).getTime() >= 2 * 60 * 60 * 1000;
+  });
+  const stand = buildStand({
+    today,
+    weekStart: mondayOnOrBefore(today),
+    weeks: weeks.map(toWeek),
+    goals: goals.map(toGoal),
+    milestones: milestones.map(toMilestone),
+  });
+  const todaysWork = cards.filter((card) => card.plannedDate === today && card.currentStatus !== "denied");
+  const priorities = parseList(briefing?.priorities).slice(0, 3);
+  const sections = parseSections(briefing?.sections);
+  const deck = [
+    {
+      title: "Top priorities",
+      body: priorities.length ? "Tap a priority to open it." : "No priorities yet.",
+      links: priorities.map((item) => ({ label: item.text, url: item.url || "/inbox" })),
+    },
+    ...sections.map((section) => ({ title: section.title, body: section.body })),
+  ];
+  const firstName = (session?.displayName || "team").split(" ")[0];
+
+  return (
+    <>
+      <PageHeader eyebrow={formatLong(today)} title="Today" subtitle={`${greeting()}, ${firstName}. The clinic's day, not a personal briefing.`} />
+      {briefing?.isSample ? <p className="mb-3 rounded-2xl bg-butter px-3 py-2 text-xs font-semibold">Sample plan. Not a live clinic briefing.</p> : null}
+      <Link href="/inbox" className="mb-3 block rounded-card bg-butter p-4 shadow-card" data-testid="today-inbox">
+        <p className="font-serif text-2xl">{waitingCount ? `${waitingCount} waiting for you` : "Inbox is clear"}</p>
+        <p className="mt-1 text-sm">{openQuestions ? `${openQuestions} open question${openQuestions === 1 ? "" : "s"}` : "No open questions"}</p>
+      </Link>
+      <section className="mb-3 rounded-card border border-line bg-card p-4 shadow-card">
+        <h2 className="font-serif text-2xl">Waiting on the team</h2>
+        {stale.length === 0 ? (
+          <p className="mt-2 text-sm text-muted">Nothing approved has been sitting for 2 hours.</p>
+        ) : (
+          <ul className="mt-2 space-y-2">
+            {stale.slice(0, 8).map((card) => (
+              <li key={card.postKey}>
+                <Link href={`/inbox?item=${card.postKey}`} className="block min-h-11 rounded-2xl bg-soft px-3 py-2">
+                  <span className="block text-sm font-semibold">{card.title}</span>
+                  <span className="text-xs text-muted">
+                    {card.ownerAgent || "Unassigned"} · {card.approvedAt ? ageLabel(new Date(card.approvedAt)) : ""}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        {stale.length > 8 ? <p className="mt-2 text-sm">+{stale.length - 8} more in Inbox, Approved tab</p> : null}
+      </section>
+      <section className="mb-3 rounded-card border border-line bg-card p-4 shadow-card">
+        <h2 className="font-serif text-2xl">On the plan today</h2>
+        {todaysWork.length === 0 ? (
+          <p className="mt-2 text-sm text-muted">Nothing is dated for today.</p>
+        ) : (
+          <ul className="mt-2 space-y-2 text-sm">
+            {todaysWork.map((card) => (
+              <li key={card.postKey} className="flex justify-between gap-3">
+                <span>
+                  {formatTimeCt(card.plannedTimeCt)} {card.title}
+                </span>
+                <span className="text-muted">{card.assignee || "Unassigned"}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <Link href="/grow" className="mb-3 block rounded-card border border-line bg-card p-4 shadow-card">
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted">Where the clinic stands</p>
+        <p className="mt-1 text-sm leading-6" data-testid="today-headline">
+          {stand.headline}
+        </p>
+        <p className="mt-2 text-sm text-accent-deep">
+          This week: {stand.thisWeek.entered ? `${stand.thisWeek.visits ?? "—"} visits` : "totals not entered"}
+          {stand.nextUp[0] ? ` · Next up: ${stand.nextUp[0].title}` : ""}
+        </p>
+      </Link>
+      {deck.length > 0 && deck[0].title !== "Top priorities" || sections.length || priorities.length ? <SwipeDeck items={deck} /> : null}
+      {briefing && briefing.date !== today ? <p className="mt-2 text-xs text-muted">Plan notes from {formatShort(briefing.date)}.</p> : null}
+    </>
+  );
+}
+
+function parseList(value: string | null | undefined): { text: string; url?: string }[] {
+  if (!value) return [];
+  try {
+    const parsed = JSON.parse(value);
+    if (!Array.isArray(parsed)) return [];
+    const items: { text: string; url?: string }[] = [];
+    for (const item of parsed) {
+      if (!item || typeof item !== "object") continue;
+      const row = item as { text?: unknown; url?: unknown };
+      if (typeof row.text !== "string") continue;
+      items.push({ text: row.text, url: typeof row.url === "string" ? row.url : undefined });
+    }
+    return items;
+  } catch {
+    return [];
+  }
+}
+
+function parseSections(value: string | null | undefined): { title: string; body: string }[] {
+  if (!value) return [];
+  try {
+    const parsed = JSON.parse(value);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .map((item) => {
+        if (!item || typeof item !== "object") return null;
+        const row = item as { title?: unknown; body?: unknown };
+        if (typeof row.title !== "string") return null;
+        return { title: row.title, body: typeof row.body === "string" ? row.body : "" };
+      })
+      .filter((item): item is { title: string; body: string } => Boolean(item));
+  } catch {
+    return [];
+  }
+}
+
+function toWeek(row: {
+  weekStart: string;
+  visits: number | null;
+  newPatients: number | null;
+  reactivations: number | null;
+  collectionsCents: number | null;
+  collectionsGoalCents: number | null;
+  isSample: boolean;
+  note: string | null;
+}): WeekRow {
+  return row;
+}
+
+function toGoal(row: {
+  key: string;
+  title: string;
+  unit: string;
+  target: number;
+  deadline: string | null;
+  startDate: string | null;
+  startValue: number;
+  manualCurrent: number | null;
+  statSource: string | null;
+  window: string;
+  status: string;
+  isSample: boolean;
+}): GoalRow {
+  return row;
+}
+
+function toMilestone(row: {
+  key: string;
+  title: string;
+  targetCount: number;
+  manualCount: number | null;
+  statSource: string | null;
+  year: number;
+  celebrated: boolean;
+  isSample: boolean;
+  note: string | null;
+}): MilestoneRow {
+  return row;
+}

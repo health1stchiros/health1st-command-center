@@ -1,0 +1,36 @@
+import type { NextConfig } from "next";
+
+const frameAncestors = [
+  "'self'",
+  "https://*.gohighlevel.com",
+  "https://*.leadconnectorhq.com",
+  "https://app.health1stchiros.com",
+  "https://*.health1stchiros.com",
+].join(" ");
+
+const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  devIndicators: false,
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: `frame-ancestors ${frameAncestors}`,
+          },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=()",
+          },
+        ],
+      },
+    ];
+  },
+};
+
+export default nextConfig;

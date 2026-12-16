@@ -1,0 +1,251 @@
+import type { ReviewItem } from "@prisma/client";
+import { prisma } from "./prisma";
+import { clip } from "./guard";
+
+export type ReviewCard = {
+  postKey: string;
+  version: number;
+  itemType: string;
+  title: string;
+  plannedDate: string | null;
+  plannedTimeCt: string | null;
+  series: string | null;
+  format: string | null;
+  platforms: string[];
+  hook: string | null;
+  caption: string | null;
+  script: string | null;
+  notes: string | null;
+  options: string[];
+  currentStatus: string;
+  destination: string | null;
+  originalTakeUrl: string | null;
+  needsVoiceover: boolean;
+  voiceoverNote: string | null;
+  voiceoverScript: string | null;
+  ownerAgent: string | null;
+  assignee: string | null;
+  previewUrl: string | null;
+  media: { url: string; type: string }[];
+  missingReason: string | null;
+  incomplete: boolean;
+  progress: string | null;
+  progressNote: string | null;
+  scheduledFor: string | null;
+  link: string | null;
+  isSample: boolean;
+  complianceHold: boolean;
+  teamUpdated: boolean;
+  approvedAt: string | null;
+  editNote: string | null;
+  chosenOption: string | null;
+};
+
+export function toCard(item: ReviewItem): ReviewCard {
+  return {
+    postKey: item.postKey,
+    version: item.version,
+    itemType: item.itemType,
+    title: item.title,
+    plannedDate: item.plannedDate,
+    plannedTimeCt: item.plannedTimeCt,
+    series: item.series,
+    format: item.format,
+    platforms: parseStringArray(item.platforms),
+    hook: item.hook,
+    caption: item.caption,
+    script: item.script,
+    notes: item.notes,
+    options: parseStringArray(item.optionsJson),
+    currentStatus: item.currentStatus,
+    destination: item.destination,
+    originalTakeUrl: item.originalTakeUrl,
+    needsVoiceover: item.needsVoiceover,
+    voiceoverNote: item.voiceoverNote,
+    voiceoverScript: item.voiceoverScript,
+    ownerAgent: item.ownerAgent,
+    assignee: item.assignee,
+    previewUrl: item.previewUrl,
+    media: parseMedia(item.mediaJson),
+    missingReason: item.missingReason,
+    incomplete: item.incomplete,
+    progress: item.progress,
+    progressNote: item.progressNote,
+    scheduledFor: item.scheduledFor,
+    link: item.link,
+    isSample: item.isSample,
+    complianceHold: item.complianceHold,
+    teamUpdated: item.teamUpdated,
+    approvedAt: item.approvedAt?.toISOString() ?? null,
+    editNote: item.editNote,
+    chosenOption: item.chosenOption,
+  };
+}
+
+export async function listCards(): Promise<ReviewCard[]> {
+  const rows = await prisma.reviewItem.findMany({
+    where: { currentStatus: { not: "archived" } },
+    orderBy: [{ plannedDate: "asc" }, { plannedTimeCt: "asc" }],
+  });
+  return rows.map(toCard).sort(compareCards);
+}
+
+export async function countNeedsReview(): Promise<number> {
+  return prisma.reviewItem.count({
+    where: { incomplete: false, currentStatus: { in: ["needs_review", "edited"] } },
+  });
+}
+
+export function compareCards(a: ReviewCard, b: ReviewCard): number {
+  const ad = a.plannedDate ?? "9999-99-99";
+  const bd = b.plannedDate ?? "9999-99-99";
+  if (ad !== bd) return ad < bd ? -1 : 1;
+  const at = a.plannedTimeCt ?? "99:99";
+  const bt = b.plannedTimeCt ?? "99:99";
+  if (at !== bt) return at < bt ? -1 : 1;
+  return a.title.localeCompare(b.title);
+}
+
+type Body = Record<string, unknown>;
+
+export async function upsertReviewItem(body: Body) {
+  const postKey = clip(body.post_key, 120);
+  if (!postKey) return { error: "post_key is required", status: 400 as const };
+  const existing = await prisma.reviewItem.findUnique({ where: { postKey } });
+  const keys = Object.keys(body);
+  const progressKeys = new Set(["post_key", "progress", "progress_note", "scheduled_for", "link"]);
+  const progressOnly = Boolean(existing && body.progress && keys.every((key) => progressKeys.has(key)));
+  if (progressOnly && existing) {
+    const progress = clip(body.progress, 40);
+    if (!progress || !["approved", "in_progress", "done"].includes(progress)) {
+      return { error: "progress must be approved, in_progress, or done", status: 400 as const };
+    }
+    const item = await prisma.reviewItem.update({
+      where: { postKey },
+      data: {
+        progress,
+        progressNote: body.progress_note != null ? clip(body.progress_note, 500) : existing.progressNote,
+        scheduledFor: body.scheduled_for != null ? clip(body.scheduled_for, 80) : existing.scheduledFor,
+        link: body.link != null ? clip(body.link, 500) : existing.link,
+      },
+    });
+    return { item: toCard(item), status: 200 as const };
+  }
+
+  const itemType = clip(body.item_type, 40) || existing?.itemType || "post";
+  const title = clip(body.title, 300) || clip(body.hook, 300) || existing?.title;
+  const owner = clip(body.owner, 120) || clip(body.owner_agent, 120) || existing?.ownerAgent;
+  if (!title) return { error: "title is required", status: 400 as const };
+  if (itemType !== "post" && !owner) return { error: "owner is required for this item type", status: 400 as const };
+
+  const incomingVersion = body.version != null ? Number(body.version) : null;
+  const versionBump = Boolean(existing && incomingVersion != null && incomingVersion > existing.version);
+  const platforms = asStringArray(body.platforms) ?? (existing ? parseStringArray(existing.platforms) : []);
+  const media = mediaFrom(body) ?? (existing ? parseMedia(existing.mediaJson) : []);
+  const options = asStringArray(body.options) ?? (existing ? parseStringArray(existing.optionsJson) : []);
+  const data = {
+    postKey,
+    version: incomingVersion && Number.isFinite(incomingVersion) ? incomingVersion : existing?.version ?? 1,
+    itemType,
+    title,
+    plannedDate: pick(body, "planned_date", existing?.plannedDate ?? null, 20),
+    plannedTimeCt: pick(body, "planned_time_ct", existing?.plannedTimeCt ?? null, 8),
+    series: pick(body, "series", existing?.series ?? null, 120),
+    format: pick(body, "format", existing?.format ?? null, 40),
+    platforms: JSON.stringify(platforms),
+    hook: pick(body, "hook", existing?.hook ?? null, 500),
+    caption: pick(body, "caption", existing?.caption ?? null, 20000),
+    script: pick(body, "script", existing?.script ?? null, 20000),
+    notes: pick(body, "notes", existing?.notes ?? null, 5000),
+    optionsJson: JSON.stringify(options.slice(0, 4)),
+    currentStatus: versionBump
+      ? "needs_review"
+      : clip(body.current_status, 40) || existing?.currentStatus || "needs_review",
+    destination: pick(body, "destination", existing?.destination ?? null, 80),
+    originalTakeUrl: pick(body, "original_take_url", existing?.originalTakeUrl ?? null, 500),
+    needsVoiceover: boolPick(body, "needs_voiceover", existing?.needsVoiceover ?? false),
+    voiceoverNote: pick(body, "voiceover_note", existing?.voiceoverNote ?? null, 500),
+    voiceoverScript: pick(body, "voiceover_script", existing?.voiceoverScript ?? null, 20000),
+    ownerAgent: owner,
+    assignee: pick(body, "assignee", existing?.assignee ?? null, 120),
+    previewUrl: pick(body, "preview_url", existing?.previewUrl ?? null, 500),
+    mediaJson: JSON.stringify(media),
+    missingReason: pick(body, "missing_reason", existing?.missingReason ?? null, 200),
+    incomplete: boolPick(body, "incomplete", existing?.incomplete ?? false),
+    progress: versionBump ? null : existing?.progress ?? null,
+    progressNote: versionBump ? null : existing?.progressNote ?? null,
+    scheduledFor: versionBump ? null : existing?.scheduledFor ?? null,
+    link: body.link != null ? clip(body.link, 500) : existing?.link ?? null,
+    isSample: boolPick(body, "is_sample", existing?.isSample ?? false),
+    complianceHold: boolPick(body, "compliance_hold", existing?.complianceHold ?? false),
+    teamUpdated: versionBump ? true : existing?.teamUpdated ?? false,
+    approvedAt: versionBump ? null : existing?.approvedAt ?? null,
+    editNote: existing?.editNote ?? null,
+  };
+
+  const item = existing
+    ? await prisma.reviewItem.update({ where: { postKey }, data })
+    : await prisma.reviewItem.create({ data });
+  return { item: toCard(item), status: existing ? (200 as const) : (201 as const) };
+}
+
+function pick(body: Body, key: string, fallback: string | null, max: number): string | null {
+  if (!(key in body)) return fallback;
+  return clip(body[key], max);
+}
+
+function boolPick(body: Body, key: string, fallback: boolean): boolean {
+  if (!(key in body)) return fallback;
+  return Boolean(body[key]);
+}
+
+function asStringArray(value: unknown): string[] | null {
+  if (value == null) return null;
+  if (Array.isArray(value)) return value.map((item) => String(item).trim()).filter(Boolean).slice(0, 12);
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (!trimmed) return [];
+    if (trimmed.startsWith("[")) {
+      try {
+        return asStringArray(JSON.parse(trimmed));
+      } catch {
+        return [trimmed];
+      }
+    }
+    return trimmed.split(",").map((item) => item.trim()).filter(Boolean);
+  }
+  return null;
+}
+
+function mediaFrom(body: Body): { url: string; type: string }[] | null {
+  if (!("media_urls" in body) && !("media_files" in body)) return null;
+  const urls = asStringArray(body.media_urls) ?? asStringArray(body.media_files) ?? [];
+  const types = asStringArray(body.media_types) ?? [];
+  return urls.slice(0, 12).map((url, index) => ({ url: url.slice(0, 500), type: types[index] || "file" }));
+}
+
+function parseStringArray(value: string): string[] {
+  try {
+    const parsed = JSON.parse(value);
+    return Array.isArray(parsed) ? parsed.map((item) => String(item)) : [];
+  } catch {
+    return [];
+  }
+}
+
+function parseMedia(value: string): { url: string; type: string }[] {
+  try {
+    const parsed = JSON.parse(value);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .map((item) => {
+        if (!item || typeof item !== "object") return null;
+        const row = item as { url?: unknown; type?: unknown };
+        if (typeof row.url !== "string") return null;
+        return { url: row.url, type: typeof row.type === "string" ? row.type : "file" };
+      })
+      .filter((item): item is { url: string; type: string } => Boolean(item));
+  } catch {
+    return [];
+  }
+}

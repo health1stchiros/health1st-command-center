@@ -1,0 +1,144 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Session {
+  id          String   @id @default(cuid())
+  tokenHash   String   @unique
+  displayName String
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+}
+
+model ReviewItem {
+  id              String    @id @default(cuid())
+  postKey         String    @unique
+  version         Int       @default(1)
+  itemType        String    @default("post")
+  title           String
+  plannedDate     String?
+  plannedTimeCt   String?
+  series          String?
+  format          String?
+  platforms       String    @default("[]")
+  hook            String?
+  caption         String?
+  script          String?
+  notes           String?
+  optionsJson     String    @default("[]")
+  currentStatus   String    @default("needs_review")
+  destination     String?
+  originalTakeUrl String?
+  needsVoiceover  Boolean   @default(false)
+  voiceoverNote   String?
+  voiceoverScript String?
+  ownerAgent      String?
+  assignee        String?
+  previewUrl      String?
+  mediaJson       String    @default("[]")
+  missingReason   String?
+  incomplete      Boolean   @default(false)
+  progress        String?
+  progressNote    String?
+  scheduledFor    String?
+  link            String?
+  isSample        Boolean   @default(false)
+  complianceHold  Boolean   @default(false)
+  teamUpdated     Boolean   @default(false)
+  approvedAt      DateTime?
+  editNote        String?
+  chosenOption    String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([currentStatus])
+  @@index([plannedDate])
+}
+
+model Decision {
+  id              String   @id @default(cuid())
+  postKey         String
+  title           String?
+  decision        String
+  editNote        String?
+  destination     String?
+  chosenOption    String?
+  ownerAgent      String?
+  itemType        String?
+  itemVersion     Int?
+  actorName       String?
+  decidedAt       DateTime @default(now())
+  processedResult String?
+  pushError       String?
+
+  @@index([postKey])
+  @@index([decidedAt])
+}
+
+model WeekStat {
+  id                   String   @id @default(cuid())
+  weekStart            String   @unique
+  visits               Int?
+  newPatients          Int?
+  reactivations        Int?
+  collectionsCents     Int?
+  collectionsGoalCents Int?
+  note                 String?
+  isSample             Boolean  @default(false)
+  updatedBy            String?
+  updatedAt            DateTime @updatedAt
+}
+
+model Goal {
+  id            String   @id @default(cuid())
+  key           String   @unique
+  title         String
+  unit          String
+  target        Float
+  deadline      String?
+  startDate     String?
+  startValue    Float    @default(0)
+  manualCurrent Float?
+  statSource    String?
+  window        String   @default("month")
+  status        String   @default("proposed")
+  isSample      Boolean  @default(true)
+  updatedAt     DateTime @updatedAt
+}
+
+model Milestone {
+  id           String    @id @default(cuid())
+  key          String    @unique
+  title        String
+  targetCount  Int
+  manualCount  Int?
+  statSource   String?
+  year         Int
+  celebrated   Boolean   @default(false)
+  celebratedAt DateTime?
+  isSample     Boolean   @default(true)
+  note         String?
+  updatedAt    DateTime  @updatedAt
+}
+
+model Idea {
+  id        String   @id @default(cuid())
+  text      String
+  used      Boolean  @default(false)
+  isSample  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Briefing {
+  id         String   @id @default("latest")
+  date       String
+  priorities String
+  sections   String
+  isSample   Boolean  @default(true)
+  updatedAt  DateTime @updatedAt
+}
