@@ -8,6 +8,7 @@ const TABS = [
   { href: "/inbox", label: "Inbox", testId: "nav-inbox" },
   { href: "/plan", label: "Plan", testId: "nav-plan" },
   { href: "/grow", label: "Grow", testId: "nav-grow" },
+  { href: "/studio", label: "Studio", testId: "nav-studio" },
 ];
 
 export function Shell({ inboxCount, children }: { inboxCount: number; children: React.ReactNode }) {
@@ -24,7 +25,7 @@ export function Shell({ inboxCount, children }: { inboxCount: number; children: 
         </Link>
       </div>
       <main className="flex-1 overflow-y-auto px-4 pb-4">{children}</main>
-      <nav className="grid grid-cols-4 border-t border-line bg-card px-1 pb-[max(8px,env(safe-area-inset-bottom))] pt-1" aria-label="Sections">
+      <nav className="grid grid-cols-5 border-t border-line bg-card px-1 pb-[max(8px,env(safe-area-inset-bottom))] pt-1" aria-label="Sections">
         {TABS.map((tab) => {
           const active = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
           return (

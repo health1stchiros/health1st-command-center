@@ -142,3 +142,50 @@ model Briefing {
   isSample   Boolean  @default(true)
   updatedAt  DateTime @updatedAt
 }
+
+model StudioReel {
+  id        String   @id @default(cuid())
+  reelKey   String   @unique
+  title     String
+  script    String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model StudioShot {
+  id          String   @id @default(cuid())
+  shotKey     String   @unique
+  groupName   String
+  title       String
+  description String
+  seconds     Int
+  filmed      Boolean  @default(false)
+  sortOrder   Int      @default(0)
+}
+
+model StudioAsset {
+  id        String   @id @default(cuid())
+  kind      String
+  title     String
+  tag       String?
+  mime      String
+  bytes     Bytes
+  createdAt DateTime @default(now())
+}
+
+model StudioMemo {
+  id        String   @id @default(cuid())
+  title     String
+  idea      String?
+  mime      String
+  bytes     Bytes
+  createdAt DateTime @default(now())
+}
+
+model StudioIdea {
+  id        String   @id @default(cuid())
+  bank      String
+  title     String
+  body      String
+  createdAt DateTime @default(now())
+}
