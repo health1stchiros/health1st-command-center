@@ -24,12 +24,26 @@ const TITLES: Record<string, string> = {
 
 export function DecisionCards({ cards }: { cards: DecisionCard[] }) {
   if (cards.length === 0) return null;
+  const open = cards.filter((card) => card.kind === "open");
+  const rest = cards.filter((card) => card.kind !== "open");
   return (
     <div className="mt-3 space-y-2 border-t border-line pt-3">
-      <h3 className="text-sm font-semibold">Decisions</h3>
-      {cards.map((card) => (
-        <Card key={card.id} card={card} />
-      ))}
+      {open.length > 0 ? (
+        <div className="space-y-2">
+          <h3 className="text-sm font-semibold">Open items</h3>
+          {open.map((card) => (
+            <Card key={card.id} card={card} />
+          ))}
+        </div>
+      ) : null}
+      {rest.length > 0 ? (
+        <div className="space-y-2">
+          <h3 className="text-sm font-semibold">Decisions</h3>
+          {rest.map((card) => (
+            <Card key={card.id} card={card} />
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -40,6 +54,20 @@ function Card({ card }: { card: DecisionCard }) {
   const [line, setLine] = useState("");
   const [message, setMessage] = useState("");
   const links = card.linkedKeys.split(",").filter(Boolean);
+
+  if (card.kind === "open") {
+    const link = card.prompt.startsWith("https://") ? card.prompt : "";
+    return (
+      <article className="rounded-2xl bg-soft px-3 py-2">
+        <p className="text-sm leading-6">{card.title}</p>
+        {link ? (
+          <a className="text-sm font-semibold text-accent-deep" href={link} target="_blank" rel="noreferrer">
+            Open the Canva list
+          </a>
+        ) : null}
+      </article>
+    );
+  }
 
   async function send(answer: string) {
     const response = await fetch("/api/playbook", {
