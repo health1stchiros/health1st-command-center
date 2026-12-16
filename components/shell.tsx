@@ -9,6 +9,7 @@ const TABS = [
   { href: "/plan", label: "Plan", testId: "nav-plan" },
   { href: "/grow", label: "Grow", testId: "nav-grow" },
   { href: "/studio", label: "Studio", testId: "nav-studio" },
+  { href: "/playbook", label: "Playbook", testId: "nav-playbook" },
 ];
 
 export function Shell({ inboxCount, children }: { inboxCount: number; children: React.ReactNode }) {
@@ -25,7 +26,7 @@ export function Shell({ inboxCount, children }: { inboxCount: number; children: 
         </Link>
       </div>
       <main className="flex-1 overflow-y-auto px-4 pb-4">{children}</main>
-      <nav className="grid grid-cols-5 border-t border-line bg-card px-1 pb-[max(8px,env(safe-area-inset-bottom))] pt-1" aria-label="Sections">
+      <nav className="grid grid-cols-6 border-t border-line bg-card px-1 pb-[max(8px,env(safe-area-inset-bottom))] pt-1" aria-label="Sections">
         {TABS.map((tab) => {
           const active = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
           return (
@@ -34,7 +35,7 @@ export function Shell({ inboxCount, children }: { inboxCount: number; children: 
               href={tab.href}
               data-testid={tab.testId}
               aria-current={active ? "page" : undefined}
-              className={`relative flex min-h-11 flex-col items-center justify-center rounded-2xl text-xs font-semibold ${active ? "bg-soft text-accent-deep" : "text-muted"}`}
+              className={`relative flex min-h-11 flex-col items-center justify-center rounded-2xl text-[10px] font-semibold leading-tight ${active ? "bg-soft text-accent-deep" : "text-muted"}`}
             >
               {tab.label}
               {tab.href === "/inbox" && inboxCount > 0 ? (

@@ -1,10 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { pickAudioMime, Teleprompter } from "./teleprompter";
 
-export type StudioReel = { id: string; title: string; script: string };
+export type StudioReel = { id: string; reelKey: string; title: string; script: string };
 export type StudioShot = {
   shotKey: string;
   groupName: string;
@@ -27,17 +27,27 @@ export function StudioBoard({
   assets,
   memos,
   ideas,
+  initialReel,
 }: {
   reels: StudioReel[];
   shots: StudioShot[];
   assets: StudioAsset[];
   memos: StudioMemo[];
   ideas: StudioIdea[];
+  initialReel?: string;
 }) {
   const router = useRouter();
+  const opened = useRef(false);
   const [section, setSection] = useState<(typeof SECTIONS)[number]>("Record");
   const [script, setScript] = useState<{ title: string; script: string; tag: string } | null>(null);
   const [message, setMessage] = useState("");
+  useEffect(() => {
+    if (opened.current || !initialReel) return;
+    const reel = reels.find((item) => item.reelKey === initialReel);
+    if (!reel) return;
+    opened.current = true;
+    setScript({ title: reel.title, script: reel.script, tag: reel.title });
+  }, [initialReel, reels]);
   const groups = useMemo(() => {
     const order: string[] = [];
     for (const shot of shots) if (!order.includes(shot.groupName)) order.push(shot.groupName);

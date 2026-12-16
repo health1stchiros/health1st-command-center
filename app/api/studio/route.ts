@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { clip } from "@/lib/guard";
 import { requireDashboard } from "@/lib/viewer";
+import { queueTalkingReel } from "@/lib/gina-queue";
 
 export async function GET(request: Request) {
   const viewer = await requireDashboard(request);
@@ -35,6 +36,7 @@ export async function POST(request: Request) {
     const reel = await prisma.studioReel.create({
       data: { reelKey: `custom-${Date.now()}`, title, script, sortOrder: 100 },
     });
+    await queueTalkingReel(reel);
     return NextResponse.json({ reel });
   }
 
@@ -51,6 +53,12 @@ export async function POST(request: Request) {
     const text = clip(body.body, 2000);
     if (!bank || !title || !text) return NextResponse.json({ error: "Add a title and the idea." }, { status: 400 });
     const idea = await prisma.studioIdea.create({ data: { bank, title, body: text } });
+    if (bank === "talking" || /talking/i.test(`${title} ${text}`)) {
+      const reel = await prisma.studioReel.create({
+        data: { reelKey: `talk-${idea.id}`, title, script: text, sortOrder: 100 },
+      });
+      await queueTalkingReel(reel);
+    }
     return NextResponse.json({ idea });
   }
 

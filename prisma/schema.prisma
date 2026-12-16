@@ -189,3 +189,33 @@ model StudioIdea {
   body      String
   createdAt DateTime @default(now())
 }
+
+model GinaTask {
+  id        String   @id
+  taskKey   String   @unique
+  kind      String
+  title     String
+  script    String   @default("")
+  reelKey   String?
+  status    String   @default("needs_gina")
+  editNote  String?
+  createdAt DateTime @default(now())
+}
+
+model TrendSound {
+  id        String   @id @default(cuid())
+  name      String
+  link      String?
+  platform  String
+  why       String
+  expiresOn String?
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model FunIdea {
+  id        String   @id
+  kind      String
+  text      String
+  createdAt DateTime @default(now())
+}

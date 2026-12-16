@@ -7,7 +7,8 @@ import { getIdentity } from "../../../cursor/identity";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Studio" };
 
-export default async function StudioPage() {
+export default async function StudioPage({ searchParams }: { searchParams: Promise<{ reel?: string }> }) {
+  const params = await searchParams;
   const identity = await getIdentity(await headers());
   if (!identity.verified) {
     return (
@@ -38,7 +39,14 @@ export default async function StudioPage() {
         title="Studio"
         subtitle="Talking reels, B-roll, uploads, voice memos, and the idea banks. Clinic content only."
       />
-      <StudioBoard reels={reels} shots={shots} assets={assets} memos={memos} ideas={ideas} />
+      <StudioBoard
+        reels={reels.map((reel) => ({ id: reel.id, reelKey: reel.reelKey, title: reel.title, script: reel.script }))}
+        shots={shots}
+        assets={assets}
+        memos={memos}
+        ideas={ideas}
+        initialReel={params.reel}
+      />
     </>
   );
 }

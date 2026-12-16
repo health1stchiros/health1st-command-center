@@ -1,0 +1,80 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { clip } from "@/lib/guard";
+import { safeLink } from "@/lib/links";
+import { queueTalkingReel } from "@/lib/gina-queue";
+import { requireDashboard } from "@/lib/viewer";
+
+export async function POST(request: Request) {
+  const viewer = await requireDashboard(request);
+  if (viewer instanceof Response) return viewer;
+  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!body) return NextResponse.json({ error: "JSON required" }, { status: 400 });
+
+  if (body.type === "trend") {
+    const name = clip(body.name, 160);
+    const why = clip(body.why, 500);
+    const platform = clip(body.platform, 40);
+    if (!name || !why || !platform) return NextResponse.json({ error: "Name, platform, and why it fits are required." }, { status: 400 });
+    const rawLink = clip(body.link, 500);
+    const link = rawLink ? safeLink(rawLink) : null;
+    if (rawLink && !link) return NextResponse.json({ error: "Use an http or https link." }, { status: 400 });
+    const trend = await prisma.trendSound.create({
+      data: { name, why, platform, link, expiresOn: clip(body.expiresOn, 10) },
+    });
+    return NextResponse.json({ trend });
+  }
+
+  if (body.type === "trend-used") {
+    const id = clip(body.id, 80);
+    if (!id) return NextResponse.json({ error: "Missing trend" }, { status: 400 });
+    const trend = await prisma.trendSound.update({ where: { id }, data: { used: Boolean(body.used) } });
+    return NextResponse.json({ trend });
+  }
+
+  if (body.type === "trend-reel") {
+    const id = clip(body.id, 80);
+    if (!id) return NextResponse.json({ error: "Missing trend" }, { status: 400 });
+    const trend = await prisma.trendSound.findUnique({ where: { id } });
+    if (!trend) return NextResponse.json({ error: "Trend not found" }, { status: 404 });
+    const script = `${trend.name}. ${trend.why} Keep the trending audio low under the voiceover. TikTok business accounts use only Commercial, Unlimited library sounds.`;
+    const reel = await prisma.studioReel.create({
+      data: { reelKey: `trend-${trend.id}`, title: trend.name, script, sortOrder: 80 },
+    });
+    await queueTalkingReel(reel);
+    await prisma.studioIdea.create({ data: { bank: "trend", title: trend.name, body: trend.why } });
+    return NextResponse.json({ reel });
+  }
+
+  if (body.type === "fun") {
+    const kind = body.kind === "poll" || body.kind === "trend" ? body.kind : "hook";
+    const text = clip(body.text, 300);
+    if (!text) return NextResponse.json({ error: "Write the idea." }, { status: 400 });
+    const idea = await prisma.funIdea.create({ data: { id: `fun-${Date.now()}`, kind, text } });
+    return NextResponse.json({ idea });
+  }
+
+  if (body.type === "fun-edit") {
+    const id = clip(body.id, 80);
+    const text = clip(body.text, 300);
+    if (!id || !text) return NextResponse.json({ error: "Write the idea." }, { status: 400 });
+    const idea = await prisma.funIdea.update({ where: { id }, data: { text } });
+    return NextResponse.json({ idea });
+  }
+
+  if (body.type === "gina") {
+    const id = clip(body.id, 80);
+    if (!id) return NextResponse.json({ error: "Missing item" }, { status: 400 });
+    const action = body.action === "approve" ? "approved" : body.action === "edit" ? "edits" : body.action === "filmed" ? "filmed" : "";
+    if (!action) return NextResponse.json({ error: "Unknown action" }, { status: 400 });
+    const editNote = clip(body.editNote, 500);
+    if (action === "edits" && !editNote) return NextResponse.json({ error: "Write what should change." }, { status: 400 });
+    const task = await prisma.ginaTask.update({
+      where: { id },
+      data: { status: action, editNote: action === "edits" ? editNote : undefined },
+    });
+    return NextResponse.json({ task });
+  }
+
+  return NextResponse.json({ error: "Unknown playbook action" }, { status: 400 });
+}

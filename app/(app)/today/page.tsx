@@ -16,7 +16,7 @@ export const metadata = { title: "Today" };
 export default async function TodayPage() {
   const viewer = await viewerLabel();
   const today = todayChicago();
-  const [waitingCount, openQuestions, cards, briefing, weeks, goals, milestones, followUps] = await Promise.all([
+  const [waitingCount, openQuestions, cards, briefing, weeks, goals, milestones, followUps, ginaTasks] = await Promise.all([
     countNeedsReview(),
     prisma.reviewItem.count({ where: { itemType: "question", currentStatus: "needs_review", incomplete: false } }),
     listCards(),
@@ -25,6 +25,7 @@ export default async function TodayPage() {
     prisma.goal.findMany({ orderBy: { title: "asc" } }),
     prisma.milestone.findMany(),
     readFollowUps(),
+    prisma.ginaTask.findMany({ where: { status: { in: ["needs_gina", "edits"] } }, orderBy: { createdAt: "asc" } }),
   ]);
   const stale = cards.filter((card) => {
     if (card.currentStatus !== "approved" || !card.approvedAt) return false;
@@ -74,7 +75,11 @@ export default async function TodayPage() {
           </ul>
         )}
       </section>
-      <FollowUpLists data={followUps} />
+      <FollowUpLists
+        data={followUps}
+        film={ginaTasks.filter((task) => task.kind === "film").map((task) => ({ id: task.id, title: task.title, reelKey: task.reelKey, status: task.status }))}
+        letters={ginaTasks.filter((task) => task.kind === "newsletter").map((task) => ({ id: task.id, title: task.title, status: task.status, editNote: task.editNote }))}
+      />
       <Link href="/inbox" className="mb-3 block rounded-card bg-butter p-4 shadow-card" data-testid="today-inbox">
         <p className="font-serif text-2xl">{waitingCount ? `${waitingCount} waiting for you` : "Inbox is clear"}</p>
         <p className="mt-1 text-sm">{openQuestions ? `${openQuestions} open question${openQuestions === 1 ? "" : "s"}` : "No open questions"}</p>
