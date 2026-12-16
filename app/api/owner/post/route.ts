@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { apiKeyOk, bearer, clip, rejectsHealthFields } from "@/lib/guard";
+import { cleanPriorities } from "@/lib/links";
 import { prisma } from "@/lib/prisma";
 
 export async function POST(request: Request) {
@@ -129,7 +130,9 @@ async function saveBriefing(body: Record<string, unknown>) {
   const date = clip(body.date, 10);
   if (!date) return NextResponse.json({ error: "date is required" }, { status: 400 });
   const sections = Array.isArray(body.sections) ? body.sections.slice(0, 12) : [];
-  const priorities = Array.isArray(body.priorities) ? body.priorities.slice(0, 3) : [];
+  const cleaned = cleanPriorities(body.priorities);
+  if ("error" in cleaned) return NextResponse.json({ error: cleaned.error }, { status: 400 });
+  const priorities = cleaned.priorities;
   await prisma.briefing.upsert({
     where: { id: "latest" },
     create: {

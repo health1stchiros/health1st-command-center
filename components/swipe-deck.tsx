@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { safeLink } from "@/lib/links";
 
 export function SwipeDeck({
   items,
@@ -39,11 +40,15 @@ export function SwipeDeck({
       <p className="mt-2 whitespace-pre-wrap text-sm leading-6">{item.body}</p>
       {item.links && item.links.length > 0 ? (
         <div className="mt-3 flex flex-col gap-2">
-          {item.links.map((link) => (
-            <a key={`${link.label}-${link.url}`} href={link.url} className="min-h-11 rounded-full bg-soft px-4 py-3 text-sm font-semibold text-accent-deep">
-              {link.label}
-            </a>
-          ))}
+          {item.links.map((link) => {
+            const href = safeLink(link.url);
+            if (!href) return null;
+            return (
+              <a key={`${link.label}-${href}`} href={href} className="min-h-11 rounded-full bg-soft px-4 py-3 text-sm font-semibold text-accent-deep">
+                {link.label}
+              </a>
+            );
+          })}
         </div>
       ) : null}
       <div className="mt-4 flex gap-2">

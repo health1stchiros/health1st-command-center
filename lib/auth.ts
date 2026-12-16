@@ -1,20 +1,16 @@
 import { createHash, randomBytes } from "crypto";
 import { cookies } from "next/headers";
 import { prisma } from "./prisma";
-import { safeEqual } from "./guard";
 
 export const SESSION_COOKIE = "h1_session";
 const NINETY_DAYS = 90 * 24 * 60 * 60;
 
 export function passwordConfigured(): boolean {
-  const password = process.env.STAFF_PASSWORD ?? "";
-  return password.length >= 10;
+  return false;
 }
 
-export function checkPassword(input: string): boolean {
-  const expected = process.env.STAFF_PASSWORD ?? "";
-  if (expected.length < 10) return false;
-  return safeEqual(input, expected);
+export function checkPassword(_input: string): boolean {
+  return false;
 }
 
 export function sessionCookieHeader(token: string, expires: Date): string {

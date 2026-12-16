@@ -11,6 +11,10 @@ const frameAncestors = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
+  serverExternalPackages: ["@prisma/client", "prisma", "pg"],
+  outputFileTracingIncludes: {
+    "*": ["./prisma/**/*", "./node_modules/.prisma/client/**/*"],
+  },
   async headers() {
     return [
       {

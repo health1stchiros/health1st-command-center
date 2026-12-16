@@ -47,6 +47,12 @@ model ReviewItem {
   progressNote    String?
   scheduledFor    String?
   link            String?
+  cta             String?
+  hashtags        String?
+  audioNote       String?
+  googleCopy      String?
+  badges          String?
+  canvaAlt        String?
   isSample        Boolean   @default(false)
   complianceHold  Boolean   @default(false)
   teamUpdated     Boolean   @default(false)
@@ -141,4 +147,94 @@ model Briefing {
   sections   String
   isSample   Boolean  @default(true)
   updatedAt  DateTime @updatedAt
+}
+
+model StudioReel {
+  id        String   @id @default(cuid())
+  reelKey   String   @unique
+  title     String
+  script    String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model StudioShot {
+  id          String   @id @default(cuid())
+  shotKey     String   @unique
+  groupName   String
+  title       String
+  description String
+  seconds     Int
+  filmed      Boolean  @default(false)
+  sortOrder   Int      @default(0)
+}
+
+model StudioAsset {
+  id        String   @id @default(cuid())
+  kind      String
+  title     String
+  tag       String?
+  mime      String
+  bytes     Bytes
+  createdAt DateTime @default(now())
+}
+
+model StudioMemo {
+  id        String   @id @default(cuid())
+  title     String
+  idea      String?
+  mime      String
+  bytes     Bytes
+  createdAt DateTime @default(now())
+}
+
+model StudioIdea {
+  id        String   @id @default(cuid())
+  bank      String
+  title     String
+  body      String
+  createdAt DateTime @default(now())
+}
+
+model GinaTask {
+  id        String   @id
+  taskKey   String   @unique
+  kind      String
+  title     String
+  script    String   @default("")
+  reelKey   String?
+  status    String   @default("needs_gina")
+  editNote  String?
+  createdAt DateTime @default(now())
+}
+
+model TrendSound {
+  id        String   @id @default(cuid())
+  name      String
+  link      String?
+  platform  String
+  why       String
+  expiresOn String?
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model FunIdea {
+  id        String   @id
+  kind      String
+  text      String
+  createdAt DateTime @default(now())
+}
+
+model DecisionPrompt {
+  id         String   @id
+  audience   String
+  kind       String
+  title      String
+  prompt     String
+  linkedKeys String
+  answer     String?
+  notes      String?
+  status     String   @default("open")
+  createdAt  DateTime @default(now())
 }

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { rememberedName } from "@/components/remembered-name";
+import { safeLink } from "@/lib/links";
 import type { ReviewCard } from "@/lib/review";
 import { formatShort, formatTimeCt } from "@/lib/time";
 
@@ -55,6 +57,8 @@ export function InboxBoard({ items: initial, initialKey }: { items: ReviewCard[]
   }, [focus, visible]);
 
   const card = visible[Math.min(index, Math.max(0, visible.length - 1))] ?? null;
+  const originalHref = safeLink(card?.originalTakeUrl);
+  const linkHref = safeLink(card?.link);
   const waiting = items.filter((item) => item.currentStatus === "approved" && (!item.progress || item.progress === "approved")).length;
 
   async function decide(decision: string, extra?: { editNote?: string; chosenOption?: string }) {
@@ -64,7 +68,7 @@ export function InboxBoard({ items: initial, initialKey }: { items: ReviewCard[]
     const response = await fetch(`/api/review/items/${encodeURIComponent(card.postKey)}/decision`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ decision, ...extra }),
+      body: JSON.stringify({ decision, label: rememberedName(), ...extra }),
     });
     const body = (await response.json().catch(() => null)) as { message?: string; error?: string; item?: ReviewCard } | null;
     setPending(false);
@@ -176,25 +180,48 @@ export function InboxBoard({ items: initial, initialKey }: { items: ReviewCard[]
             {card.title}
           </h2>
           <p className="mt-1 text-sm text-muted">
-            {[card.platforms.join(" · "), card.plannedDate ? formatShort(card.plannedDate) : null, formatTimeCt(card.plannedTimeCt)]
+            {[card.format ? `Format: ${card.format}` : null, card.platforms.join(" · "), card.plannedDate ? formatShort(card.plannedDate) : null, formatTimeCt(card.plannedTimeCt)]
               .filter(Boolean)
               .join(" · ")}
           </p>
+          {card.badges.length > 0 ? (
+            <div className="mt-3 flex flex-wrap gap-1">
+              {card.badges.map((badge) => (
+                <span key={badge} className="rounded-full bg-butter px-3 py-1 text-xs font-semibold">
+                  {badge}
+                </span>
+              ))}
+            </div>
+          ) : null}
           <div className="mt-3 flex h-36 items-center justify-center rounded-3xl bg-soft text-sm text-muted">
-            {card.media[0] ? "Media attached" : "Sample · no clinic photo yet"}
+            {card.media[0]
+              ? card.media.every((item) => item.url.includes("canva.com"))
+                ? "Opens in Canva"
+                : "Media attached"
+              : card.isSample
+                ? "Sample · no clinic photo yet"
+                : "Photo not attached yet. See the photo notes."}
           </div>
           {card.hook ? <p className="mt-3 text-sm font-semibold">Hook: {card.hook}</p> : null}
           {card.caption ? (
-            <details className="mt-2">
-              <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">Read full caption</summary>
+            <details className="mt-2" open>
+              <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">Full caption</summary>
               <p className="whitespace-pre-wrap text-sm leading-6">{card.caption}</p>
             </details>
           ) : null}
-          {card.script || card.voiceoverScript ? (
+          {card.cta ? <p className="mt-2 text-sm"><span className="font-semibold">CTA: </span>{card.cta}</p> : null}
+          {card.hashtags ? <p className="mt-2 text-sm leading-6"><span className="font-semibold">Hashtags: </span>{card.hashtags}</p> : null}
+          {card.audioNote ? <p className="mt-2 text-sm leading-6"><span className="font-semibold">Audio: </span>{card.audioNote}</p> : null}
+          {card.googleCopy ? (
+            <details className="mt-2">
+              <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">Google Business version</summary>
+              <p className="whitespace-pre-wrap text-sm leading-6">{card.googleCopy}</p>
+            </details>
+          ) : null}
+          {card.script ? (
             <details className="mt-1">
-              <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">Read script</summary>
-              <p className="whitespace-pre-wrap text-sm leading-6">{card.script || card.voiceoverScript}</p>
-              <p className="mt-2 text-xs text-muted">The camera teleprompter is not in this version. The script stays on the card and is never recorded here.</p>
+              <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">Slides</summary>
+              <p className="whitespace-pre-wrap text-sm leading-6">{card.script}</p>
             </details>
           ) : null}
           {card.needsVoiceover ? (
@@ -206,16 +233,30 @@ export function InboxBoard({ items: initial, initialKey }: { items: ReviewCard[]
             {card.destination ? ` · Goes to ${card.destination}` : ""}
             {card.assignee ? ` · ${card.assignee}` : ""}
           </p>
-          {card.originalTakeUrl ? (
-            <a className="mt-1 inline-block text-sm font-semibold text-accent-deep" href={card.originalTakeUrl}>
+          {originalHref ? (
+            <a className="mt-1 inline-block text-sm font-semibold text-accent-deep" href={originalHref}>
               Original take
             </a>
           ) : null}
-          {card.link ? (
-            <a className="mt-1 block text-sm font-semibold text-accent-deep" href={card.link} target="_blank" rel="noreferrer">
-              Open link
-            </a>
-          ) : null}
+          <div className="mt-2 flex flex-wrap gap-2">
+            {linkHref ? (
+              <a className="inline-flex min-h-11 items-center rounded-full bg-accent px-4 text-sm font-semibold text-white" href={linkHref} target="_blank" rel="noreferrer">
+                {linkHref.includes("canva.com") ? "Open in Canva" : "Open link"}
+              </a>
+            ) : null}
+            {card.canvaAlt ? (
+              <a className="inline-flex min-h-11 items-center rounded-full border border-line px-4 text-sm font-semibold" href={card.canvaAlt} target="_blank" rel="noreferrer">
+                Alt design in Canva
+              </a>
+            ) : null}
+            {card.media
+              .filter((item) => item.url !== linkHref)
+              .map((item) => (
+                <a key={item.url} className="inline-flex min-h-11 items-center rounded-full border border-line px-4 text-sm font-semibold" href={item.url} target="_blank" rel="noreferrer">
+                  {item.type === "gbp" ? "Google version in Canva" : item.type.startsWith("Frame") ? `${item.type} in Canva` : "Open in Canva"}
+                </a>
+              ))}
+          </div>
           {progressLabel(card) ? (
             <p className="mt-3 inline-flex rounded-full bg-soft px-3 py-1 text-sm font-semibold" data-testid="progress-pill">
               {progressLabel(card)}
@@ -253,9 +294,11 @@ export function InboxBoard({ items: initial, initialKey }: { items: ReviewCard[]
 
           {card.itemType !== "question" && card.itemType !== "todo" && tab === "needs_review" ? (
             <div className="mt-4 flex flex-col gap-2">
-              <button type="button" data-testid="approve" className="min-h-11 rounded-full bg-good font-semibold text-white" onClick={() => setConfirming(true)}>
-                Approve
-              </button>
+              {card.badges.includes("On hold: release needed") ? null : (
+                <button type="button" data-testid="approve" className="min-h-11 rounded-full bg-good font-semibold text-white" onClick={() => setConfirming(true)}>
+                  Approve
+                </button>
+              )}
               <button type="button" data-testid="deny" className="min-h-11 rounded-full bg-bad font-semibold text-white" disabled={pending} onClick={() => decide("deny")}>
                 Deny
               </button>
@@ -353,6 +396,9 @@ function inFilter(item: ReviewCard, filter: Filter) {
 }
 
 function sortCards(a: ReviewCard, b: ReviewCard) {
+  const adue = a.badges.some((badge) => badge.startsWith("Due tomorrow")) ? 0 : 1;
+  const bdue = b.badges.some((badge) => badge.startsWith("Due tomorrow")) ? 0 : 1;
+  if (adue !== bdue) return adue - bdue;
   const ad = a.plannedDate ?? "9999-99-99";
   const bd = b.plannedDate ?? "9999-99-99";
   if (ad !== bd) return ad < bd ? -1 : 1;

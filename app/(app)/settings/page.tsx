@@ -39,7 +39,7 @@ export default async function SettingsPage() {
       <section className="mb-3 rounded-card border border-line bg-card p-4">
         <h2 className="font-serif text-2xl">Who approves</h2>
         <p className="mt-2 text-sm leading-6">
-          Raquel Diehl approves clinic posts for now. Later the clinic can name its own approver. Everyone with the shared staff password can open this app. The password is not shown here.
+          Raquel Diehl approves clinic posts for now. Later the clinic can name its own approver. Opening the app uses the clinic's Grok sign-in. Decisions are labeled with that name.
         </p>
         <ul className="mt-2 list-disc pl-5 text-sm leading-6">
           <li>Raquel Diehl — approval</li>
@@ -104,11 +104,6 @@ export default async function SettingsPage() {
         </ul>
       </section>
       <ClearSamples />
-      <form action="/api/auth/logout" method="post" className="mt-4">
-        <button type="submit" className="min-h-11 w-full rounded-full border border-line font-semibold">
-          Sign out
-        </button>
-      </form>
       <p className="mt-4 text-center text-xs text-muted">Health 1st Chiropractic & Wellness Center · team</p>
     </>
   );
