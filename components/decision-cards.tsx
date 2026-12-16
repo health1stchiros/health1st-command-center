@@ -51,7 +51,7 @@ export function DecisionCards({ cards }: { cards: DecisionCard[] }) {
 function Card({ card }: { card: DecisionCard }) {
   const router = useRouter();
   const [notes, setNotes] = useState(card.notes ?? "");
-  const [line, setLine] = useState("");
+  const [line, setLine] = useState(card.kind === "short" ? (card.answer ?? "") : "");
   const [message, setMessage] = useState("");
   const links = card.linkedKeys.split(",").filter(Boolean);
 
@@ -102,6 +102,12 @@ function Card({ card }: { card: DecisionCard }) {
           <textarea value={line} onChange={(event) => setLine(event.target.value)} className="mt-1 w-full rounded-2xl border border-line bg-card px-3 py-2 text-sm" rows={2} />
         </label>
       ) : null}
+      {card.kind === "short" ? (
+        <label className="mt-2 block text-xs font-semibold">
+          Answer
+          <textarea value={line} onChange={(event) => setLine(event.target.value)} className="mt-1 w-full rounded-2xl border border-line bg-card px-3 py-2 text-sm" rows={2} maxLength={500} />
+        </label>
+      ) : null}
       <div className="mt-2 flex flex-wrap gap-2">
         {card.kind === "yes_no" ? (
           <>
@@ -135,6 +141,11 @@ function Card({ card }: { card: DecisionCard }) {
         ) : null}
         {card.kind === "answer" && card.id !== "decide-gina-line" ? (
           <button type="button" className="min-h-11 rounded-full bg-accent px-4 text-sm font-semibold text-white" onClick={() => void send("noted")}>
+            Answer
+          </button>
+        ) : null}
+        {card.kind === "short" ? (
+          <button type="button" className="min-h-11 rounded-full bg-accent px-4 text-sm font-semibold text-white" onClick={() => void send("saved")}>
             Answer
           </button>
         ) : null}

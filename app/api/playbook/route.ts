@@ -78,12 +78,21 @@ export async function POST(request: Request) {
 
   if (body.type === "decision") {
     const id = clip(body.id, 80);
-    const answer = clip(body.answer, 40);
     const notes = clip(body.notes, 2000);
-    const line = clip(body.line, 300);
-    if (!id || !answer) return NextResponse.json({ error: "Choose an answer." }, { status: 400 });
+    const line = clip(body.line, 500);
+    if (!id) return NextResponse.json({ error: "Choose an answer." }, { status: 400 });
     const card = await prisma.decisionPrompt.findUnique({ where: { id } });
     if (!card) return NextResponse.json({ error: "Card not found" }, { status: 404 });
+    if (card.kind === "short") {
+      if (!line) return NextResponse.json({ error: "Write a short answer." }, { status: 400 });
+      const saved = await prisma.decisionPrompt.update({
+        where: { id },
+        data: { answer: line, notes, status: "answered" },
+      });
+      return NextResponse.json({ card: saved });
+    }
+    const answer = clip(body.answer, 40);
+    if (!answer) return NextResponse.json({ error: "Choose an answer." }, { status: 400 });
     if (id === "decide-gina-line" && answer === "line" && !line) {
       return NextResponse.json({ error: "Write the line, or delete the placeholder." }, { status: 400 });
     }
