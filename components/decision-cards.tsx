@@ -20,6 +20,11 @@ const TITLES: Record<string, string> = {
   "pin-about-us": "About Dr. Gina",
   "pin-ethan-story": "Proof: Ethan's story",
   "pin-how-to-work": "How to work with us",
+  "w1-carousel-yuk": "Week 1 carousel DAHduFB0Yuk",
+  "w1-carousel-zc": "Week 1 carousel DAHduGer9Zc",
+  "w1-reel-cards": "Week 1 reel DAHduDNlfIc",
+  "w1-story-set": "Week 1 story DAHduC0NP30",
+  "fd-2-what-is-foundations": "What is Foundations of Health?",
 };
 
 export function DecisionCards({ cards }: { cards: DecisionCard[] }) {

@@ -194,7 +194,13 @@ export function InboxBoard({ items: initial, initialKey }: { items: ReviewCard[]
             </div>
           ) : null}
           <div className="mt-3 flex h-36 items-center justify-center rounded-3xl bg-soft text-sm text-muted">
-            {card.media[0] ? "Media attached" : card.isSample ? "Sample · no clinic photo yet" : "Photo not attached yet. See the photo notes."}
+            {card.media[0]
+              ? card.media.every((item) => item.url.includes("canva.com"))
+                ? "Opens in Canva"
+                : "Media attached"
+              : card.isSample
+                ? "Sample · no clinic photo yet"
+                : "Photo not attached yet. See the photo notes."}
           </div>
           {card.hook ? <p className="mt-3 text-sm font-semibold">Hook: {card.hook}</p> : null}
           {card.caption ? (
@@ -232,16 +238,25 @@ export function InboxBoard({ items: initial, initialKey }: { items: ReviewCard[]
               Original take
             </a>
           ) : null}
-          {linkHref ? (
-            <a className="mt-2 inline-flex min-h-11 items-center rounded-full bg-accent px-4 text-sm font-semibold text-white" href={linkHref} target="_blank" rel="noreferrer">
-              {linkHref.includes("canva.com") ? "Open in Canva" : "Open link"}
-            </a>
-          ) : null}
-          {card.canvaAlt ? (
-            <a className="mt-2 ml-2 inline-flex min-h-11 items-center rounded-full border border-line px-4 text-sm font-semibold" href={card.canvaAlt} target="_blank" rel="noreferrer">
-              Alt design in Canva
-            </a>
-          ) : null}
+          <div className="mt-2 flex flex-wrap gap-2">
+            {linkHref ? (
+              <a className="inline-flex min-h-11 items-center rounded-full bg-accent px-4 text-sm font-semibold text-white" href={linkHref} target="_blank" rel="noreferrer">
+                {linkHref.includes("canva.com") ? "Open in Canva" : "Open link"}
+              </a>
+            ) : null}
+            {card.canvaAlt ? (
+              <a className="inline-flex min-h-11 items-center rounded-full border border-line px-4 text-sm font-semibold" href={card.canvaAlt} target="_blank" rel="noreferrer">
+                Alt design in Canva
+              </a>
+            ) : null}
+            {card.media
+              .filter((item) => item.url !== linkHref)
+              .map((item) => (
+                <a key={item.url} className="inline-flex min-h-11 items-center rounded-full border border-line px-4 text-sm font-semibold" href={item.url} target="_blank" rel="noreferrer">
+                  {item.type === "gbp" ? "Google version in Canva" : item.type.startsWith("Frame") ? `${item.type} in Canva` : "Open in Canva"}
+                </a>
+              ))}
+          </div>
           {progressLabel(card) ? (
             <p className="mt-3 inline-flex rounded-full bg-soft px-3 py-1 text-sm font-semibold" data-testid="progress-pill">
               {progressLabel(card)}
@@ -279,9 +294,11 @@ export function InboxBoard({ items: initial, initialKey }: { items: ReviewCard[]
 
           {card.itemType !== "question" && card.itemType !== "todo" && tab === "needs_review" ? (
             <div className="mt-4 flex flex-col gap-2">
-              <button type="button" data-testid="approve" className="min-h-11 rounded-full bg-good font-semibold text-white" onClick={() => setConfirming(true)}>
-                Approve
-              </button>
+              {card.badges.includes("On hold: release needed") ? null : (
+                <button type="button" data-testid="approve" className="min-h-11 rounded-full bg-good font-semibold text-white" onClick={() => setConfirming(true)}>
+                  Approve
+                </button>
+              )}
               <button type="button" data-testid="deny" className="min-h-11 rounded-full bg-bad font-semibold text-white" disabled={pending} onClick={() => decide("deny")}>
                 Deny
               </button>
