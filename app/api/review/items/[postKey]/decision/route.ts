@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import { applyDecision, type DecisionName } from "@/lib/decisions";
-import { viewerLabel } from "@/lib/viewer";
+import { namedBy, requireDashboard } from "@/lib/viewer";
 
 const NAMES: DecisionName[] = ["approve", "deny", "edit", "choose", "todo_done", "todo_help"];
 
 export async function POST(request: Request, context: { params: Promise<{ postKey: string }> }) {
+  const viewer = await requireDashboard(request);
+  if (viewer instanceof Response) return viewer;
   const { postKey } = await context.params;
   const body = (await request.json().catch(() => null)) as {
     decision?: DecisionName;
@@ -15,13 +17,13 @@ export async function POST(request: Request, context: { params: Promise<{ postKe
   if (!body?.decision || !NAMES.includes(body.decision)) {
     return NextResponse.json({ error: "Unknown decision" }, { status: 400 });
   }
-  const viewer = await viewerLabel(request, body.label);
+  const viewerName = namedBy(viewer.name, body.label);
   const result = await applyDecision({
     postKey: decodeURIComponent(postKey),
     decision: body.decision,
     editNote: body.editNote,
     chosenOption: body.chosenOption,
-    actorName: viewer.name,
+    actorName: viewerName,
   });
   if ("error" in result) return NextResponse.json({ error: result.error }, { status: result.status });
   return NextResponse.json(result);

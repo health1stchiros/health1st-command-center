@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { clip } from "@/lib/guard";
-import { viewerLabel } from "@/lib/viewer";
+import { requireDashboard } from "@/lib/viewer";
 
 export async function POST(request: Request) {
-  const viewer = await viewerLabel(request);
+  const viewer = await requireDashboard(request);
+  if (viewer instanceof Response) return viewer;
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const weekStart = clip(body?.weekStart, 10);
   if (!weekStart || !/^\d{4}-\d{2}-\d{2}$/.test(weekStart)) {

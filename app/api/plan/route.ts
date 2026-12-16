@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
 import { clip } from "@/lib/guard";
 import { prisma } from "@/lib/prisma";
+import { requireDashboard } from "@/lib/viewer";
 
 export async function POST(request: Request) {
+  const viewer = await requireDashboard(request);
+  if (viewer instanceof Response) return viewer;
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   if (!body) return NextResponse.json({ error: "JSON required" }, { status: 400 });
 

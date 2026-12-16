@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
 import { clip } from "@/lib/guard";
 import { prisma } from "@/lib/prisma";
+import { requireDashboard } from "@/lib/viewer";
 
 export async function POST(request: Request) {
+  const viewer = await requireDashboard(request);
+  if (viewer instanceof Response) return viewer;
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const key = clip(body?.key, 80);
   if (!key) return NextResponse.json({ error: "Missing milestone" }, { status: 400 });
