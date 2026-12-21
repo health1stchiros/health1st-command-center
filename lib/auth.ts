@@ -7,12 +7,12 @@ export const SESSION_COOKIE = "h1_session";
 const SESSION_SECONDS = 30 * 24 * 60 * 60;
 
 export function passwordConfigured(): boolean {
-  return (process.env.STAFF_PASSWORD ?? "").trim().length >= 10;
+  return (process.env.STAFF_PASSWORD ?? "").trim().length > 0;
 }
 
 export function checkPassword(input: string): boolean {
   const expected = (process.env.STAFF_PASSWORD ?? "").trim();
-  if (expected.length < 10) return false;
+  if (!expected) return false;
   const left = createHash("sha256").update(input).digest();
   const right = createHash("sha256").update(expected).digest();
   return timingSafeEqual(left, right);
