@@ -1,23 +1,14 @@
-import { headers } from "next/headers";
 import { PageHeader } from "@/components/page-header";
 import { StudioBoard } from "@/components/studio-board";
+import { requireStaffPage } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { getIdentity } from "../../../cursor/identity";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Studio" };
 
 export default async function StudioPage({ searchParams }: { searchParams: Promise<{ reel?: string }> }) {
   const params = await searchParams;
-  const identity = await getIdentity(await headers());
-  if (!identity.verified) {
-    return (
-      <>
-        <PageHeader eyebrow="Recording studio" title="Studio" subtitle="Sign in with Grok to open the studio." />
-        <p className="text-sm text-muted">The clinic studio stays closed until the team sign-in is present.</p>
-      </>
-    );
-  }
+  await requireStaffPage();
   const [reels, shots, assets, memos, ideas] = await Promise.all([
     prisma.studioReel.findMany({ orderBy: [{ sortOrder: "asc" }, { title: "asc" }] }),
     prisma.studioShot.findMany({ orderBy: [{ sortOrder: "asc" }, { title: "asc" }] }),

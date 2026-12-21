@@ -1,23 +1,31 @@
-import { headers } from "next/headers";
-import { getIdentity, requireIdentity, type IdentityRequest } from "../cursor/identity";
+import { NextResponse } from "next/server";
+import { getSession, sessionFromToken, SESSION_COOKIE } from "./auth";
 
-export async function viewerLabel(source?: IdentityRequest, fallback?: string | null): Promise<{ name: string; fromGate: boolean }> {
-  const identity = await getIdentity(source ?? (await headers()));
-  const gate = identity.verified ? clean(identity.name) : "";
-  if (gate) return { name: gate, fromGate: true };
-  const typed = clean(fallback);
-  return { name: typed || "Clinic team", fromGate: false };
+export async function viewerLabel(): Promise<{ name: string; fromGate: boolean }> {
+  const session = await getSession();
+  if (!session) return { name: "Clinic team", fromGate: false };
+  return { name: session.displayName || "Clinic team", fromGate: true };
 }
 
 export async function requireDashboard(request: Request): Promise<Response | { name: string }> {
-  const identity = await requireIdentity(request);
-  if (identity instanceof Response) return identity;
-  return { name: clean(identity.name) || "Clinic team" };
+  const token = cookieValue(request.headers.get("cookie"), SESSION_COOKIE);
+  const session = await sessionFromToken(token);
+  if (!session) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
+  return { name: session.displayName || "Clinic team" };
 }
 
 export function namedBy(gateName: string, fallback?: string | null): string {
   if (gateName && gateName !== "Clinic team") return gateName;
   return clean(fallback) || "Clinic team";
+}
+
+function cookieValue(header: string | null, name: string): string | undefined {
+  if (!header) return undefined;
+  for (const part of header.split(";")) {
+    const [key, ...rest] = part.trim().split("=");
+    if (key === name) return rest.join("=");
+  }
+  return undefined;
 }
 
 function clean(value: string | null | undefined): string {

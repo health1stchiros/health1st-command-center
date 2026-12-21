@@ -9,11 +9,13 @@ import { countNeedsReview, listCards } from "@/lib/review";
 import { buildStand, type GoalRow, type MilestoneRow, type WeekRow } from "@/lib/stand";
 import { safeLink } from "@/lib/links";
 import { ageLabel, formatLong, formatShort, formatTimeCt, greeting, mondayOnOrBefore, todayChicago } from "@/lib/time";
+import { requireStaffPage } from "@/lib/auth";
 import { viewerLabel } from "@/lib/viewer";
 
 export const metadata = { title: "Today" };
 
 export default async function TodayPage() {
+  await requireStaffPage();
   const viewer = await viewerLabel();
   const today = todayChicago();
   const [waitingCount, openQuestions, cards, briefing, weeks, goals, milestones, followUps, ginaTasks, decisions] = await Promise.all([

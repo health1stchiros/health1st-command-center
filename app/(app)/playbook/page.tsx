@@ -1,9 +1,8 @@
-import { headers } from "next/headers";
 import { PageHeader } from "@/components/page-header";
 import { PlaybookTools } from "@/components/playbook-tools";
+import { requireStaffPage } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { safeLink } from "@/lib/links";
-import { getIdentity } from "../../../cursor/identity";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Playbook" };
@@ -104,14 +103,7 @@ const RULES: { title: string; lines: string[] }[] = [
 ];
 
 export default async function PlaybookPage() {
-  const identity = await getIdentity(await headers());
-  if (!identity.verified) {
-    return (
-      <>
-        <PageHeader eyebrow="Social" title="Playbook" subtitle="Sign in with Grok to read the playbook." />
-      </>
-    );
-  }
+  await requireStaffPage();
   const [trends, ideas] = await Promise.all([
     prisma.trendSound.findMany({ orderBy: { createdAt: "desc" } }),
     prisma.funIdea.findMany({ orderBy: { createdAt: "asc" } }),

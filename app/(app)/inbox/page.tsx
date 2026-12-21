@@ -1,10 +1,12 @@
 import { PageHeader } from "@/components/page-header";
 import { listCards } from "@/lib/review";
+import { requireStaffPage } from "@/lib/auth";
 import { InboxBoard } from "./inbox-board";
 
 export const metadata = { title: "Inbox" };
 
 export default async function InboxPage({ searchParams }: { searchParams: Promise<{ item?: string }> }) {
+  await requireStaffPage();
   const params = await searchParams;
   const items = await listCards();
   return (

@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
+import { clearSessionCookieHeader, destroySession, requestIsSecure } from "@/lib/auth";
 
 export async function POST(request: Request) {
-  return NextResponse.redirect(new URL("/today", request.url), 303);
+  await destroySession();
+  const response = NextResponse.redirect(new URL("/sign-in", request.url), 303);
+  response.headers.set("Set-Cookie", clearSessionCookieHeader(requestIsSecure(request)));
+  return response;
 }

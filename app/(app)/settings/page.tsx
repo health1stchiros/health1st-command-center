@@ -2,6 +2,7 @@ import { PageHeader } from "@/components/page-header";
 import { CLINIC, FOUNDATIONS_URL, FRAME_ANCESTORS, GHL_LOCATION_ID } from "@/lib/clinic";
 import { prisma } from "@/lib/prisma";
 import { formatWhen } from "@/lib/time";
+import { requireStaffPage } from "@/lib/auth";
 import { ClearSamples } from "./clear-samples";
 
 export const metadata = { title: "Settings" };
@@ -17,6 +18,7 @@ const RULES = [
 ];
 
 export default async function SettingsPage() {
+  await requireStaffPage();
   const decisions = await prisma.decision.findMany({ orderBy: { decidedAt: "desc" }, take: 20 });
   const ghlOn = Boolean(process.env.GHL_API_KEY?.trim());
   return (
@@ -39,7 +41,7 @@ export default async function SettingsPage() {
       <section className="mb-3 rounded-card border border-line bg-card p-4">
         <h2 className="font-serif text-2xl">Who approves</h2>
         <p className="mt-2 text-sm leading-6">
-          Raquel Diehl approves clinic posts for now. Later the clinic can name its own approver. Opening the app uses the clinic's Grok sign-in. Decisions are labeled with that name.
+          Raquel Diehl approves clinic posts for now. Later the clinic can name its own approver. Opening the app uses the shared staff password. Decisions are labeled with the name entered at sign-in.
         </p>
         <ul className="mt-2 list-disc pl-5 text-sm leading-6">
           <li>Raquel Diehl — approval</li>
@@ -104,6 +106,11 @@ export default async function SettingsPage() {
         </ul>
       </section>
       <ClearSamples />
+      <form className="mt-4" action="/api/auth/logout" method="post">
+        <button type="submit" className="min-h-11 w-full rounded-full border border-line text-sm font-semibold">
+          Sign out
+        </button>
+      </form>
       <p className="mt-4 text-center text-xs text-muted">Health 1st Chiropractic & Wellness Center · team</p>
     </>
   );
