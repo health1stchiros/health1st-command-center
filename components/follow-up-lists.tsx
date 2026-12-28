@@ -16,7 +16,7 @@ export function FollowUpLists({
   return (
     <div className="mb-3 space-y-3">
       <section className="rounded-card border border-line bg-card p-4 shadow-card" data-testid="needs-front-desk">
-        <h2 className="font-serif text-2xl">Needs front desk</h2>
+        <h2 className="font-serif text-2xl">Needs Front Desk / To Do</h2>
         {data.frontDesk.length === 0 ? (
           <p className="mt-2 text-sm text-muted">{data.configured ? "None right now." : "Connects when the GoHighLevel key is added."}</p>
         ) : (
@@ -34,6 +34,7 @@ export function FollowUpLists({
       </section>
       <section className="rounded-card border border-line bg-card p-4 shadow-card" data-testid="needs-dr-gina">
         <h2 className="font-serif text-2xl">Needs Dr. Gina</h2>
+        <p className="mt-1 text-sm text-muted">To-dos, newsletter approvals, and talking-video or photo prompts.</p>
         {data.drGina.length === 0 ? (
           <p className="mt-2 text-sm text-muted">{data.configured ? "No tagged contacts right now." : "Tagged contacts connect when the GoHighLevel key is added."}</p>
         ) : (

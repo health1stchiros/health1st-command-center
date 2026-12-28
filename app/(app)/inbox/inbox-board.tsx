@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MediaPreview } from "@/components/media-preview";
 import type { ReviewCard } from "@/lib/review";
 
@@ -27,10 +27,31 @@ function inTab(item: ReviewCard, tab: Tab) {
 export function InboxBoard({ items: initial, initialKey }: { items: ReviewCard[]; initialKey: string | null }) {
   const [items, setItems] = useState(initial);
   const [tab, setTab] = useState<Tab>("pending");
+  const [listView, setListView] = useState(false);
   const visible = useMemo(() => items.filter((item) => !item.isSample && inTab(item, tab)), [items, tab]);
+  const start = Math.max(0, visible.findIndex((item) => item.postKey === initialKey));
+  const [index, setIndex] = useState(start < 0 ? 0 : start);
+  const [toast, setToast] = useState("");
+  const [undoKey, setUndoKey] = useState<string | null>(null);
+  const [jumpKey, setJumpKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!jumpKey) return;
+    const found = visible.findIndex((item) => item.postKey === jumpKey);
+    if (found >= 0) setIndex(found);
+    setJumpKey(null);
+  }, [jumpKey, visible]);
+  const current = visible[Math.min(index, Math.max(0, visible.length - 1))] ?? null;
 
   function replace(next: ReviewCard) {
-    setItems((current) => current.map((item) => (item.postKey === next.postKey ? next : item)));
+    setItems((currentItems) => currentItems.map((item) => (item.postKey === next.postKey ? next : item)));
+  }
+
+  function decided(next: ReviewCard, message: string) {
+    replace(next);
+    setUndoKey(next.postKey);
+    setToast(message);
+    setIndex((value) => value);
   }
 
   return (
@@ -46,24 +67,77 @@ export function InboxBoard({ items: initial, initialKey }: { items: ReviewCard[]
               aria-selected={tab === entry.id}
               data-testid={`tab-${entry.id}`}
               className={`min-h-11 shrink-0 rounded-full px-3 text-sm font-semibold ${tab === entry.id ? "bg-accent text-white" : "border border-line bg-card"}`}
-              onClick={() => setTab(entry.id)}
+              onClick={() => {
+                setTab(entry.id);
+                setIndex(0);
+              }}
             >
               {entry.label} · {count}
             </button>
           );
         })}
       </div>
-      {visible.length === 0 ? <p className="rounded-card border border-line bg-card p-4 text-sm">Nothing in this tab.</p> : null}
-      <div className="space-y-4">
-        {visible.map((card) => (
-          <InboxCard key={card.postKey} card={card} focused={card.postKey === initialKey} onChange={replace} />
-        ))}
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <p className="text-sm font-semibold" data-testid="review-progress">
+          {visible.length === 0 ? "0 of 0" : `${Math.min(index, visible.length - 1) + 1} of ${visible.length}`}
+        </p>
+        <button type="button" className="min-h-11 rounded-full border border-line px-3 text-sm font-semibold" onClick={() => setListView((value) => !value)}>
+          {listView ? "One at a time" : "View full list"}
+        </button>
       </div>
+      {toast ? (
+        <p className="mb-3 rounded-2xl bg-soft px-3 py-2 text-sm font-semibold" data-testid="decision-toast">
+          {toast}{" "}
+          {undoKey ? (
+            <button
+              type="button"
+              className="font-semibold text-accent-deep"
+              onClick={() => {
+                setTab("all");
+                setListView(false);
+                setJumpKey(undoKey);
+              }}
+            >
+              Jump back
+            </button>
+          ) : null}
+        </p>
+      ) : null}
+      {visible.length === 0 ? <p className="rounded-card border border-line bg-card p-4 text-sm">Nothing in this tab.</p> : null}
+      {listView ? (
+        <div className="space-y-4">
+          {visible.map((card) => (
+            <InboxCard key={card.postKey} card={card} focused={card.postKey === initialKey} onChange={replace} onDecided={decided} />
+          ))}
+        </div>
+      ) : current ? (
+        <div>
+          <InboxCard key={current.postKey} card={current} focused onChange={replace} onDecided={decided} />
+          <div className="mt-3 flex gap-2">
+            <button type="button" data-testid="card-prev" className="min-h-11 flex-1 rounded-full border border-line font-semibold" disabled={index <= 0} onClick={() => setIndex((value) => Math.max(0, value - 1))}>
+              Previous
+            </button>
+            <button type="button" data-testid="card-next" className="min-h-11 flex-1 rounded-full border border-line font-semibold" disabled={index >= visible.length - 1} onClick={() => setIndex((value) => Math.min(visible.length - 1, value + 1))}>
+              Next
+            </button>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
 
-function InboxCard({ card, focused, onChange }: { card: ReviewCard; focused: boolean; onChange: (card: ReviewCard) => void }) {
+function InboxCard({
+  card,
+  focused,
+  onChange,
+  onDecided,
+}: {
+  card: ReviewCard;
+  focused: boolean;
+  onChange: (card: ReviewCard) => void;
+  onDecided: (card: ReviewCard, message: string) => void;
+}) {
   const [editing, setEditing] = useState(false);
   const [denying, setDenying] = useState(false);
   const [note, setNote] = useState("");
@@ -87,6 +161,7 @@ function InboxCard({ card, focused, onChange }: { card: ReviewCard; focused: boo
       return;
     }
     onChange(body.item);
+    onDecided(body.item, decision === "approve" ? "Approved." : decision === "deny" ? "Denied." : "Edit note saved.");
     setEditing(false);
     setDenying(false);
     setNote("");

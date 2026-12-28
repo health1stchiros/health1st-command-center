@@ -13,7 +13,7 @@ import { ageLabel, formatLong, formatShort, formatTimeCt, greeting, mondayOnOrBe
 import { requireStaffPage } from "@/lib/auth";
 import { viewerLabel } from "@/lib/viewer";
 
-export const metadata = { title: "Today" };
+export const metadata = { title: "Dashboard" };
 
 export default async function TodayPage() {
   await requireStaffPage();
@@ -59,9 +59,56 @@ export default async function TodayPage() {
 
   return (
     <>
-      <PageHeader eyebrow={formatLong(today)} title="Today" subtitle={`${greeting()}, ${firstName}. The clinic's day, not a personal briefing.`} />
+      <PageHeader eyebrow={formatLong(today)} title="Dashboard" subtitle={`${greeting()}, ${firstName}. The clinic's day, not a personal briefing.`} />
       {viewer.fromGate ? null : <RememberedName />}
       {briefing?.isSample ? <p className="mb-3 rounded-2xl bg-butter px-3 py-2 text-xs font-semibold">Sample plan. Not a live clinic briefing.</p> : null}
+      <TodayGoals
+        goals={["revenue-month", "new-patients-month", "visits-week", "recall-month"].map((key) => {
+          const goal = goals.find((row) => row.key === key);
+          return {
+            key,
+            title: goal?.title || key,
+            unit: goal?.unit || "",
+            target: goal?.target || 0,
+            current: goal?.manualCurrent ?? 0,
+          };
+        })}
+      />
+      <Link href="/inbox" className="mb-3 block rounded-card bg-butter p-4 shadow-card" data-testid="today-inbox">
+        <p className="font-serif text-2xl">{waitingCount ? `${waitingCount} waiting for you` : "Inbox is clear"}</p>
+        <p className="mt-1 text-sm">Open Inbox to approve posts one at a time.</p>
+      </Link>
+      <FollowUpLists
+        data={followUps}
+        film={ginaTasks.filter((task) => task.kind === "film").map((task) => ({ id: task.id, title: task.title, reelKey: task.reelKey, status: task.status }))}
+        letters={ginaTasks.filter((task) => task.kind === "newsletter").map((task) => ({ id: task.id, title: task.title, status: task.status, editNote: task.editNote }))}
+        decisions={decisions.map((card) => ({
+          id: card.id,
+          audience: card.audience,
+          kind: card.kind,
+          title: card.title,
+          prompt: card.prompt,
+          linkedKeys: card.linkedKeys,
+          answer: card.answer,
+          notes: card.notes,
+          status: card.status,
+        }))}
+      />
+      <section className="mb-3 rounded-card border border-line bg-card p-4 shadow-card" data-testid="clinic-milestones">
+        <h2 className="font-serif text-2xl">Clinic milestones</h2>
+        {stand.nextUp.length === 0 ? (
+          <p className="mt-2 text-sm text-muted">No milestones waiting.</p>
+        ) : (
+          <ul className="mt-2 space-y-2">
+            {stand.nextUp.slice(0, 4).map((item) => (
+              <li key={item.key} className="rounded-2xl bg-soft px-3 py-2 text-sm">
+                <span className="font-semibold">{item.title}</span>
+                <span className="mt-1 block text-muted">{item.current} of {item.target}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       <section className="mb-3 rounded-card border border-line bg-card p-4 shadow-card" data-testid="needs-review">
         <h2 className="font-serif text-2xl">Needs review</h2>
         {reviewPosts.length === 0 ? (
@@ -83,38 +130,6 @@ export default async function TodayPage() {
           </ul>
         )}
       </section>
-      <TodayGoals
-        goals={["revenue-month", "new-patients-month", "visits-week", "recall-month"].map((key) => {
-          const goal = goals.find((row) => row.key === key);
-          return {
-            key,
-            title: goal?.title || key,
-            unit: goal?.unit || "",
-            target: goal?.target || 0,
-            current: goal?.manualCurrent ?? 0,
-          };
-        })}
-      />
-      <FollowUpLists
-        data={followUps}
-        film={ginaTasks.filter((task) => task.kind === "film").map((task) => ({ id: task.id, title: task.title, reelKey: task.reelKey, status: task.status }))}
-        letters={ginaTasks.filter((task) => task.kind === "newsletter").map((task) => ({ id: task.id, title: task.title, status: task.status, editNote: task.editNote }))}
-        decisions={decisions.map((card) => ({
-          id: card.id,
-          audience: card.audience,
-          kind: card.kind,
-          title: card.title,
-          prompt: card.prompt,
-          linkedKeys: card.linkedKeys,
-          answer: card.answer,
-          notes: card.notes,
-          status: card.status,
-        }))}
-      />
-      <Link href="/inbox" className="mb-3 block rounded-card bg-butter p-4 shadow-card" data-testid="today-inbox">
-        <p className="font-serif text-2xl">{waitingCount ? `${waitingCount} waiting for you` : "Inbox is clear"}</p>
-        <p className="mt-1 text-sm">{openQuestions ? `${openQuestions} open question${openQuestions === 1 ? "" : "s"}` : "No open questions"}</p>
-      </Link>
       <section className="mb-3 rounded-card border border-line bg-card p-4 shadow-card">
         <h2 className="font-serif text-2xl">Waiting on the team</h2>
         {stale.length === 0 ? (

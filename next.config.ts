@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   serverExternalPackages: ["@prisma/client", "prisma", "pg"],
   outputFileTracingIncludes: {
-    "*": ["./prisma/**/*", "./node_modules/.prisma/client/**/*"],
+    "*": ["./prisma/**/*", "./node_modules/.prisma/client/**/*", "./public/media/**/*"],
   },
   async headers() {
     return [
