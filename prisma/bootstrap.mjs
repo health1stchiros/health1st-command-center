@@ -72,6 +72,9 @@ export async function bootstrap() {
 
     const goals = await client.query(`select count(*)::int as n from "Goal"`);
     if (goals.rows[0].n === 0) seed(root);
+    const { seedDec28 } = await import("./seed-dec28.mjs");
+    await seedDec28(client);
+    console.log("bootstrap: dec 28 drafts ready");
   } finally {
     await client.query("select pg_advisory_unlock(7272741)").catch(() => undefined);
     await client.end();

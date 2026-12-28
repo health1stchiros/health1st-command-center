@@ -1,0 +1,435 @@
+{
+  "drafts": [
+    {
+      "id": "dec21-A1",
+      "title": "Carousel: \"Things we're leaving in 2026\" (office dog edition)",
+      "postType": "carousel",
+      "platform": "Instagram + Facebook",
+      "suggestedDate": "Wed Dec 30, 2026, 12:00 PM CT",
+      "hook": "Things we're leaving in 2026",
+      "onScreenText": "Slide 1 (IMG_6094): \"Things we're leaving in 2026\" / small: \"Health 1st office dog edition 🐾\"\nSlide 2 (IMG_6203): \"Skipping the nap\"\nSlide 3 (IMG_6618): \"Waiting to ask the question you've been wondering about\"\nSlide 4 (brand end card, no photo): \"What are you leaving in 2026?\" / \"DM us\" / small logo",
+      "caption": "Things we're leaving in 2026, according to our office dog. 🐾\nNaps in shopping bags? Keeping those.\nWaiting to ask the question you've been wondering about? Leaving that one behind.\nA new year is a good time to ask. We're here to listen and help you get to the why.\nWhat are you leaving in 2026? DM us, we'd love to hear.\n\nHealth 1st Chiropractic & Wellness Center | 2922 Upper 55th St. E, Inver Grove Heights, MN 55076 | 651-455-5463 | health1stchiros.com",
+      "cta": "DM us. Proposed GHL keyword RESET (\"Comment RESET\") needs a GHL trigger; use \"DM us\" until it is live.",
+      "hashtags": "#InverGroveHeights #SouthMetroMN #LeavingIn2026 #OfficeDog #FamilyChiropractor #MinnesotaDogs #TwinCities",
+      "releaseNote": "No people, no media release needed. IMG_6618: check the small blurred hallway sign stays unreadable; crop if any text becomes legible. No placeholder boxes in the final PNGs. Slide 4 is a brand end card with no uploaded photo.",
+      "status": "needs_review",
+      "editNotes": [],
+      "media": [
+        {
+          "filename": "IMG_6094.jpeg",
+          "url": "/api/storage/objects/uploads/0dcb083a-e926-474f-a74f-b88bd302da32",
+          "type": "image"
+        },
+        {
+          "filename": "IMG_6203.jpeg",
+          "url": "/api/storage/objects/uploads/db81d8e4-c9f4-4759-9670-8855681b7b2b",
+          "type": "image"
+        },
+        {
+          "filename": "IMG_6618.jpeg",
+          "url": "/api/storage/objects/uploads/fb33583e-c090-4cae-8c5c-087a4ed67837",
+          "type": "image"
+        }
+      ]
+    },
+    {
+      "id": "dec21-A2",
+      "title": "Reel: Office dog vs. laptop (fun office-life reel)",
+      "postType": "reel",
+      "platform": "Instagram + Facebook + TikTok",
+      "suggestedDate": "Thu Dec 31, 2026, 3:00 PM CT",
+      "hook": "When the office dog decides the meeting is over",
+      "onScreenText": "0–2s: Dog puts paws on the desk. Text: \"When the office dog decides the meeting is over\"\n2–8s: She laughs and pets the dog. Text: \"Leaving in 2026: trying to work while the office dog wants attention\"\n8–12s: Dog settles on her lap. Text: \"Keeping in 2027: office dog breaks 🐶\"\nEnd card: \"Happy New Year from all of us at Health 1st\" / \"Link in bio\"",
+      "caption": "Our office dog has thoughts about year-end meetings. 🐶\nPaws on the laptop, screen blocked, zero regrets.\nSome breaks are worth taking, especially at the end of a long year.\nWishing every family in Inver Grove Heights a happy, restful New Year from all of us at Health 1st.\nSay hi to our office dog next time you visit. Link in bio.\n\nHealth 1st Chiropractic & Wellness Center | 2922 Upper 55th St. E, Inver Grove Heights, MN 55076 | 651-455-5463 | health1stchiros.com",
+      "cta": "Link in bio. Proposed GHL keyword PAWS (\"Comment PAWS\") needs a GHL trigger; use \"Link in bio\" until it is live.",
+      "hashtags": "#InverGroveHeights #SouthMetroMN #OfficeDog #OfficeLife #DogsOfInstagram #HappyNewYear2027 #FamilyChiropractic",
+      "releaseNote": "Mute original audio completely (off-camera meeting voice). Confirm staff OK for the young woman at the desk. Trim to the best 10–15 seconds; hook in the first 1–2 seconds. Audio: light, playful trending sound. TikTok: Commercial Music Library only.",
+      "status": "needs_review",
+      "editNotes": [],
+      "media": [
+        {
+          "filename": "IMG_6754.mov",
+          "url": "/api/storage/objects/uploads/374137bf-4d4f-4a78-80f4-c743fa63eac9",
+          "type": "video"
+        }
+      ]
+    },
+    {
+      "id": "dec21-A3",
+      "title": "Single image: Office dog says hello",
+      "postType": "single_image",
+      "platform": "Instagram + Facebook",
+      "suggestedDate": "Sat Jan 2, 2027 (1st Saturday, open 8:30–10:30 AM), 9:00 AM CT",
+      "hook": "Somebody's ready to say hello in 2027 🐾",
+      "onScreenText": "\"Somebody's ready to say hello in 2027 🐾\" / small logo",
+      "caption": "Somebody at Health 1st is very ready to say hello in 2027. 🐾\nOur office dog takes the greeting-committee job seriously.\nIf you're stopping by, expect a wagging tail and a friendly welcome.\nFamilies from all around Inver Grove Heights are welcome here.\nPlanning a visit? Link in bio to book.\n\nHealth 1st Chiropractic & Wellness Center | 2922 Upper 55th St. E, Inver Grove Heights, MN 55076 | 651-455-5463 | health1stchiros.com",
+      "cta": "Link in bio. Proposed GHL keyword HELLO (\"Comment HELLO\") needs a GHL trigger; use \"Link in bio\" until it is live.",
+      "hashtags": "#InverGroveHeights #SouthMetroMN #OfficeDog #FamilyChiropractor #DogFriendly #MinnesotaDogs #TwinCitiesWellness",
+      "releaseNote": "No faces (only a hand and sleeve). No media release needed.",
+      "status": "needs_review",
+      "editNotes": [],
+      "media": [
+        {
+          "filename": "IMG_5406.jpeg",
+          "url": "/api/storage/objects/uploads/65152bf6-134b-462d-8f32-0b328b314974",
+          "type": "image"
+        }
+      ]
+    },
+    {
+      "id": "dec21-A4",
+      "title": "Carousel: \"2027, we're ready\" (team + office dog)",
+      "postType": "carousel",
+      "platform": "Instagram + Facebook",
+      "suggestedDate": "Mon Jan 4, 2027, 11:30 AM CT",
+      "hook": "2027, we're ready",
+      "onScreenText": "Slide 1 (IMG_6093): \"2027, we're ready\"\nSlide 2 (IMG_6100): Pop-up style labels: \"Family chiropractic\" · \"Prenatal care\" · \"Pediatric visits\" · \"Getting to the why\"\nSlide 3 (brand end card, no photo): \"Your whole family is welcome in 2027.\" / \"Link in bio\" / small logo",
+      "caption": "2027, we're ready. ✨\nA new year is a nice moment to pause and think about what matters to your family.\nAt Health 1st, we take time to listen and help you get to the why.\nFamily, prenatal and pediatric chiropractic, INSiGHT thermal scans, infrared sauna and SoftWave therapy, all in one place in Inver Grove Heights.\nWhat are you hoping to make room for in 2027? Link in bio.\n\nHealth 1st Chiropractic & Wellness Center | 2922 Upper 55th St. E, Inver Grove Heights, MN 55076 | 651-455-5463 | health1stchiros.com",
+      "cta": "Link in bio. Proposed GHL keyword READY (\"Comment READY\") needs a GHL trigger; use \"Link in bio\" until it is live.",
+      "hashtags": "#InverGroveHeights #SouthMetroMN #2027Ready #FamilyChiropractor #PrenatalChiropractic #PediatricChiropractic #OfficeDog",
+      "releaseNote": "Confirm staff OK for the blonde woman in IMG_6093 (role unknown). Confirm staff OK for the dark-haired woman in IMG_6100 (role unknown). If either is a patient, a signed media release is needed. Slide 3 is a brand end card with no uploaded photo.",
+      "status": "needs_review",
+      "editNotes": [],
+      "media": [
+        {
+          "filename": "IMG_6093.jpeg",
+          "url": "/api/storage/objects/uploads/0492efd7-2e24-4c8e-ad23-2dc77991cacb",
+          "type": "image"
+        },
+        {
+          "filename": "IMG_6100.jpeg",
+          "url": "/api/storage/objects/uploads/7268a821-4d99-469f-a1b7-2db42a81fa6e",
+          "type": "image"
+        }
+      ]
+    },
+    {
+      "id": "dec21-A5",
+      "title": "Story: Office dog poll",
+      "postType": "story",
+      "platform": "Instagram Story + Facebook Story",
+      "suggestedDate": "Tue Jan 5, 2027, 10:00 AM CT (closed day; story CTA is a poll, no visit ask)",
+      "hook": "Office dog mood check 🐶",
+      "onScreenText": "Frame 1 (IMG_6203): \"Office dog mood check 🐶\" + native poll sticker: \"Napping\" / \"Greeting everyone\"\nFrame 2 (IMG_6618): \"Which sweater should the office dog wear next?\" + native poll sticker: \"Holiday red\" / \"Something new\"",
+      "caption": "Office dog mood check. 🐶\nVote below!",
+      "cta": "Native poll sticker. No GHL keyword.",
+      "hashtags": "",
+      "releaseNote": "No people, no media release needed. Stories are posted by hand. Space this apart from A1, which uses the same photos; check they don't land back-to-back with A1 in the feed. Poll sticker is added natively in the app; no placeholder box in the exported PNG. Stories don't carry the address block. No hashtags on stories.",
+      "status": "needs_review",
+      "editNotes": [],
+      "media": [
+        {
+          "filename": "IMG_6203.jpeg",
+          "url": "/api/storage/objects/uploads/db81d8e4-c9f4-4759-9670-8855681b7b2b",
+          "type": "image"
+        },
+        {
+          "filename": "IMG_6618.jpeg",
+          "url": "/api/storage/objects/uploads/fb33583e-c090-4cae-8c5c-087a4ed67837",
+          "type": "image"
+        }
+      ]
+    },
+    {
+      "id": "dec21-A6",
+      "title": "Single image: \"My 2027 ins and outs\" (only if identity confirmed)",
+      "postType": "single_image",
+      "platform": "Instagram + Facebook",
+      "suggestedDate": "Wed Jan 6, 2027, 5:00 PM CT",
+      "hook": "2027 ins & outs",
+      "onScreenText": "Note-card panel beside her face, not covering it:\n\"2027 ins & outs\"\nOUT: \"Pushing through and hoping it passes\" → IN: \"Asking questions and getting to the why\"\nOUT: \"Only coming in when something hurts\" → IN: \"Checking in with your family chiropractor\"\n\"Link in bio\"",
+      "caption": "Our 2027 ins and outs, Health 1st edition. 📝\nOut: pushing through and hoping it passes.\nIn: asking questions and getting to the why.\nOut: putting yourself last on the family list.\nIn: making room for your own care, too.\nWhat's on your 2027 in list? Link in bio to learn more about family, prenatal and pediatric chiropractic.\n\nHealth 1st Chiropractic & Wellness Center | 2922 Upper 55th St. E, Inver Grove Heights, MN 55076 | 651-455-5463 | health1stchiros.com",
+      "cta": "Link in bio. Proposed GHL keyword INS (\"Comment INS\") needs a GHL trigger; use \"Link in bio\" until it is live.",
+      "hashtags": "#InverGroveHeights #SouthMetroMN #FamilyChiropractic #MinnesotaMoms #NewYear2027 #ChiropracticCare #TwinCitiesMoms",
+      "releaseNote": "Confirm who is in IMG_1437 (Dr. Gina or a team member) and that she OKs it. If it's a patient, a signed media release is needed. If it's Dr. Gina, the Dec 15, 2026 date passes the 2024-or-later rule.",
+      "status": "needs_review",
+      "editNotes": [],
+      "media": [
+        {
+          "filename": "IMG_1437.jpeg",
+          "url": "/api/storage/objects/uploads/fddfbec8-6462-45e2-ae1f-e246ca8ca92c",
+          "type": "image"
+        }
+      ]
+    },
+    {
+      "id": "dec21-B1",
+      "title": "Reel: Newborn asleep beside the INSiGHT scanner (silent loop)",
+      "postType": "reel",
+      "platform": "Instagram + Facebook + TikTok",
+      "suggestedDate": "Thu Jan 7, 2027, 4:00 PM CT",
+      "hook": "What is an INSiGHT scan?",
+      "onScreenText": "Whole loop: \"What is an INSiGHT scan?\" / small: \"The answer is in the caption 👇\"\nEnd of loop: \"Health 1st · Inver Grove Heights\"",
+      "caption": "What is an INSiGHT scan? 👇\nINSiGHT thermal scans are one of the tools we use at Health 1st, alongside gentle pediatric and family chiropractic care.\nThey give us another way to look at the bigger picture, so we can ask better questions and help you get to the why.\nEvery little one is different, and we take time to listen to parents, too.\nCurious about INSiGHT scans? Link in bio.\n\nHealth 1st Chiropractic & Wellness Center | 2922 Upper 55th St. E, Inver Grove Heights, MN 55076 | 651-455-5463 | health1stchiros.com",
+      "cta": "Link in bio. Proposed GHL keyword SCAN (\"Comment SCAN\") needs a GHL trigger; use \"Link in bio\" until it is live.",
+      "hashtags": "#InverGroveHeights #SouthMetroMN #INSiGHTScan #PediatricChiropractic #FamilyChiropractic #NewbornCare #MinnesotaMoms",
+      "releaseNote": "Signed media release for the newborn (and parents' consent) required before posting. Mute original audio (clinic chatter). SoftWave machine in the background: crop or blur it if possible. Do not use this reel as a nervous-system or Foundations post. Loop must play seamlessly. Audio: quiet looping ambient sound. TikTok: Commercial Music Library only.",
+      "status": "needs_review",
+      "editNotes": [],
+      "media": [
+        {
+          "filename": "IMG_6276.mov",
+          "url": "/api/storage/objects/uploads/bfe4c889-0a34-4841-9dc7-23e2f8ec871b",
+          "type": "video"
+        }
+      ]
+    },
+    {
+      "id": "dec21-B2",
+      "title": "Reel: Dad lifts his newborn (family moment)",
+      "postType": "reel",
+      "platform": "Instagram + Facebook + TikTok",
+      "suggestedDate": "Mon Jan 11, 2027, 11:00 AM CT",
+      "hook": "Families of every age are welcome here",
+      "onScreenText": "0–5s: \"Families of every age are welcome here\"\nEnd: \"Health 1st · Inver Grove Heights\" / \"Link in bio\"",
+      "caption": "The sweetest part of a family visit. 🤍\nFrom newborns to grandparents, families come to Health 1st together.\nWe take time to listen to parents and answer questions about their little ones.\nCurious, gentle, and always focused on helping you get to the why.\nQuestions about pediatric visits? DM us.\n\nHealth 1st Chiropractic & Wellness Center | 2922 Upper 55th St. E, Inver Grove Heights, MN 55076 | 651-455-5463 | health1stchiros.com",
+      "cta": "DM us. Proposed GHL keyword FAMILY (\"Comment FAMILY\") needs a GHL trigger; use \"DM us\" until it is live.",
+      "hashtags": "#InverGroveHeights #SouthMetroMN #PediatricChiropractic #FamilyChiropractic #NewDad #MinnesotaMoms #TwinCitiesFamilies",
+      "releaseNote": "Signed media releases required for the father, the newborn (parents' consent), and the woman at the laptop in the background. Mute original audio. Thomas Edison \"doctor of the future\" wall decal: Raquel/Dr. Gina to confirm they're OK with it in frame, or crop it out. SoftWave machine in left background: crop if possible; don't pair with nervous-system or Foundations messaging. Audio: soft, warm acoustic track. TikTok: Commercial Music Library only.",
+      "status": "needs_review",
+      "editNotes": [],
+      "media": [
+        {
+          "filename": "IMG_6280.mov",
+          "url": "/api/storage/objects/uploads/06f04c43-41fb-43fd-8163-9cbb2c4c3313",
+          "type": "video"
+        }
+      ]
+    },
+    {
+      "id": "dec21-B3",
+      "title": "Reel: INSiGHT scan with a baby, parents watching",
+      "postType": "reel",
+      "platform": "Instagram + Facebook + TikTok",
+      "suggestedDate": "Wed Jan 13, 2027, 12:00 PM CT",
+      "hook": "A peek inside a pediatric visit",
+      "onScreenText": "0–2s: Baby on the Boppy. Text: \"A peek inside a pediatric visit\"\n2–5s: Practitioner uses the INSiGHT scanner. Text: \"INSiGHT thermal scan\"\n5–7s: Practitioner checks her phone, parents watching. Text: \"Taking time to look at the bigger picture\" / \"Link in bio\"",
+      "caption": "A peek inside a pediatric visit at Health 1st. 👶\nParents are part of every step, watching and asking questions.\nINSiGHT thermal scans are one of the tools we may use to look at the bigger picture.\nThen we talk it through together and help you get to the why.\nWant to know what a first visit looks like? Link in bio.\n\nHealth 1st Chiropractic & Wellness Center | 2922 Upper 55th St. E, Inver Grove Heights, MN 55076 | 651-455-5463 | health1stchiros.com",
+      "cta": "Link in bio. Proposed GHL keyword SCAN needs a GHL trigger; use \"Link in bio\" until it is live.",
+      "hashtags": "#InverGroveHeights #SouthMetroMN #PediatricChiropractic #INSiGHTScan #FamilyChiropractic #MinnesotaMoms #TwinCitiesFamilies",
+      "releaseNote": "Signed media releases required for the baby, the toddler, both parents, and the practitioner (practitioner: staff OK if she's team). Mute original audio (background chatter). Three framed posters (\"Pregnancy\", \"Babies & Children\", small baby illustration): check each for claim text; crop or blur any with claims. Audio: gentle acoustic or soft piano. TikTok: Commercial Music Library only.",
+      "status": "needs_review",
+      "editNotes": [],
+      "media": [
+        {
+          "filename": "IMG_6297.mov",
+          "url": "/api/storage/objects/uploads/09bb828e-d8b5-4c10-be52-1927649e47a5",
+          "type": "video"
+        }
+      ]
+    },
+    {
+      "id": "dec21-B4",
+      "title": "Reel: Pediatric visit with the spine model (educational, muted)",
+      "postType": "reel",
+      "platform": "Instagram + Facebook + TikTok",
+      "suggestedDate": "Thu Jan 14, 2027, 3:30 PM CT",
+      "hook": "Show and tell at a pediatric visit",
+      "onScreenText": "0–3s: Chiropractor holds up the spine/pelvis model. Text: \"Show and tell at a pediatric visit\"\n3–8s: Points to the sacrum on the model. Text: \"This is the sacrum\"\n8–15s: Gentle hands-on with baby on the blue pillow, parents watching. Text: \"Parents are part of the conversation\"\nEnd card: \"Questions about pediatric visits? DM us\"",
+      "caption": "Show and tell, pediatric edition. 🧸\nAt Health 1st, we like to show parents what we're looking at and explain it in plain words.\nHere, the spine and pelvis model helps walk through the sacrum, the bone at the base of the spine.\nQuestions are always welcome, because asking is how we help you get to the why.\nQuestions about pediatric visits? DM us.\n\nHealth 1st Chiropractic & Wellness Center | 2922 Upper 55th St. E, Inver Grove Heights, MN 55076 | 651-455-5463 | health1stchiros.com",
+      "cta": "DM us. Proposed GHL keyword PEDS (\"Comment PEDS\") needs a GHL trigger; use \"DM us\" until it is live.",
+      "hashtags": "#InverGroveHeights #SouthMetroMN #PediatricChiropractic #FamilyChiropractic #ChiropracticEducation #MinnesotaMoms #TwinCitiesFamilies",
+      "releaseNote": "Signed media releases required for the chiropractor (or staff OK), both parents, the baby, and the young boy on the bench. MUST mute all spoken audio. The spoken line implies a result and includes an at-home instruction. Use music plus on-screen text instead, unless Raquel/Dr. Gina explicitly OK the original audio. Walls are clean; no crop needed. Trim to about 15–20 seconds. Audio: warm, light acoustic track. TikTok: Commercial Music Library only. IMG_6300.mov was uploaded twice; both upload records are listed to mark ready.",
+      "status": "needs_review",
+      "editNotes": [],
+      "media": [
+        {
+          "filename": "IMG_6300.mov",
+          "url": "/api/storage/objects/uploads/aa9e1dd0-a0f8-48fc-a39f-e9dcc4ac05c1",
+          "type": "video"
+        }
+      ]
+    },
+    {
+      "id": "dec21-B5",
+      "title": "Carousel: Office dog meets the littlest visitors",
+      "postType": "carousel",
+      "platform": "Instagram + Facebook",
+      "suggestedDate": "Sat Jan 16, 2027 (3rd Saturday, open 8:30–10:30 AM), 9:30 AM CT",
+      "hook": "Our office dog loves meeting the littlest visitors 🐾",
+      "onScreenText": "Slide 1 (IMG_6690, top strip cropped): \"Our office dog loves meeting the littlest visitors 🐾\"\nSlide 2 (IMG_6694): \"And the not-so-little ones, too\"\nSlide 3 (brand end card, no photo): \"Families of every age are welcome at Health 1st.\" / \"Link in bio\"",
+      "caption": "Our office dog takes the welcome committee very seriously. 🐾\nFrom babies to grandparents, families of every age come through our doors.\nWe love getting to know the people behind every visit.\nFamily, prenatal and pediatric chiropractic, all in one place in Inver Grove Heights.\nPlanning a family visit? Link in bio.\n\nHealth 1st Chiropractic & Wellness Center | 2922 Upper 55th St. E, Inver Grove Heights, MN 55076 | 651-455-5463 | health1stchiros.com",
+      "cta": "Link in bio. Proposed GHL keyword FAMILY needs a GHL trigger; use \"Link in bio\" until it is live.",
+      "hashtags": "#InverGroveHeights #SouthMetroMN #OfficeDog #FamilyChiropractic #PediatricChiropractic #MinnesotaFamilies #TwinCitiesFamilies",
+      "releaseNote": "Signed media release required for the baby and the adult holding the baby in IMG_6690. Signed media release required for the older woman in IMG_6694 (role unknown). Crop the top strip of IMG_6690 to remove the blurred framed poster and whiteboard. Slide 3 is a brand end card with no uploaded photo.",
+      "status": "needs_review",
+      "editNotes": [],
+      "media": [
+        {
+          "filename": "IMG_6690.jpeg",
+          "url": "/api/storage/objects/uploads/5e700aa0-9ea0-40c5-b667-4901e151beb5",
+          "type": "image"
+        },
+        {
+          "filename": "IMG_6694.jpeg",
+          "url": "/api/storage/objects/uploads/9e8f816c-5a6d-489a-a0e3-4376d8a33fe1",
+          "type": "image"
+        }
+      ]
+    },
+    {
+      "id": "dec21-B6",
+      "title": "Single image: A conversation in the treatment room (cropped)",
+      "postType": "single_image",
+      "platform": "Instagram + Facebook",
+      "suggestedDate": "Mon Jan 18, 2027 is MLK Day; confirm clinic hours first. Alternative: Wed Jan 20, 2027, 11:30 AM CT.",
+      "hook": "Taking time to explain, and to listen",
+      "onScreenText": "\"Taking time to explain, and to listen\" / small logo",
+      "caption": "Good care starts with a good conversation.\nWe take time to explain what we're seeing and to hear your questions.\nNo question is too small.\nThat's part of how we help you get to the why.\nHave a question you've been meaning to ask? DM us.\n\nHealth 1st Chiropractic & Wellness Center | 2922 Upper 55th St. E, Inver Grove Heights, MN 55076 | 651-455-5463 | health1stchiros.com",
+      "cta": "DM us. Proposed GHL keyword WHY (\"Comment WHY\") needs a GHL trigger; use \"DM us\" until it is live.",
+      "hashtags": "#InverGroveHeights #SouthMetroMN #GetToTheWhy #FamilyChiropractic #PrenatalChiropractic #MinnesotaChiropractor #TwinCitiesWellness",
+      "releaseNote": "Signed media release required for the patient face-down on the table. Staff OK (or release) required for the standing woman. Crop out the \"BENEFITS OF prenatal CHIROPRACTIC CARE\" poster on the right wall: crop to the left ~65% of the frame, keeping the standing woman and the patient on the table; check the side-table decor stays or goes. If it can't be cropped cleanly, hold the photo. Mon Jan 18, 2027 is MLK Day; confirm clinic hours first, or use Wed Jan 20, 2027, 11:30 AM CT.",
+      "status": "needs_review",
+      "editNotes": [],
+      "media": [
+        {
+          "filename": "IMG_6226.jpeg",
+          "url": "/api/storage/objects/uploads/ca886b90-8431-4064-b8bf-4e664993fbda",
+          "type": "image"
+        }
+      ]
+    }
+  ],
+  "trendingVideos": [
+    {
+      "id": "trend-2026-12-28-01",
+      "weekLabel": "Week of Dec 28, 2026",
+      "title": "\"2027, I'm ready\" vision collage",
+      "reachBadge": "Spotted Dec 22, 2026 · example 5.2M views",
+      "viralExample": "\"2027, I'm ready\": @nadia.khaledd stands with eyes closed and hands together while pictures of the year she wants pop up around her head, one by one (5.2M views). Source: Chatfuel, Instagram Reels Trends, Dec 22–28, 2026. https://www.instagram.com/reel/Dg_sJ4aNqmT/ (verified live Dec 28, 2026)",
+      "readyVersion": {
+        "onScreenText": "Opening frame: \"2027, I'm ready\"\nPop-ups around Dr. Gina, one at a time: \"Family chiropractic\" · \"Prenatal care\" · \"Pediatric visits\" · \"INSiGHT thermal scans\" · \"Infrared sauna\" · \"Asking better questions\" · \"Getting to the why\"\nFinal frame: \"Your whole family is welcome in 2027.\" + \"Link in bio\"",
+        "spokenScript": "No talking needed. If Dr. Gina wants a voiceover, she can add her own line: [Dr. Gina: add your own line here]",
+        "shotList": [
+          "Dr. Gina (2024-or-later look), eyes closed, hands together, standing still for about 10 seconds, vertical 1080x1920.",
+          "Background: a plain wall or the calm waiting area. No wall posters or decals with health claims, no old @health1stchiros sign, no framed photos with children's faces.",
+          "Pop-up images: real clinic photos from Canva only, such as the front entry, an empty treatment room, the infrared sauna, and the INSiGHT scan setup. No patient faces unless a signed release is on file.",
+          "Edit: add each pop-up one at a time, keep Dr. Gina's face clear, cut or change on every beat, keep text inside the safe zone.",
+          "Film in the office on an open day (Mon, Wed, Thu, or a 1st/3rd/5th Saturday)."
+        ],
+        "caption": "2027, we're ready. ✨\nA new year is a nice moment to pause and think about what matters to your family.\nAt Health 1st, we take time to listen and help you get to the why.\nFamily, prenatal and pediatric chiropractic, INSiGHT thermal scans and infrared sauna, all under one roof in Inver Grove Heights.\nWhat are you hoping to make room for in 2027? Link in bio to share it with us.\n\nHealth 1st Chiropractic & Wellness Center | 2922 Upper 55th St. E, Inver Grove Heights, MN 55076 | 651-455-5463 | health1stchiros.com",
+        "hashtags": "#InverGroveHeights #SouthMetroMN #FamilyChiropractor #PrenatalChiropractic #PediatricChiropractic #2027Ready #MinnesotaMoms",
+        "cta": "Proposed GHL keyword: READY (\"Comment READY\"). NEEDS A GHL TRIGGER SET UP. No GHL keyword automations are live yet, so do NOT use Comment READY until the trigger is active. Use instead: \"Link in bio\" (or \"DM us\" / \"call 651-455-5463\").",
+        "filmed": false
+      },
+      "audioNote": "Instagram: the trend's original sound is \"Housewife\" by Tate McRae, a licensed track that may be unavailable on business accounts. Use a soft, hopeful instrumental or original audio marked trending in the app. TikTok: Commercial Music Library only.",
+      "filmed": false
+    },
+    {
+      "id": "trend-2026-12-28-02",
+      "weekLabel": "Week of Dec 28, 2026",
+      "title": "\"My 2027 ins and outs\" list",
+      "reachBadge": "Spotted Dec 22, 2026 · example 113.5K views",
+      "viralExample": "\"My 2027 ins and outs\": @iamsaraouardi stands in front of a photo for each item and lists what's out for 2027 and what she'd do instead, one item at a time (113.5K views). Source: Chatfuel, Instagram Reels Trends, Dec 22–28, 2026. https://www.tiktok.com/@iamsaraouardi/video/7715850057609694486 (verified live Dec 28, 2026)",
+      "readyVersion": {
+        "onScreenText": "Title: \"Health 1st: 2027 ins & outs\"\nOUT: \"Pushing through and hoping it passes\" → IN: \"Asking questions and getting to the why\"\nOUT: \"Only coming in when something hurts\" → IN: \"Checking in with your family chiropractor\"\nOUT: \"Skipping your own care because everyone else comes first\" → IN: \"Putting yourself on the family calendar too\"\nOUT: \"One-size-fits-all advice\" → IN: \"Care that looks at you and your family as individuals\"\nEnd card: \"What's on your 2027 in list?\" + \"Link in bio\"",
+        "spokenScript": "Dr. Gina (talking to camera, or voiceover over the photos):\n\"My 2027 ins and outs, Health 1st edition.\nOut: pushing through and hoping it passes. In: asking questions and getting to the why.\nOut: only coming in when something hurts. In: checking in with your family chiropractor.\nOut: skipping your own care because everyone else comes first. In: putting yourself on the family calendar, too.\nOut: one-size-fits-all advice. In: care that looks at you and your family as individuals.\n[Dr. Gina: add your own line here]\nWhat's on your in list for 2027?\"",
+        "shotList": [
+          "Dr. Gina (2024 or later) talking to camera in a clean spot, or standing in front of a plain wall for a green-screen style edit.",
+          "One real clinic photo or clip per item, from Canva: a conversation at the front desk or in the consult room, an empty treatment room, the family area, the infrared sauna.",
+          "No patient faces without a signed release, no wall posters or decals with health claims, no old @health1stchiros sign.",
+          "Text: OUT in a muted color, IN in the brand accent. Change the frame every 2–3 seconds.",
+          "Film on an open office day."
+        ],
+        "caption": "Our 2027 ins and outs, Health 1st edition. 📝\nOut: pushing through and hoping it passes.\nIn: asking questions and getting to the why.\nOut: putting yourself last on the family list.\nIn: making room for your own care, too.\nWhat's on your 2027 in list? Link in bio to learn more about family, prenatal and pediatric chiropractic.\n\nHealth 1st Chiropractic & Wellness Center | 2922 Upper 55th St. E, Inver Grove Heights, MN 55076 | 651-455-5463 | health1stchiros.com",
+        "hashtags": "#InverGroveHeights #SouthMetroMN #FamilyChiropractic #MinnesotaMoms #NewYearReset #ChiropracticCare #TwinCitiesMoms",
+        "cta": "Proposed GHL keyword: INS (\"Comment INS for our 2027 list\"). NEEDS A GHL TRIGGER SET UP. No GHL keyword automations are live yet, so do NOT use Comment INS until the trigger is active. Use instead: \"Link in bio\" (or \"DM us\" / \"call 651-455-5463\").",
+        "filmed": false
+      },
+      "audioNote": "No fixed sound for this trend. Dr. Gina's own voice is the audio; a quiet acoustic bed underneath is optional. TikTok: Commercial Music Library only.",
+      "filmed": false
+    },
+    {
+      "id": "trend-2026-12-28-03",
+      "weekLabel": "Week of Dec 28, 2026",
+      "title": "\"Things we're leaving in 2026\"",
+      "reachBadge": "Spotted Dec 18, 2026 · example 1.2M views",
+      "viralExample": "\"Things we're leaving in 2026\": the title on screen, then three to six short things the creator won't take into the new year, one per beat, with the last one as the joke or question. Example: @tmcandrewsphotography (1.2M views). Source: Chatfuel, Instagram Reels Trends (earlier this season, spotted Dec 18, 2026). https://www.tiktok.com/@tmcandrewsphotography/video/7719926822984600846 (verified live Dec 28, 2026)",
+      "readyVersion": {
+        "onScreenText": "Title: \"Things we're leaving in 2026\"\n1. \"Googling symptoms at midnight\"\n2. \"Saying 'I'm fine' when you're not\"\n3. \"Letting the to-do list run the whole week\"\n4. \"Forgetting to book time for yourself\"\n5. \"Waiting to ask the question you've been wondering about\"\nLast frame: \"What are you leaving in 2026?\" + \"DM us\"",
+        "spokenScript": "Optional voiceover by a team member or Dr. Gina, reading each line as it appears. Or no voiceover, text only.\nClosing line, only if Dr. Gina wants to say it herself: [Dr. Gina: add your own line here]",
+        "shotList": [
+          "Quick, light clips of the team (with their okay) acting out each line in a playful way: a team member squinting at a phone late at night, a thumbs-up 'I'm fine', a packed planner, a calendar with no time blocked off.",
+          "Team members only. No patients, and no patient faces.",
+          "Clean backgrounds: front desk, hallway, break area. No wall posters or decals with health claims, no old @health1stchiros sign, no framed photos with children's faces.",
+          "One line per beat, 2–3 seconds each, bold text in the safe zone.",
+          "Film on an open office day. Keep the tone warm and fun, never scary."
+        ],
+        "caption": "Things we're leaving in 2026. 👋\nMidnight symptom searches.\nSaying \"I'm fine\" when you're not.\nLetting the to-do list run the week.\nForgetting to make time for yourself.\nA new year is a good time to ask the questions you've been putting off. We're here to help you get to the why.\nWhat are you leaving in 2026? DM us, we'd love to hear.\n\nHealth 1st Chiropractic & Wellness Center | 2922 Upper 55th St. E, Inver Grove Heights, MN 55076 | 651-455-5463 | health1stchiros.com",
+        "hashtags": "#InverGroveHeights #SouthMetroMN #LeavingIn2026 #NewYear2027 #FamilyChiropractor #MinnesotaMoms #TwinCities",
+        "cta": "Proposed GHL keyword: RESET (\"Comment RESET\"). NEEDS A GHL TRIGGER SET UP. No GHL keyword automations are live yet, so do NOT use Comment RESET until the trigger is active. Use instead: \"DM us\" (or \"Link in bio\" / \"call 651-455-5463\").",
+        "filmed": false
+      },
+      "audioNote": "No fixed sound. A light, upbeat trending sound kept low, or the team's own audio. TikTok: Commercial Music Library only.",
+      "filmed": false
+    },
+    {
+      "id": "trend-2026-12-28-04",
+      "weekLabel": "Week of Dec 28, 2026",
+      "title": "Silent looping visual, explanation in the caption",
+      "reachBadge": "Health & wellness format, measured Dec 28, 2026 · 6 accounts",
+      "viralExample": "\"Silent looping visual, explanation in caption\": a short looping visual (hands-on care, a close-up, an illustrated idea) carries the post, and the full explanation sits in the caption. Example: @sharp_physiotherapy, \"3 signs your neck pain might be coming from your SCM:\" (191x their usual views). Source: Volume, What's working in health and wellness on TikTok this week, measured Dec 28, 2026. https://www.tiktok.com/@sharp_physiotherapy/video/7714722591440686375 (verified live Dec 28, 2026)",
+      "readyVersion": {
+        "onScreenText": "Headline: \"What does 'get to the why' mean at Health 1st?\"\nSmall line under it: \"The answer is in the caption 👇\"\nEnd of loop: \"Health 1st · Inver Grove Heights\"",
+        "spokenScript": "Silent. No voiceover. The loop is 5–8 seconds and plays seamlessly.",
+        "shotList": [
+          "One calm, seamless loop: for example, Dr. Gina (2024 or later) sitting across from a team member in the consult room, listening and taking notes, then the loop returns to the start.",
+          "Alternative loop: a close-up of the INSiGHT thermal scan screen or setup, with no patient in frame.",
+          "Use a staff member as the 'patient' if a second person is needed. No real patient faces without a signed release.",
+          "Clean background. No wall posters or decals with health claims, no old @health1stchiros sign.",
+          "Keep the headline in the safe zone and readable on a muted autoplay."
+        ],
+        "caption": "What does \"get to the why\" actually mean? 👇\nIt means we don't stop at the first question.\nWe take time to listen to your story, ask about your day-to-day, and look at the bigger picture with you.\nThat's how we start every conversation, whether you're here for yourself, during pregnancy, or with your kids.\nCurious what a first visit looks like? Link in bio.\n\nHealth 1st Chiropractic & Wellness Center | 2922 Upper 55th St. E, Inver Grove Heights, MN 55076 | 651-455-5463 | health1stchiros.com",
+        "hashtags": "#InverGroveHeights #SouthMetroMN #GetToTheWhy #FamilyChiropractic #PrenatalChiropractic #PediatricChiropractic #MinnesotaChiropractor",
+        "cta": "Proposed GHL keyword: WHY (\"Comment WHY\"). NEEDS A GHL TRIGGER SET UP. No GHL keyword automations are live yet, so do NOT use Comment WHY until the trigger is active. Use instead: \"Link in bio\" (or \"DM us\" / \"call 651-455-5463\").",
+        "filmed": false
+      },
+      "audioNote": "A quiet, looping ambient or acoustic sound that matches the loop point. TikTok: Commercial Music Library only.",
+      "filmed": false
+    },
+    {
+      "id": "trend-2026-12-28-05",
+      "weekLabel": "Week of Dec 28, 2026",
+      "title": "\"Morning routine\" day-in-the-life at the clinic",
+      "reachBadge": "Health & wellness hook, measured Dec 28, 2026 · 145x usual views",
+      "viralExample": "Morning wellness routine / day-in-the-life: @np.miranda, \"Morning wellness routine of a 32 year old nurse practitioner being her own boss\" (145x their usual views). A step-by-step morning routine shown in short clips. Source: Volume, What's working in health and wellness on TikTok this week, measured Dec 28, 2026. https://www.tiktok.com/@np.miranda/video/7708490763490938125 (verified live Dec 28, 2026)",
+      "readyVersion": {
+        "onScreenText": "Opening: \"Opening the clinic on a winter morning in Inver Grove Heights ❄️\"\nThen, one label per clip: \"Lights on\" · \"Warming up the infrared sauna\" · \"Setting up the INSiGHT scans\" · \"Getting the treatment rooms ready\" · \"Front desk ready to welcome you\" · \"Doors open\"\nEnd card: \"Come see us in 2027.\" + \"Link in bio\"",
+        "spokenScript": "Mostly text over clips, with natural clinic sound. Optional opening line from Dr. Gina or a team member: \"Come open the clinic with us.\"\nOptional personal line: [Dr. Gina: add your own line here]",
+        "shotList": [
+          "Clinic exterior on a winter morning, then the front entry (no old @health1stchiros sign in frame).",
+          "Lights turning on in the lobby or hallway.",
+          "Infrared sauna being prepared or glowing, door opening.",
+          "INSiGHT thermal scan setup, close-up of the equipment (no patient).",
+          "Treatment room being set up, wide shot with no patient and no posters or decals with health claims.",
+          "Front desk ready, a team member smiling (team okay needed).",
+          "Cuts every 2–3 seconds. Film on an open morning: Mon or Wed from 8:30, or a 1st/3rd/5th Saturday."
+        ],
+        "caption": "Come open the clinic with us on a winter morning. ❄️\nLights on, rooms ready, infrared sauna warming up.\nEvery day starts with getting ready to welcome families from around Inver Grove Heights.\nFamily, prenatal and pediatric chiropractic, INSiGHT thermal scans, infrared sauna and SoftWave therapy, all in one place.\nStarting 2027 with a visit? Link in bio to book.\n\nHealth 1st Chiropractic & Wellness Center | 2922 Upper 55th St. E, Inver Grove Heights, MN 55076 | 651-455-5463 | health1stchiros.com",
+        "hashtags": "#InverGroveHeights #SouthMetroMN #DayInTheLife #FamilyChiropractor #InfraredSauna #MinnesotaWinter #TwinCitiesWellness",
+        "cta": "Proposed GHL keyword: MORNING (\"Comment MORNING\"). NEEDS A GHL TRIGGER SET UP. No GHL keyword automations are live yet, so do NOT use Comment MORNING until the trigger is active. Use instead: \"Link in bio\" (or \"DM us\" / \"call 651-455-5463\").",
+        "filmed": false
+      },
+      "audioNote": "A cozy, upbeat morning sound, or natural clinic sounds with a soft music bed. TikTok: Commercial Music Library only.",
+      "filmed": false
+    }
+  ],
+  "markUploadIdsReady": [
+    "1797891080635",
+    "1797890912566",
+    "1797890626299",
+    "1797890048337",
+    "1797891123394",
+    "1797891059986",
+    "1797891046698",
+    "1797890636057",
+    "1797890881639",
+    "1797890962137",
+    "1797890828897",
+    "1797890705261",
+    "1797890687100",
+    "1797890659812",
+    "1797890647679",
+    "1797890935837"
+  ]
+}

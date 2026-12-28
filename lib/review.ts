@@ -40,6 +40,10 @@ export type ReviewCard = {
   googleCopy: string | null;
   badges: string[];
   canvaAlt: string | null;
+  keyword: string | null;
+  readiness: string | null;
+  readinessNote: string | null;
+  suggestedSchedule: string | null;
   isSample: boolean;
   complianceHold: boolean;
   teamUpdated: boolean;
@@ -86,6 +90,10 @@ export function toCard(item: ReviewItem): ReviewCard {
     googleCopy: item.googleCopy,
     badges: parseStringArray(item.badges ?? "[]"),
     canvaAlt: safeLink(item.canvaAlt),
+    keyword: item.keyword,
+    readiness: item.readiness,
+    readinessNote: item.readinessNote,
+    suggestedSchedule: item.suggestedSchedule,
     isSample: item.isSample,
     complianceHold: item.complianceHold,
     teamUpdated: item.teamUpdated,
@@ -105,7 +113,7 @@ export async function listCards(): Promise<ReviewCard[]> {
 
 export async function countNeedsReview(): Promise<number> {
   return prisma.reviewItem.count({
-    where: { incomplete: false, currentStatus: { in: ["needs_review", "edited"] } },
+    where: { incomplete: false, isSample: false, currentStatus: { in: ["needs_review", "edited"] } },
   });
 }
 

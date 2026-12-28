@@ -3,6 +3,22 @@ import { clip } from "@/lib/guard";
 import { prisma } from "@/lib/prisma";
 import { requireDashboard } from "@/lib/viewer";
 
+export async function GET(request: Request) {
+  const viewer = await requireDashboard(request);
+  if (viewer instanceof Response) return viewer;
+  const goals = await prisma.goal.findMany({ orderBy: { title: "asc" } });
+  return NextResponse.json({
+    goals: goals.map((goal) => ({
+      key: goal.key,
+      title: goal.title,
+      unit: goal.unit,
+      target: goal.target,
+      current: goal.manualCurrent ?? 0,
+      window: goal.window,
+    })),
+  });
+}
+
 export async function POST(request: Request) {
   const viewer = await requireDashboard(request);
   if (viewer instanceof Response) return viewer;
@@ -13,22 +29,20 @@ export async function POST(request: Request) {
   if (!key || !title || !Number.isFinite(target) || target < 0) {
     return NextResponse.json({ error: "Title and target are required." }, { status: 400 });
   }
+  const current = Number(body?.manualCurrent);
   const existing = await prisma.goal.findUnique({ where: { key } });
-  if (!existing) return NextResponse.json({ error: "Goal not found" }, { status: 404 });
-  const statSource = clip(body?.statSource, 40) || null;
-  await prisma.goal.update({
-    where: { key },
-    data: {
-      title,
-      target,
-      unit: clip(body?.unit, 20) || existing.unit,
-      deadline: clip(body?.deadline, 10),
-      window: clip(body?.window, 20) || existing.window,
-      statSource,
-      manualCurrent: statSource ? null : Number.isFinite(Number(body?.manualCurrent)) ? Number(body?.manualCurrent) : existing.manualCurrent,
-      status: "confirmed",
-      isSample: false,
-    },
-  });
-  return NextResponse.json({ ok: true });
+  const data = {
+    title,
+    target,
+    unit: clip(body?.unit, 20) || existing?.unit || "count",
+    manualCurrent: Number.isFinite(current) ? current : existing?.manualCurrent ?? 0,
+    statSource: null,
+    window: clip(body?.window, 20) || existing?.window || "month",
+    status: "confirmed",
+    isSample: false,
+  };
+  const goal = existing
+    ? await prisma.goal.update({ where: { key }, data })
+    : await prisma.goal.create({ data: { key, startValue: 0, ...data } });
+  return NextResponse.json({ goal: { key: goal.key, title: goal.title, current: goal.manualCurrent, target: goal.target } });
 }

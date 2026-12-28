@@ -75,10 +75,10 @@ function nextState(item: ReviewItem, input: { decision: DecisionName; editNote?:
       teamUpdated: false,
     };
   }
-  if (input.decision === "deny") return { currentStatus: "denied" };
+  if (input.decision === "deny") return { currentStatus: "denied", editNote: input.editNote?.trim() || null };
   if (input.decision === "edit") {
     return {
-      currentStatus: "edits_requested",
+      currentStatus: "needs_edits",
       editNote: input.editNote?.trim() || "",
       progress: "approved",
       progressNote: "Edits requested",

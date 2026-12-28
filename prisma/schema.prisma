@@ -53,6 +53,10 @@ model ReviewItem {
   googleCopy      String?
   badges          String?
   canvaAlt        String?
+  keyword         String?
+  readiness       String?
+  readinessNote   String?
+  suggestedSchedule String?
   isSample        Boolean   @default(false)
   complianceHold  Boolean   @default(false)
   teamUpdated     Boolean   @default(false)
@@ -223,6 +227,27 @@ model FunIdea {
   id        String   @id
   kind      String
   text      String
+  createdAt DateTime @default(now())
+}
+
+model TrendingVideo {
+  id           String   @id
+  weekLabel    String
+  title        String
+  reachBadge   String
+  viralExample String
+  hook         String
+  readyVersion String
+  keyword      String
+  filmed       Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model PatientPulse {
+  id        String   @id @default(cuid())
+  kind      String
+  body      String
   createdAt DateTime @default(now())
 }
 

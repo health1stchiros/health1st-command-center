@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FollowUpLists } from "@/components/follow-up-lists";
+import { TodayGoals } from "@/components/today-goals";
 import { PageHeader } from "@/components/page-header";
 import { RememberedName } from "@/components/remembered-name";
 import { SwipeDeck } from "@/components/swipe-deck";
@@ -82,6 +83,18 @@ export default async function TodayPage() {
           </ul>
         )}
       </section>
+      <TodayGoals
+        goals={["revenue-month", "new-patients-month", "visits-week", "recall-month"].map((key) => {
+          const goal = goals.find((row) => row.key === key);
+          return {
+            key,
+            title: goal?.title || key,
+            unit: goal?.unit || "",
+            target: goal?.target || 0,
+            current: goal?.manualCurrent ?? 0,
+          };
+        })}
+      />
       <FollowUpLists
         data={followUps}
         film={ginaTasks.filter((task) => task.kind === "film").map((task) => ({ id: task.id, title: task.title, reelKey: task.reelKey, status: task.status }))}

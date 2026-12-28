@@ -1,6 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from "crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { getIdentity } from "../cursor/identity";
 import { prisma } from "./prisma";
 
 export const SESSION_COOKIE = "h1_session";
@@ -67,9 +68,9 @@ export async function getSession() {
 }
 
 export async function requireStaffPage() {
-  const session = await getSession();
-  if (!session) redirect("/sign-in");
-  return session;
+  const identity = await getIdentity(await headers());
+  if (!identity.verified) redirect("/sign-in");
+  return { displayName: identity.name || "Clinic team" };
 }
 
 export async function destroySession() {
