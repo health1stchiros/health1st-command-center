@@ -72,6 +72,7 @@ export async function bootstrap() {
 
     const goals = await client.query(`select count(*)::int as n from "Goal"`);
     if (goals.rows[0].n === 0) seed(root);
+    await client.query(`alter table "StudioReel" add column if not exists "notes" text`);
     const { seedDec28 } = await import("./seed-dec28.mjs");
     await seedDec28(client);
     const { seedStudioPack } = await import("./seed-studio-pack.mjs");

@@ -1,10 +1,9 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import pg from "pg";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const data = JSON.parse(readFileSync(path.join(root, "prisma/command-center-import-dec28.json"), "utf8"));
+const root = path.dirname(fileURLToPath(import.meta.url));
+const data = JSON.parse(readFileSync(path.join(root, "command-center-import-dec28.json"), "utf8"));
 
 function mediaUrl(filename) {
   const base = filename.replace(/\.mov$/i, ".mp4");

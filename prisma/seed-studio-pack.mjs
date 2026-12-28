@@ -1,9 +1,4 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const pack = JSON.parse(readFileSync(path.join(root, "prisma/recording-studio-pack-dec28.json"), "utf8"));
+import { pack } from "./studio-pack-data.mjs";
 
 export async function seedStudioPack(client) {
   await client.query(`delete from "StudioReel" where "reelKey" like 'reel-%'`);
