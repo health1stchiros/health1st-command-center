@@ -1,10 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { pickAudioMime, Teleprompter } from "./teleprompter";
 
-export type StudioReel = { id: string; reelKey: string; title: string; script: string };
+export type StudioReel = { id: string; reelKey: string; title: string; script: string; notes: string | null };
 export type StudioShot = {
   shotKey: string;
   groupName: string;
@@ -19,18 +19,16 @@ export type StudioIdea = { id: string; bank: string; title: string; body: string
 
 const HIPAA = "No patients on camera without signed consent, and no health details.";
 
-const SECTIONS = ["Record", "B-roll", "Library", "Voice", "Banks"] as const;
+const SECTIONS = ["Record", "Together", "Photos", "Library", "Voice", "Banks"] as const;
 
 export function StudioBoard({
   reels,
-  shots,
   assets,
   memos,
   ideas,
   initialReel,
 }: {
   reels: StudioReel[];
-  shots: StudioShot[];
   assets: StudioAsset[];
   memos: StudioMemo[];
   ideas: StudioIdea[];
@@ -48,12 +46,6 @@ export function StudioBoard({
     opened.current = true;
     setScript({ title: reel.title, script: reel.script, tag: reel.title });
   }, [initialReel, reels]);
-  const groups = useMemo(() => {
-    const order: string[] = [];
-    for (const shot of shots) if (!order.includes(shot.groupName)) order.push(shot.groupName);
-    return order;
-  }, [shots]);
-
   async function saveRecording(file: File) {
     const form = new FormData();
     form.set("file", file);
@@ -63,15 +55,6 @@ export function StudioBoard({
     const response = await fetch("/api/studio/assets", { method: "POST", body: form });
     if (!response.ok) throw new Error("save failed");
     setMessage("Recording saved in the library.");
-    router.refresh();
-  }
-
-  async function markFilmed(shotKey: string, filmed: boolean) {
-    await fetch("/api/studio", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ type: "shot", shotKey, filmed }),
-    });
     router.refresh();
   }
 
@@ -169,50 +152,70 @@ export function StudioBoard({
       {section === "Record" ? (
         <section className="space-y-3">
           <h2 className="font-serif text-2xl">Talking reels, record now</h2>
-          {reels.map((reel) => (
-            <article key={reel.id} className="rounded-card border border-line bg-card p-4 shadow-card">
-              <h3 className="font-serif text-xl">{reel.title}</h3>
-              <p className="mt-2 whitespace-pre-wrap text-sm leading-6">{reel.script}</p>
-              <button
-                type="button"
-                className="mt-3 min-h-11 rounded-full bg-accent px-4 text-sm font-semibold text-white"
-                onClick={() => setScript({ title: reel.title, script: reel.script, tag: reel.title })}
-              >
-                Record now
-              </button>
-            </article>
-          ))}
+          {reels.map((reel) => {
+            const notes = readNotes(reel.notes);
+            return (
+              <article key={reel.id} className="rounded-card border border-line bg-card p-4 shadow-card" data-testid="studio-script">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted">{reel.reelKey}</p>
+                <h3 className="font-serif text-xl">{reel.title}</h3>
+                {notes.visualHook ? <p className="mt-2 text-sm leading-6"><span className="font-semibold">0–2s hook: </span>{notes.visualHook}</p> : null}
+                {notes.compliance?.toLowerCase().includes("hold") ? <p className="mt-2 rounded-2xl bg-butter px-3 py-2 text-sm font-semibold">{notes.compliance}</p> : null}
+                <p className="mt-2 whitespace-pre-wrap text-sm leading-6">{reel.script}</p>
+                {notes.deliveryNotes ? <p className="mt-2 text-sm leading-6"><span className="font-semibold">Delivery: </span>{notes.deliveryNotes}</p> : null}
+                {notes.shareAndSave ? <p className="mt-2 text-sm leading-6"><span className="font-semibold">Share and save: </span>{notes.shareAndSave}</p> : null}
+                {notes.cta ? <p className="mt-2 text-sm leading-6"><span className="font-semibold">CTA: </span>{notes.cta}</p> : null}
+                <button
+                  type="button"
+                  className="mt-3 min-h-11 rounded-full bg-accent px-4 text-sm font-semibold text-white"
+                  onClick={() => setScript({ title: reel.title, script: reel.script, tag: reel.title })}
+                >
+                  Record now
+                </button>
+              </article>
+            );
+          })}
         </section>
       ) : null}
 
-      {section === "B-roll" ? (
-        <section className="space-y-4">
-          <h2 className="font-serif text-2xl">B-roll to film</h2>
-          <p className="rounded-2xl bg-butter px-3 py-2 text-sm">{HIPAA}</p>
-          {groups.map((group) => (
-            <div key={group}>
-              <h3 className="font-serif text-xl">{group}</h3>
-              <div className="mt-2 space-y-2">
-                {shots
-                  .filter((shot) => shot.groupName === group)
-                  .map((shot) => (
-                    <article key={shot.shotKey} className="rounded-card border border-line bg-card p-4">
-                      <h4 className="font-semibold">{shot.title}</h4>
-                      <p className="mt-1 text-sm leading-6">{shot.description}</p>
-                      <p className="mt-1 text-xs text-muted">About {shot.seconds} seconds</p>
-                      <label className="mt-2 flex min-h-11 items-center gap-2 text-sm font-semibold">
-                        <input
-                          type="checkbox"
-                          checked={shot.filmed}
-                          onChange={(event) => void markFilmed(shot.shotKey, event.target.checked)}
-                        />
-                        Mark filmed
-                      </label>
-                    </article>
-                  ))}
-              </div>
-            </div>
-          ))}
+      {section === "Together" ? (
+        <section className="space-y-3">
+          <h2 className="font-serif text-2xl">Film Together (Dr. Gina + Raquel)</h2>
+          {ideas.filter((idea) => idea.bank === "film-together").map((idea) => {
+            const trend = readNotes(idea.body);
+            return (
+              <article key={idea.id} className="rounded-card border border-line bg-card p-4 shadow-card" data-testid="film-together">
+                <h3 className="font-serif text-xl">{idea.title}</h3>
+                {trend.hook ? <p className="mt-2 text-sm leading-6"><span className="font-semibold">Hook: </span>{trend.hook}</p> : null}
+                {trend.example?.startsWith("https://") ? (
+                  <a className="mt-2 inline-block text-sm font-semibold text-accent-deep" href={trend.example} target="_blank" rel="noreferrer">
+                    Open the example video
+                  </a>
+                ) : null}
+                {trend.script ? <p className="mt-2 whitespace-pre-wrap text-sm leading-6">{trend.script}</p> : null}
+                {trend.notes ? <p className="mt-2 whitespace-pre-wrap text-sm leading-6"><span className="font-semibold">Filming notes: </span>{trend.notes}</p> : null}
+                <button type="button" className="mt-3 min-h-11 rounded-full bg-accent px-4 text-sm font-semibold text-white" onClick={() => setScript({ title: idea.title, script: trend.script || idea.body, tag: idea.title })}>
+                  Record now
+                </button>
+              </article>
+            );
+          })}
+        </section>
+      ) : null}
+
+      {section === "Photos" ? (
+        <section className="space-y-3">
+          <h2 className="font-serif text-2xl">Personal photo prompts</h2>
+          {ideas.filter((idea) => idea.bank === "photo").map((idea) => {
+            const photo = readNotes(idea.body);
+            return (
+              <article key={idea.id} className="rounded-card border border-line bg-card p-4 shadow-card" data-testid="photo-prompt">
+                <h3 className="font-serif text-xl">{idea.title}</h3>
+                {photo.prompt ? <p className="mt-2 text-sm leading-6">{photo.prompt}</p> : null}
+                {photo.tips ? <p className="mt-2 text-sm leading-6"><span className="font-semibold">Framing: </span>{photo.tips}</p> : null}
+                {photo.use ? <p className="mt-2 text-sm leading-6"><span className="font-semibold">Use: </span>{photo.use}</p> : null}
+              </article>
+            );
+          })}
         </section>
       ) : null}
 
@@ -236,6 +239,21 @@ export function StudioBoard({
       ) : null}
     </div>
   );
+}
+
+function readNotes(value: string | null): Record<string, string> {
+  if (!value) return {};
+  try {
+    const parsed = JSON.parse(value) as Record<string, unknown>;
+    const out: Record<string, string> = {};
+    for (const [key, item] of Object.entries(parsed)) {
+      if (typeof item === "string") out[key] = item;
+      else if (Array.isArray(item)) out[key] = item.map(String).join("\n");
+    }
+    return out;
+  } catch {
+    return {};
+  }
 }
 
 function Library({

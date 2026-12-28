@@ -1,0 +1,506 @@
+{
+  "meta": {
+    "version": "1.0",
+    "updatedDate": "2026-12-28",
+    "title": "Health 1st Command Center: Recording Studio pack (Dec 28, 2026)",
+    "preparedFor": "Ruth, to push into the Grok Build Command Center Recording Studio (standalone Trends tab to be removed)",
+    "status": "Draft for Raquel's approval. Nothing posted or scheduled.",
+    "contents": {
+      "talkingReelScripts": 7,
+      "filmTogetherTrends": 3,
+      "personalPhotoPrompts": 4
+    },
+    "targetAvatar": {
+      "name": "Amber (composite ideal-patient avatar; never named in public copy)",
+      "summary": "Mom of three, married to a true partner, business owner or manager. Fit, active, well connected. After a hard, highly medical first birth and early struggles with her first child, she was told everything was 'normal' and felt dismissed. She did her own research, chose a more holistic path, and wants a doctor who listens, takes her seriously and helps her get to the why. She refers her friends.",
+      "mirrorTest": "Each script should make Amber think 'that's literally me' within the first 2 seconds."
+    },
+    "instagramGuidelines2027": [
+      "Hook in the first 0-2 seconds, both visually and verbally. On-screen hook text goes up on frame 1, inside the safe zone.",
+      "Watch time: keep pacing tight, change the shot or on-screen text every 2-3 seconds, and cut dead air. Instagram tracks the skip rate in the first 3 seconds.",
+      "Sends (DM shares) matter more than comments: Adam Mosseri named watch time, likes and sends as the top ranking signals, and said on Oct 23, 2026 that Instagram focuses a lot more on content people send to a friend than on comments. Build each reel so Amber would forward it to a friend.",
+      "Saves: give one clear, useful idea worth keeping (what to ask, what to expect), so the reel earns a save.",
+      "Authentic personality over polish: Dr. Gina talking like herself, real clinic spaces, real team moments.",
+      "Original content: Instagram recommends original posts over reposts, so trends are adapted in Health 1st's own voice, never re-uploaded.",
+      "Zero engagement bait: no 'comment YES', no rage bait, no 'tag 3 friends'. CTAs invite a real next step.",
+      "Sources: ZoomSphere, 'Instagram Algorithm 2026: What Actually Gets Reach, Straight from Adam Mosseri' (https://www.zoomsphere.com/blog/instagram-algorithm-2026-what-actually-gets-reach); Chatfuel, Instagram Reels trends Dec 22-28, 2026 (https://chatfuel.com/blog/instagram-reels-trends)."
+    ],
+    "brandGuardrails": [
+      "Always 'Dr. Gina' or 'Dr. Gina Rivas-Castro, DC'.",
+      "Never name any other practitioner outside the current team.",
+      "Current services only: prenatal, pediatric and family chiropractic; INSiGHT thermal scans; infrared sauna; SoftWave therapy.",
+      "Say 'get to the why'.",
+      "No cure or results claims, and no implied results.",
+      "Never invent Dr. Gina stories or quotes. Use '[Dr. Gina: add your own line here]'.",
+      "No years in practice.",
+      "No prices or discounts except 'New-patient VIP self-pay $149 (a $249 value)' on new-patient posts only, with 'Consult, exam + INSiGHT scans' on a separate line underneath.",
+      "The on-hold referral promo stays out of every script.",
+      "No clinic lab or health testing offers or wording. Describing a conventional visit where someone hears 'your labs look normal' is fine.",
+      "Faith stays out of clinic scripts (Foundations and Rooted Together only). If Foundations is ever mentioned, use only https://holyistichealing.com/foundations?ref=gina&utm_source=gina&utm_medium=social&utm_campaign=foundations-w27 and never say full, filling up or scarce.",
+      "Ethan's story uses only the approved softened wording from pinned-posts-build.md. Never name his school. Written consent from Dr. Gina (as parent) and Ethan is tracked on Dr. Gina's dashboard card.",
+      "HIPAA-safe: no patient names, faces or identifying details. Patient faces only with a signed media release.",
+      "Warm, friendly, educational. Never salesy, scary or fear-based, and never disparage other providers.",
+      "Film in the office only on open days (Mon, Wed, Thu, and 1st/3rd/5th Saturdays).",
+      "TikTok audio: Commercial Music Library only.",
+      "Every draft is reviewed by Raquel before posting. Nothing auto-posts."
+    ],
+    "keywordPolicy": "No GHL keyword automations are live for these drafts. Every proposed keyword below needs a trigger set up in GHL before any 'Comment KEYWORD' CTA is used. Until then, captions use the live fallback CTA (Link in bio, DM us, or Call 651-455-5463). Comment FIRST stays on the pinned posts only.",
+    "ghlKeywordsNeedingTriggers": [
+      "NORMAL",
+      "LISTEN",
+      "QUESTIONS",
+      "MOM",
+      "EXPECTING",
+      "ETHAN",
+      "FIRSTLOOK",
+      "RIGHT",
+      "PREDICT",
+      "ASK"
+    ],
+    "addressBlock": "Health 1st Chiropractic & Wellness Center | 2922 Upper 55th St. E, Inver Grove Heights, MN 55076 | 651-455-5463 | health1stchiros.com",
+    "commandCenterMapping": {
+      "note": "The current Command Center bundle stores Recording Studio talking topics as plain strings (talkingTopics) and personal photo prompts as {id, title, note, checked, uploadId}. Suggested mapping below if the upgraded Studio keeps those shapes.",
+      "talkingReelScripts": "New Recording Studio list. Show title, durationSeconds, visualHook0to2s, onScreenText and teleprompterScript on the teleprompter card; keep caption, hashtags and keyword fields on the draft.",
+      "filmTogetherTrends": "Show in the same Recording Studio list, tagged 'Film together: Dr. Gina + Raquel'.",
+      "personalPhotoPrompts": "personalPhotoPrompts[]: id = id, title = title, note = promptForDrGina, checked = false, uploadId = null."
+    }
+  },
+  "talkingReelScripts": [
+    {
+      "id": "rs-01-labs-look-normal",
+      "title": "\"Your labs look normal\"",
+      "category": "Conventional medical system frustration",
+      "targetAvatar": "Amber: the mom who was told everything was normal but knows something feels off",
+      "durationSeconds": 40,
+      "visualHook0to2s": "Dr. Gina sits in the consult room, closes a folder, looks straight into the lens. Big on-screen text on frame 1: \"Your labs look normal.\"",
+      "verbalHook0to2s": "\"Your labs look normal.\" ... So why do you still feel off?",
+      "onScreenText": [
+        "\"Your labs look normal.\"",
+        "So why do you still feel off?",
+        "Tired. Foggy. Not yourself.",
+        "You know your body.",
+        "We slow down and listen",
+        "INSiGHT thermal scans + a real conversation",
+        "Let's get to the why."
+      ],
+      "teleprompterScript": "\"Your labs look normal.\"\n[PAUSE]\nSo why do you still feel off?\n[LEAN IN]\nYou're tired. You're foggy. You're doing everything right, and you still don't feel like yourself.\nAnd when you're told everything looks normal, it can feel like nobody's really asking the next question.\n[PAUSE]\nHere's what I want you to hear: you're allowed to keep asking.\nAt Health 1st, we slow down. We sit with you, we listen to the whole story, and we use INSiGHT thermal scans as part of that conversation.\nBecause we want to get to the why.\n[Dr. Gina: add your own line here]\nIf that's the conversation you've been wanting, DM us or tap the link in bio.",
+      "deliveryNotes": "Calm, warm, a little wry on the opening quote. Don't mock other providers; the frustration is about feeling unheard, not about anyone's care. Lean in on 'you're allowed to keep asking.' Cut every 2-3 seconds or punch in slightly on each new on-screen line.",
+      "caption": "\"Your labs look normal.\" So why do you still feel off?\n\nIf you've heard that and still felt tired, foggy or just not like yourself, you're not alone in wanting to keep asking.\nAt Health 1st, we slow down, listen to your whole story, and use INSiGHT thermal scans as part of the conversation.\nWe want to get to the why.\n\nDM us or tap the link in bio to ask about a first visit.\n\nHealth 1st Chiropractic & Wellness Center | 2922 Upper 55th St. E, Inver Grove Heights, MN 55076 | 651-455-5463 | health1stchiros.com",
+      "hashtags": [
+        "#InverGroveHeightsMN",
+        "#InverGroveHeightsChiropractor",
+        "#TwinCitiesWellness",
+        "#HolisticMom",
+        "#FamilyChiropractor",
+        "#GetToTheWhy",
+        "#INSiGHTScans"
+      ],
+      "proposedGhlKeyword": "NORMAL",
+      "ghlKeywordNeedsTrigger": true,
+      "fallbackCta": "DM us or tap the link in bio to ask about a first visit.",
+      "shareAndSaveTrigger": "Amber sends this to the friend who keeps saying 'they told me everything was normal.' She saves it as a reminder that she's allowed to keep asking.",
+      "complianceNotes": "No results claims. Does not mention or offer any clinic lab or health testing. Does not criticize other providers. Personal reflection left for Dr. Gina."
+    },
+    {
+      "id": "rs-02-seven-minute-visit",
+      "title": "The 7-minute visit",
+      "category": "Conventional medical system frustration",
+      "targetAvatar": "Amber: the busy mom who rehearses her questions in the car and still leaves with them unanswered",
+      "durationSeconds": 40,
+      "visualHook0to2s": "Dr. Gina glances at the clock on the consult-room wall, then turns to the camera. On-screen text: \"POV: your appointment was 7 minutes.\"",
+      "verbalHook0to2s": "Have you ever left an appointment and realized you never got to ask your real question?",
+      "onScreenText": [
+        "POV: your appointment was 7 minutes.",
+        "You rehearsed your questions in the car.",
+        "And you still left with them.",
+        "Here, we start with your story.",
+        "We listen.",
+        "We get to the why."
+      ],
+      "teleprompterScript": "Have you ever left an appointment and realized you never got to ask your real question?\n[PAUSE]\nYou practiced it in the car. You even wrote it in your notes app.\nAnd then it was over.\n[LEAN IN]\nI get it. Life is busy, and so are appointments.\nBut your story matters, and it takes more than a few minutes to hear it.\nAt Health 1st, your first visit starts with a conversation. We ask about you, your family, your pregnancy, your kids, and what brought you in.\nThen we look at the bigger picture together, with an exam and INSiGHT thermal scans.\nWe slow down, so we can get to the why.\n[Dr. Gina: add your own line here]\nCurious what a first visit looks like? Tap the link in bio.",
+      "deliveryNotes": "Conversational, like talking to a friend across the table. A small smile on 'your notes app.' Keep it light, not bitter. Punch in on 'your story matters.'",
+      "caption": "Ever left an appointment with the question you rehearsed in the car still in your notes app?\n\nYour story takes more than a few minutes to hear.\nAt Health 1st, your first visit starts with a real conversation, followed by an exam and INSiGHT thermal scans.\nWe slow down, so we can get to the why.\n\nTap the link in bio to see what a first visit looks like.\n\nHealth 1st Chiropractic & Wellness Center | 2922 Upper 55th St. E, Inver Grove Heights, MN 55076 | 651-455-5463 | health1stchiros.com",
+      "hashtags": [
+        "#InverGroveHeightsMN",
+        "#InverGroveHeightsChiropractor",
+        "#TwinCitiesChiropractor",
+        "#MomLife",
+        "#FamilyChiropractor",
+        "#PrenatalChiropractic",
+        "#GetToTheWhy"
+      ],
+      "proposedGhlKeyword": "LISTEN",
+      "ghlKeywordNeedsTrigger": true,
+      "fallbackCta": "Tap the link in bio to see what a first visit looks like.",
+      "shareAndSaveTrigger": "Amber forwards it to her sister with 'this is exactly what happened to me.' She saves it to remember the questions she wants to bring.",
+      "complianceNotes": "The '7 minutes' framing is a relatable setup, not a claim about any specific provider. No results claims. Personal reflection left for Dr. Gina."
+    },
+    {
+      "id": "rs-03-symptom-chasing",
+      "title": "Stop chasing symptoms. Start asking why.",
+      "category": "Conventional medical system frustration",
+      "targetAvatar": "Amber: the researcher mom who reads everything and wants someone to connect the dots with her",
+      "durationSeconds": 35,
+      "visualHook0to2s": "Dr. Gina holds up a sticky note that reads \"SYMPTOM,\" then flips it to show \"WHY?\" on the back. On-screen text: \"What if we asked a different question?\"",
+      "verbalHook0to2s": "What if the most important question isn't about the symptom at all?",
+      "onScreenText": [
+        "What if we asked a different question?",
+        "Not just \"what is it?\"",
+        "But \"why?\"",
+        "Your sleep. Your stress. Your pregnancy. Your kids.",
+        "The whole picture.",
+        "Let's get to the why."
+      ],
+      "teleprompterScript": "What if the most important question isn't about the symptom at all?\n[PAUSE]\nMost visits start with \"what's bothering you?\"\nThat's a good place to start. But it's not where the conversation should end.\n[LEAN IN]\nAt Health 1st, we want to know the whole picture. How you're sleeping. How busy life has been. Your pregnancy. Your kids. What you've already tried.\nBecause when we slow down and listen to all of it, we can start to get to the why.\n[Dr. Gina: add your own line here]\nIf you've been wanting someone to ask the next question, DM us.",
+      "deliveryNotes": "Hold the sticky note up to the lens for the first second. Upbeat and curious, not preachy. Flip the note on 'But \"why?\"'",
+      "caption": "What if the most important question isn't about the symptom at all?\n\n\"What's bothering you?\" is a good place to start. We don't think it's where the conversation should end.\nAt Health 1st, we ask about the whole picture: your sleep, your stress, your pregnancy, your kids, and what you've already tried.\nThen we work to get to the why.\n\nDM us if you'd like to start that conversation.\n\nHealth 1st Chiropractic & Wellness Center | 2922 Upper 55th St. E, Inver Grove Heights, MN 55076 | 651-455-5463 | health1stchiros.com",
+      "hashtags": [
+        "#InverGroveHeightsMN",
+        "#InverGroveHeightsChiropractor",
+        "#TwinCitiesWellness",
+        "#HolisticMom",
+        "#FamilyChiropractor",
+        "#PediatricChiropractic",
+        "#GetToTheWhy"
+      ],
+      "proposedGhlKeyword": "QUESTIONS",
+      "ghlKeywordNeedsTrigger": true,
+      "fallbackCta": "DM us if you'd like to start that conversation.",
+      "shareAndSaveTrigger": "Amber saves it as a list of things to think about before her next visit, and sends it to a friend who keeps asking 'but why?'",
+      "complianceNotes": "Sticky note is handwritten and contains no health claims. No results claims. Personal reflection left for Dr. Gina."
+    },
+    {
+      "id": "rs-04-tired-mom-walks-in",
+      "title": "The tired mom who felt dismissed",
+      "category": "HIPAA-safe clinic turning point",
+      "targetAvatar": "Amber: the tired mom who has been told 'that's normal' one too many times",
+      "durationSeconds": 45,
+      "visualHook0to2s": "Dr. Gina stands by the front door as it opens, then turns to camera. On-screen text: \"POV: you're a tired mom walking into a chiropractor for the first time.\"",
+      "verbalHook0to2s": "You walk in already bracing yourself to not be heard.",
+      "onScreenText": [
+        "POV: you're a tired mom walking in for the first time.",
+        "You've heard \"it's normal\" before.",
+        "You're bracing yourself.",
+        "Then someone sits down...",
+        "...and actually listens.",
+        "Your story matters here."
+      ],
+      "teleprompterScript": "You walk in already bracing yourself to not be heard.\n[PAUSE]\nYou've told the story before. Maybe more than once. And maybe you walked away feeling like it was brushed off.\n[LEAN IN]\nSo here's what we want your first visit to feel like.\nSomeone greets you by name. You sit down. And instead of rushing, we ask you to tell us the whole story, from the beginning.\n[Dr. Gina: add your own line here]\nEvery family's story is different, and we'll always take the time to listen to yours.\nIf you're that mom, DM us. We'd love to meet you.",
+      "deliveryNotes": "Soft, empathetic tone. Look toward the door on the first line, then back to the lens. The placeholder is where Dr. Gina can share a real, HIPAA-safe moment in her own words; do not fill it in for her.",
+      "caption": "POV: you're a tired mom walking into a chiropractor for the first time.\n\nYou've told the story before, and maybe you walked away feeling brushed off.\nAt Health 1st, we want your first visit to feel different: a warm welcome, a seat, and time to hear your whole story.\nEvery family's story is different, and we'll always take the time to listen to yours.\n\nDM us. We'd love to meet you.\n\nHealth 1st Chiropractic & Wellness Center | 2922 Upper 55th St. E, Inver Grove Heights, MN 55076 | 651-455-5463 | health1stchiros.com",
+      "hashtags": [
+        "#InverGroveHeightsMN",
+        "#InverGroveHeightsChiropractor",
+        "#TwinCitiesMoms",
+        "#MomLife",
+        "#FamilyChiropractor",
+        "#PediatricChiropractic",
+        "#Health1stFamily"
+      ],
+      "proposedGhlKeyword": "MOM",
+      "ghlKeywordNeedsTrigger": true,
+      "fallbackCta": "DM us. We'd love to meet you.",
+      "shareAndSaveTrigger": "Amber sends it to a mom friend who has felt brushed off, with 'you need to see this place.'",
+      "complianceNotes": "No patient is described or identified; the setup is a composite POV. Any real clinic anecdote must come from Dr. Gina and stay HIPAA-safe. 'We'll always take the time to listen to yours' is approved pinned-post wording. No results claims."
+    },
+    {
+      "id": "rs-05-pregnant-postpartum-turning-point",
+      "title": "\"Is this just part of pregnancy?\"",
+      "category": "HIPAA-safe clinic turning point",
+      "targetAvatar": "Amber: the pregnant or postpartum mom who wants her questions taken seriously",
+      "durationSeconds": 45,
+      "visualHook0to2s": "Dr. Gina sits in the consult room with an empty chair across from her, turns to camera. On-screen text: \"POV: you're pregnant and wondering if anyone will take your questions seriously.\"",
+      "verbalHook0to2s": "\"Is this just part of pregnancy?\" If you've asked that and felt brushed off, this one's for you.",
+      "onScreenText": [
+        "POV: you're pregnant and wondering if anyone will take your questions seriously.",
+        "\"Is this just part of pregnancy?\"",
+        "You deserve a real conversation.",
+        "Prenatal + postpartum chiropractic",
+        "Webster Certified",
+        "We'll take the time to listen."
+      ],
+      "teleprompterScript": "\"Is this just part of pregnancy?\"\n[PAUSE]\nIf you've asked that and felt brushed off, this one's for you.\n[LEAN IN]\nPregnancy and the months after bring a lot of questions. And you deserve someone who takes every one of them seriously.\nAt Health 1st, we care for moms through pregnancy and postpartum with prenatal chiropractic. I'm Webster Certified, with certifications through the ICPA and Life University.\nBut more than anything, we start by listening.\n[Dr. Gina: add your own line here]\nIf you're expecting or newly postpartum, call 651-455-5463 or tap the link in bio.",
+      "deliveryNotes": "Warm and reassuring. Gesture to the empty chair on 'this one's for you,' as if inviting the viewer to sit. Placeholder is for Dr. Gina's own HIPAA-safe reflection.",
+      "caption": "\"Is this just part of pregnancy?\"\n\nIf you've asked that and felt brushed off, this one's for you.\nPregnancy and the months after bring a lot of questions, and you deserve someone who takes them seriously.\nAt Health 1st, we care for moms through pregnancy and postpartum. Dr. Gina is Webster Certified, with certifications through the ICPA and Life University.\nAnd we always start by listening.\n\nCall 651-455-5463 or tap the link in bio.\n\nHealth 1st Chiropractic & Wellness Center | 2922 Upper 55th St. E, Inver Grove Heights, MN 55076 | 651-455-5463 | health1stchiros.com",
+      "hashtags": [
+        "#InverGroveHeightsMN",
+        "#InverGroveHeightsChiropractor",
+        "#PrenatalChiropractic",
+        "#WebsterCertified",
+        "#TwinCitiesMoms",
+        "#PostpartumSupport",
+        "#PregnancyChiropractic"
+      ],
+      "proposedGhlKeyword": "EXPECTING",
+      "ghlKeywordNeedsTrigger": true,
+      "fallbackCta": "Call 651-455-5463 or tap the link in bio.",
+      "shareAndSaveTrigger": "Amber forwards it to a pregnant friend who has been wondering the same thing, and saves it for her own questions list.",
+      "complianceNotes": "No results claims about pregnancy, birth or postpartum. Certification wording matches the approved pinned-post wording. Any real patient moment must come from Dr. Gina and stay HIPAA-safe. If a pregnant patient appears in frame, a signed media release is required."
+    },
+    {
+      "id": "rs-06-ethan-why",
+      "title": "The reason we do this has a name: Ethan",
+      "category": "Dr. Gina's personal story",
+      "targetAvatar": "Amber: the mom who wants a doctor who understands what it feels like to look for answers for your child",
+      "durationSeconds": 45,
+      "visualHook0to2s": "Dr. Gina to camera in a clean, simple spot in the clinic. On-screen text on frame 1: \"The reason we do this has a name: Ethan.\"",
+      "verbalHook0to2s": "The reason we do this has a name: Ethan.",
+      "onScreenText": [
+        "The reason we do this has a name: Ethan.",
+        "A mom looking for answers",
+        "Allergy-induced asthma",
+        "Determined to find answers",
+        "That experience as a mom...",
+        "Prenatal + pediatric chiropractic",
+        "We'll always take the time to listen to yours."
+      ],
+      "teleprompterScript": "The reason we do this has a name: Ethan.\n[PAUSE]\nWhen my firstborn, Ethan, suddenly developed allergy-induced asthma, I was determined to find answers.\n[LEAN IN]\nThat experience as a mom ignited my passion for further education in prenatal and pediatric chiropractic.\nToday I'm Webster Certified, with certifications through the ICPA and Life University.\n[Dr. Gina: add your own line here]\nEvery family's story is different, and we'll always take the time to listen to yours.\nIf you'd like to ask me about it, call the office at 651-455-5463.",
+      "deliveryNotes": "Personal and sincere, not dramatic. Use only the approved softened wording. Do not add any outcome, present-day update, or school detail. The placeholder is for Dr. Gina's own reflection, if she wants one.",
+      "caption": "The reason we do this has a name: Ethan.\n\nWhen Dr. Gina's firstborn, Ethan, suddenly developed allergy-induced asthma, she was determined to find answers.\nThat experience as a mom ignited her passion for further education in prenatal and pediatric chiropractic. Today she's Webster Certified, with certifications through the ICPA and Life University.\nEvery family's story is different, and we'll always take the time to listen to yours.\n\nCall the office to ask Dr. Gina: 651-455-5463.\n\nHealth 1st Chiropractic & Wellness Center | 2922 Upper 55th St. E, Inver Grove Heights, MN 55076 | 651-455-5463 | health1stchiros.com",
+      "hashtags": [
+        "#InverGroveHeightsMN",
+        "#InverGroveHeightsChiropractor",
+        "#PediatricChiropractic",
+        "#ChiroMom",
+        "#FamilyChiropractor",
+        "#TwinCitiesWellness",
+        "#Health1stFamily"
+      ],
+      "proposedGhlKeyword": "ETHAN",
+      "ghlKeywordNeedsTrigger": true,
+      "fallbackCta": "Call the office to ask Dr. Gina: 651-455-5463.",
+      "shareAndSaveTrigger": "Amber sends it to another mom because it shows the doctor is a mom who went looking for answers too.",
+      "complianceNotes": "HOLD until consent is confirmed: written consent from Dr. Gina (as parent) and from Ethan, tracked on Dr. Gina's dashboard card. Never name Ethan's school. Wording is taken only from the approved softened Pin 2 copy (pinned-posts-build.md, Dec 16). No present-day line, no outcome claims. Any photo of Ethan needs his OK and consent on file."
+    },
+    {
+      "id": "rs-07-first-visit",
+      "title": "What actually happens at your first visit",
+      "category": "Clinic differentiator / new-patient spotlight",
+      "targetAvatar": "Amber: the curious mom who wants to know exactly what she's walking into before she books",
+      "durationSeconds": 50,
+      "visualHook0to2s": "Dr. Gina opens the clinic front door and waves the camera in. On-screen text: \"What actually happens at your first visit?\"",
+      "verbalHook0to2s": "Wondering what actually happens at your first visit? Come with me.",
+      "onScreenText": [
+        "What actually happens at your first visit?",
+        "1. A real conversation",
+        "2. Your exam",
+        "3. INSiGHT thermal scans",
+        "4. Your questions, answered",
+        "New-patient VIP self-pay $149 (a $249 value)",
+        "Consult, exam + INSiGHT scans"
+      ],
+      "teleprompterScript": "Wondering what actually happens at your first visit? Come with me.\n[Walk toward the consult room]\nFirst, we sit down and talk. Your story, your family, your questions.\n[Move to the exam area]\nNext, your exam.\n[Show the INSiGHT setup, no patient in frame]\nThen INSiGHT thermal scans, which we go over with you as part of the conversation.\n[Optional: pass the infrared sauna room]\nAnd you'll see the rest of our space, like the infrared sauna.\n[LEAN IN]\nBy the end, our goal is simple: you understand what we found and what comes next.\n[Dr. Gina: add your own line here]\nNew-patient VIP self-pay $149 (a $249 value). Consult, exam + INSiGHT scans.\nTap the link in bio to request your first visit.",
+      "deliveryNotes": "Walk-and-talk, friendly tour-guide energy. Keep each stop to one or two sentences. Show the offer as on-screen text exactly as written, with 'Consult, exam + INSiGHT scans' on its own line underneath. Don't mention same-day adjustment billing (still pending with Raquel).",
+      "caption": "Wondering what actually happens at your first visit?\n\nIt starts with a real conversation about your story, your family and your questions.\nThen your exam and INSiGHT thermal scans, which we go over with you.\nOur goal: you leave understanding what we found and what comes next.\n\nNew-patient VIP self-pay $149 (a $249 value)\nConsult, exam + INSiGHT scans\n\nTap the link in bio to request your first visit.\n\nHealth 1st Chiropractic & Wellness Center | 2922 Upper 55th St. E, Inver Grove Heights, MN 55076 | 651-455-5463 | health1stchiros.com",
+      "hashtags": [
+        "#InverGroveHeightsMN",
+        "#InverGroveHeightsChiropractor",
+        "#TwinCitiesChiropractor",
+        "#FamilyChiropractor",
+        "#INSiGHTScans",
+        "#NewPatient",
+        "#Health1stChiropractic"
+      ],
+      "proposedGhlKeyword": "FIRSTLOOK",
+      "ghlKeywordNeedsTrigger": true,
+      "fallbackCta": "Tap the link in bio to request your first visit.",
+      "shareAndSaveTrigger": "Amber saves it to know what to expect, and sends it to a friend who has been curious but nervous about booking.",
+      "complianceNotes": "New-patient post, so the exact approved offer phrase is allowed. No other prices. No scan-result claims. No patient faces unless a signed release is on file. Background check: no wall posters with health claims, no old @health1stchiros sign."
+    }
+  ],
+  "filmTogetherTrends": [
+    {
+      "id": "ft-01-ne-sorvete-turn-the-phone",
+      "title": "\"Right, Raquel?\" Turn-the-phone reveal",
+      "whoIsOnCamera": "Dr. Gina + Raquel",
+      "trendFormat": "\"Ne, sorvete?\" turn-the-phone format: one person talks to the camera up close, then at the last second turns the phone to whoever is right beside them. Crossing over from Brazilian TikTok; listed in Chatfuel's Instagram Reels trends for Dec 22-28, 2026.",
+      "viralExampleUrl": "https://www.tiktok.com/@vitoriamilenasl/video/7720998394440715538",
+      "viralExampleVerification": "Checked Dec 28, 2026: TikTok oEmbed returned the video (embed id 7720998394440715538), not a not-found. Example @vitoriamilenasl, 3.5M views per Chatfuel.",
+      "whyItWorksIn2027": "A one-take, two-person payoff in under 10 seconds. The surprise turn is a pattern interrupt that holds watch time, and the team chemistry makes it easy to send to a friend. Original, personality-first, no engagement bait.",
+      "durationSeconds": 10,
+      "hook0to2s": "Dr. Gina close to the lens at the front desk: \"People always ask what makes Health 1st different.\"",
+      "onScreenText": [
+        "People always ask what makes Health 1st different.",
+        "We actually take the time to listen.",
+        "...right, Raquel?",
+        "Come say hi"
+      ],
+      "duoScript": "Dr. Gina: (close to camera) People always ask what makes Health 1st different.\nDr. Gina: We actually take the time to listen...\nDr. Gina: ...right, Raquel?\n[Dr. Gina turns the phone to Raquel, who is right beside her at the front desk]\nRaquel: (looks up, smiles, nods) Right.\nOptional closing line, only if Dr. Gina wants to add it: [Dr. Gina: add your own line here]",
+      "shotPlan": [
+        "Set the phone on a small tripod or hold it selfie-style, framed close on Dr. Gina at the front desk.",
+        "Raquel stands just out of frame beside her from the start.",
+        "Film in one take: Dr. Gina says her lines, then turns the phone to Raquel on 'right, Raquel?'",
+        "Hold on Raquel's reaction for 2 seconds.",
+        "Background check: no old @health1stchiros sign (real handle is @health1stchirosmn), no posters with health claims, no patient faces or schedules visible.",
+        "Film on an open day (Mon, Wed, Thu, or a 1st/3rd/5th Saturday)."
+      ],
+      "audioSuggestion": "The trend's original sound ('som original' by titiu) if it's available in-app, kept low under the voices. Otherwise Dr. Gina's own voice only. TikTok: Commercial Music Library only.",
+      "caption": "People always ask what makes Health 1st different.\n\nWe actually take the time to listen.\n...right, Raquel?\nCome say hi to the team at our Inver Grove Heights office.\n\nDM us to ask about a first visit.\n\nHealth 1st Chiropractic & Wellness Center | 2922 Upper 55th St. E, Inver Grove Heights, MN 55076 | 651-455-5463 | health1stchiros.com",
+      "hashtags": [
+        "#InverGroveHeightsMN",
+        "#InverGroveHeightsChiropractor",
+        "#TwinCitiesChiropractor",
+        "#ClinicLife",
+        "#FamilyChiropractor",
+        "#Health1stFamily"
+      ],
+      "proposedGhlKeyword": "RIGHT",
+      "ghlKeywordNeedsTrigger": true,
+      "fallbackCta": "DM us to ask about a first visit.",
+      "complianceNotes": "Needs Raquel's okay to appear on camera. Front desk must be clear of patient names, schedules and screens with patient info."
+    },
+    {
+      "id": "ft-02-2027-predictions-team",
+      "title": "2027 predictions, from the front desk and the doctor",
+      "whoIsOnCamera": "Dr. Gina + Raquel",
+      "trendFormat": "\"2027 predictions, by the expert\": each team member gives one prediction for 2027 to the camera, in the same spot, with a small reference photo in the corner. Spotted Dec 5-20, 2026; Chatfuel notes it is still a good fit for January.",
+      "viralExampleUrl": "https://www.tiktok.com/@hair.on.second/video/7721433269488585985",
+      "viralExampleVerification": "Checked Dec 28, 2026: TikTok oEmbed returned the video (embed id 7721433269488585985), not a not-found. Example @hair.on.second salon team, 59.1K views per Chatfuel.",
+      "whyItWorksIn2027": "A new-year list format that fits January. Alternating speakers keeps the pacing fresh every 2-3 seconds, and a clear point of view from two people on the team feels authentic and worth saving or sending.",
+      "durationSeconds": 25,
+      "hook0to2s": "Raquel at the front desk, straight to camera: \"My prediction for families in 2027?\" On-screen title: \"2027 predictions from Health 1st.\"",
+      "onScreenText": [
+        "2027 predictions from Health 1st.",
+        "Raquel: More moms asking questions.",
+        "Dr. Gina: More families wanting to get to the why.",
+        "Raquel: More dads coming in with the kids.",
+        "Dr. Gina: More time to listen.",
+        "Your whole family is welcome in 2027."
+      ],
+      "duoScript": "Raquel: My prediction for families in 2027? More moms asking questions. And we love that.\nDr. Gina: Mine? More families wanting to get to the why, not just the symptom.\nRaquel: And more dads coming in with the kids.\nDr. Gina: And from me: more time to listen. That's the one we're keeping.\nRaquel + Dr. Gina: (together) Your whole family is welcome in 2027.\nOptional personal line from Dr. Gina: [Dr. Gina: add your own line here]",
+      "shotPlan": [
+        "Film each person in the same spot near the front desk or a plain wall, framed the same way.",
+        "Alternate Raquel and Dr. Gina, one prediction each, with a quick cut between them.",
+        "Add a small real clinic photo in the corner for each prediction (front desk, consult room, kids' corner), from Canva.",
+        "End on a two-shot of both saying the last line together.",
+        "Background check: no posters with health claims, no old @health1stchiros sign, no framed photos with children's faces, no patient faces without a signed release."
+      ],
+      "audioSuggestion": "Their own voices, no music needed. If music is added, keep it light and low. TikTok: Commercial Music Library only.",
+      "caption": "Our 2027 predictions from the front desk and the doctor.\n\nMore moms asking questions.\nMore families wanting to get to the why.\nMore dads coming in with the kids.\nAnd more time to listen.\nYour whole family is welcome in 2027.\n\nTap the link in bio to plan your first visit.\n\nHealth 1st Chiropractic & Wellness Center | 2922 Upper 55th St. E, Inver Grove Heights, MN 55076 | 651-455-5463 | health1stchiros.com",
+      "hashtags": [
+        "#InverGroveHeightsMN",
+        "#InverGroveHeightsChiropractor",
+        "#TwinCitiesWellness",
+        "#FamilyChiropractor",
+        "#2027",
+        "#Health1stFamily"
+      ],
+      "proposedGhlKeyword": "PREDICT",
+      "ghlKeywordNeedsTrigger": true,
+      "fallbackCta": "Tap the link in bio to plan your first visit.",
+      "complianceNotes": "Predictions are about what families ask for, not health outcomes. Needs Raquel's okay to appear on camera."
+    },
+    {
+      "id": "ft-03-whats-it-like-working-with",
+      "title": "\"What's it like working with a family chiropractor?\"",
+      "whoIsOnCamera": "Dr. Gina + Raquel",
+      "trendFormat": "\"What's it like being married to a...?\": a shot of two people with the question on screen, then the answer flips who the viewer assumed, cutting to the other person at work. Listed by Chatfuel for Dec 25, 2026 (Later, NewEngen, Inmagic).",
+      "viralExampleUrl": "https://www.instagram.com/reel/Dgk8FjBg12J/",
+      "viralExampleVerification": "Checked Dec 28, 2026: Instagram page returned the reel's metadata (@braintumorsurgeon, posted Dec 5, 2026), not a not-found. 13.7M views per Chatfuel. Second example: https://www.instagram.com/reel/Dgsee6CSARo/ (@mariagrace.esq, live).",
+      "whyItWorksIn2027": "A 13.7M-view reveal format built on curiosity: the question sets up an assumption and the cut pays it off, which keeps people watching to the end. Adapted to coworkers, it shows off the team's personality.",
+      "durationSeconds": 12,
+      "hook0to2s": "Dr. Gina and Raquel side by side at the front desk, smiling at the camera. On-screen question: \"What's it like working with a family chiropractor?\"",
+      "onScreenText": [
+        "What's it like working with a family chiropractor?",
+        "Ask Raquel, she runs the front desk.",
+        "Dr. Gina in the consult room, listening",
+        "We take the time to listen."
+      ],
+      "duoScript": "Raquel: (standing next to Dr. Gina, to camera) What's it like working with a family chiropractor?\n[PAUSE]\nRaquel: Ask Dr. Gina... wait, that's her. Ask me!\n[Cut to Dr. Gina in the consult room, listening and taking notes across from an empty chair, or with a team member seen from behind]\nDr. Gina: (looks up, smiles) We take the time to listen.\nOptional personal line from Dr. Gina: [Dr. Gina: add your own line here]",
+      "shotPlan": [
+        "Shot 1: Dr. Gina and Raquel side by side at the front desk, 3 seconds, question text on screen.",
+        "Raquel delivers the flip line.",
+        "Shot 2: cut to Dr. Gina at work in the consult room, listening posture, hold 3 seconds so viewers can read and look around.",
+        "Keep any patient out of frame, or use only a patient with a signed media release.",
+        "Background check: no posters with health claims, no old @health1stchiros sign, no framed photos with children's faces."
+      ],
+      "audioSuggestion": "Light, playful trending sound available to business accounts, kept low. TikTok: Commercial Music Library only.",
+      "caption": "What's it like working with a family chiropractor?\n\nAsk Raquel, she runs the front desk.\nAt Health 1st, every visit starts with listening to your story.\n\nDM us to ask about a first visit.\n\nHealth 1st Chiropractic & Wellness Center | 2922 Upper 55th St. E, Inver Grove Heights, MN 55076 | 651-455-5463 | health1stchiros.com",
+      "hashtags": [
+        "#InverGroveHeightsMN",
+        "#InverGroveHeightsChiropractor",
+        "#TwinCitiesChiropractor",
+        "#ClinicLife",
+        "#FamilyChiropractor",
+        "#ChiroMom"
+      ],
+      "proposedGhlKeyword": "ASK",
+      "ghlKeywordNeedsTrigger": true,
+      "fallbackCta": "DM us to ask about a first visit.",
+      "complianceNotes": "Needs Raquel's okay to appear on camera. Keep the tone playful, never mocking patients or other providers."
+    }
+  ],
+  "personalPhotoPrompts": [
+    {
+      "id": "photo-hyrox-training",
+      "title": "HYROX training with your daughter",
+      "promptForDrGina": "Snap a candid from a HYROX training day with your daughter: mid-workout, laughing between stations, or a high-five at the end. It doesn't need to be perfect. We want the real you outside the office.",
+      "whyItConverts": "Amber is fit and active herself, so seeing Dr. Gina train makes her relatable and human. Personality-driven photos like this earn follows and DM shares from local moms.",
+      "framingAndLightingTips": "Vertical 4:5 or 9:16. Natural light or bright gym light. Keep faces clear and sharp. A little motion is fine if it feels real.",
+      "backgroundChecklist": [
+        "No wall posters or decals with health claims in frame.",
+        "No old @health1stchiros sign. The real handle is @health1stchirosmn.",
+        "No patient faces without a signed media release.",
+        "No children's faces in framed photos on the wall.",
+        "No SoftWave in frame if the photo will be used on a nervous-system or Foundations post.",
+        "Real clinic or personal photos only, no stock. Dr. Gina photos must be from 2024 or later, and never the Mar 2025 portrait.",
+        "Make sure no other gym-goers' faces are identifiable, or crop them out."
+      ],
+      "suggestedPostUse": "About Dr. Gina posts and 'meet the doctor' Stories. Pairs with the approved line 'HYROX training partner to her daughter.' Needs the daughter's OK if she's identifiable."
+    },
+    {
+      "id": "photo-coffee-winter-texas",
+      "title": "Morning coffee, Texas roots, Minnesota winter",
+      "promptForDrGina": "Take a cozy morning photo with your coffee by a window on a snowy Minnesota day, maybe with a little nod to your Texas roots (boots, a keepsake, a favorite mug). Bonus points if you're laughing at the weather.",
+      "whyItConverts": "Local followers relate to winter mornings, and the Texas-to-Minnesota contrast shows personality. It feels like a neighbor, not a clinic ad.",
+      "framingAndLightingTips": "Window light from the side. Vertical framing. Keep the mug and your face in focus, background softly blurred.",
+      "backgroundChecklist": [
+        "No wall posters or decals with health claims in frame.",
+        "No old @health1stchiros sign. The real handle is @health1stchirosmn.",
+        "No patient faces without a signed media release.",
+        "No children's faces in framed photos on the wall.",
+        "No SoftWave in frame if the photo will be used on a nervous-system or Foundations post.",
+        "Real clinic or personal photos only, no stock. Dr. Gina photos must be from 2024 or later, and never the Mar 2025 portrait.",
+        "No readable mail, screens or documents in frame.",
+        "Keep faith items out of clinic posts; they belong only in Foundations or Rooted Together posts."
+      ],
+      "suggestedPostUse": "Personal 'day in the life' Stories and About Dr. Gina posts. Pairs with the approved line 'Texas roots, Minnesota home, still not sold on winters.'"
+    },
+    {
+      "id": "photo-consult-listening",
+      "title": "Listening in the consult room",
+      "promptForDrGina": "Have Raquel or a team member take a candid of you in the consult room, leaning in and listening, notepad in hand, across from an empty chair or a team member seen from behind.",
+      "whyItConverts": "It shows the 'we take the time to listen' promise visually, which is exactly what Amber is looking for. Strong cover image for first-visit and talking-reel posts.",
+      "framingAndLightingTips": "Shoot from the side or over the shoulder of the empty chair. Soft, even light. Eye-level camera. Vertical 4:5 for feed, 9:16 for reel covers.",
+      "backgroundChecklist": [
+        "No wall posters or decals with health claims in frame.",
+        "No old @health1stchiros sign. The real handle is @health1stchirosmn.",
+        "No patient faces without a signed media release.",
+        "No children's faces in framed photos on the wall.",
+        "No SoftWave in frame if the photo will be used on a nervous-system or Foundations post.",
+        "Real clinic or personal photos only, no stock. Dr. Gina photos must be from 2024 or later, and never the Mar 2025 portrait.",
+        "No patient charts, names or schedules visible.",
+        "Choose a clean wall; move any posters with health claims out of frame."
+      ],
+      "suggestedPostUse": "Cover or supporting image for scripts rs-01, rs-02 and rs-04, and first-visit posts."
+    },
+    {
+      "id": "photo-front-desk-gina-raquel",
+      "title": "Dr. Gina + Raquel at the front desk",
+      "promptForDrGina": "Grab a candid with Raquel at the front desk: laughing together, looking over the day together (with nothing readable), or a quick 'welcome in' moment. Real and unposed is best.",
+      "whyItConverts": "Showing the team builds trust before a first visit and gives the film-together trends a matching still. Friendly team moments get shared locally.",
+      "framingAndLightingTips": "Both faces visible and well lit. Vertical 4:5. Stand close together, relaxed posture.",
+      "backgroundChecklist": [
+        "No wall posters or decals with health claims in frame.",
+        "No old @health1stchiros sign. The real handle is @health1stchirosmn.",
+        "No patient faces without a signed media release.",
+        "No children's faces in framed photos on the wall.",
+        "No SoftWave in frame if the photo will be used on a nervous-system or Foundations post.",
+        "Real clinic or personal photos only, no stock. Dr. Gina photos must be from 2024 or later, and never the Mar 2025 portrait.",
+        "Front desk clear of patient names, schedules, sign-in sheets and screens with patient info.",
+        "Needs Raquel's okay to appear."
+      ],
+      "suggestedPostUse": "Team spotlight posts, welcome posts, and cover stills for the film-together trends."
+    }
+  ]
+}

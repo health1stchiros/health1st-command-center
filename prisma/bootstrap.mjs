@@ -74,7 +74,9 @@ export async function bootstrap() {
     if (goals.rows[0].n === 0) seed(root);
     const { seedDec28 } = await import("./seed-dec28.mjs");
     await seedDec28(client);
-    console.log("bootstrap: dec 28 drafts ready");
+    const { seedStudioPack } = await import("./seed-studio-pack.mjs");
+    await seedStudioPack(client);
+    console.log("bootstrap: dec 28 drafts and studio pack ready");
   } finally {
     await client.query("select pg_advisory_unlock(7272741)").catch(() => undefined);
     await client.end();

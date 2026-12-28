@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 const TABS = [
   { href: "/today", label: "Dashboard", testId: "nav-today" },
   { href: "/inbox", label: "Inbox", testId: "nav-inbox" },
-  { href: "/trending", label: "Trends", testId: "nav-trending" },
   { href: "/studio", label: "Studio", testId: "nav-studio" },
   { href: "/pulse", label: "Pulse", testId: "nav-pulse" },
   { href: "/playbook", label: "Playbook", testId: "nav-playbook" },
@@ -26,7 +25,7 @@ export function Shell({ inboxCount, children }: { inboxCount: number; children: 
         </Link>
       </div>
       <main className="flex-1 overflow-y-auto px-4 pb-4">{children}</main>
-      <nav className="grid grid-cols-6 border-t border-line bg-card px-1 pb-[max(8px,env(safe-area-inset-bottom))] pt-1" aria-label="Sections">
+      <nav className="grid grid-cols-5 border-t border-line bg-card px-1 pb-[max(8px,env(safe-area-inset-bottom))] pt-1" aria-label="Sections">
         {TABS.map((tab) => {
           const active = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
           return (

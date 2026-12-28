@@ -158,6 +158,7 @@ model StudioReel {
   reelKey   String   @unique
   title     String
   script    String
+  notes     String?
   sortOrder Int      @default(0)
   createdAt DateTime @default(now())
 }

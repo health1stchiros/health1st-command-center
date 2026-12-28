@@ -9,9 +9,8 @@ export const metadata = { title: "Studio" };
 export default async function StudioPage({ searchParams }: { searchParams: Promise<{ reel?: string }> }) {
   const params = await searchParams;
   await requireStaffPage();
-  const [reels, shots, assets, memos, ideas] = await Promise.all([
+  const [reels, assets, memos, ideas] = await Promise.all([
     prisma.studioReel.findMany({ orderBy: [{ sortOrder: "asc" }, { title: "asc" }] }),
-    prisma.studioShot.findMany({ orderBy: [{ sortOrder: "asc" }, { title: "asc" }] }),
     prisma.studioAsset.findMany({
       orderBy: { createdAt: "desc" },
       select: { id: true, kind: true, title: true, tag: true, mime: true },
@@ -31,8 +30,7 @@ export default async function StudioPage({ searchParams }: { searchParams: Promi
         subtitle="Talking reels, B-roll, uploads, voice memos, and the idea banks. Clinic content only."
       />
       <StudioBoard
-        reels={reels.map((reel) => ({ id: reel.id, reelKey: reel.reelKey, title: reel.title, script: reel.script }))}
-        shots={shots}
+        reels={reels.map((reel) => ({ id: reel.id, reelKey: reel.reelKey, title: reel.title, script: reel.script, notes: reel.notes }))}
         assets={assets}
         memos={memos}
         ideas={ideas}
