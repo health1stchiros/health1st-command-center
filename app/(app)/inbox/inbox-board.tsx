@@ -51,6 +51,11 @@ export function InboxBoard({ items: initial, initialKey }: { items: ReviewCard[]
     replace(next);
     setUndoKey(next.postKey);
     setToast(message);
+    if (next.currentStatus === "needs_edits" || next.currentStatus === "edits_requested") {
+      setTab("needs_edits");
+      setJumpKey(next.postKey);
+      return;
+    }
     setIndex((value) => value);
   }
 

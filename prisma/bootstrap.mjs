@@ -47,10 +47,17 @@ export async function bootstrap() {
       .filter((entry) => entry.isDirectory())
       .map((entry) => entry.name)
       .sort();
-    const goal = await client.query(`select to_regclass('public."Goal"') as goal`);
+    const core = await client.query(`
+      select
+        to_regclass('public."Goal"') as goal,
+        to_regclass('public."ReviewItem"') as review,
+        to_regclass('public."Decision"') as decision
+    `);
     const applied = new Set(done);
     const init = folders.find((name) => name.endsWith("_init"));
-    if (init && goal.rows[0]?.goal && !applied.has(init)) {
+    // Goal alone is not proof that the first migration ran. Decision is created
+    // only there, and Inbox saves fail when that table is missing.
+    if (init && core.rows[0]?.goal && core.rows[0]?.review && core.rows[0]?.decision && !applied.has(init)) {
       await client.query("insert into schema_migrations (name) values ($1) on conflict do nothing", [init]);
       applied.add(init);
       console.log(`bootstrap: ${init} already present`);
@@ -74,6 +81,15 @@ export async function bootstrap() {
     if (goals.rows[0].n === 0) seed(root);
     await ensureDecisionTable(client);
     await ensureDashboardTables(client);
+    const ready = await client.query(`
+      select
+        to_regclass('public."ReviewItem"') as review,
+        to_regclass('public."Decision"') as decision,
+        to_regclass('public."SopItem"') as sop
+    `);
+    if (!ready.rows[0]?.review || !ready.rows[0]?.decision || !ready.rows[0]?.sop) {
+      throw new Error("database is missing a required table after startup");
+    }
     await client.query(`alter table "StudioReel" add column if not exists "notes" text`);
     const { seedDec28 } = await import("./seed-dec28.mjs");
     await seedDec28(client);
