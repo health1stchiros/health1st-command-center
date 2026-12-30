@@ -76,6 +76,23 @@ export async function POST(request: Request) {
     return NextResponse.json({ task });
   }
 
+  if (body.type === "decision-draft") {
+    const id = clip(body.id, 80);
+    if (!id) return NextResponse.json({ error: "Missing card." }, { status: 400 });
+    const card = await prisma.decisionPrompt.findUnique({ where: { id } });
+    if (!card) return NextResponse.json({ error: "Card not found" }, { status: 404 });
+    const notes = typeof body.notes === "string" ? clip(body.notes, 2000) : card.notes;
+    const line = typeof body.line === "string" ? clip(body.line, 500) : card.answer;
+    const saved = await prisma.decisionPrompt.update({
+      where: { id },
+      data: {
+        notes,
+        answer: card.kind === "short" || card.id === "decide-gina-line" ? line : card.answer,
+      },
+    });
+    return NextResponse.json({ card: saved });
+  }
+
   if (body.type === "decision") {
     const id = clip(body.id, 80);
     const notes = clip(body.notes, 2000);

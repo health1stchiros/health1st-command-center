@@ -77,7 +77,9 @@ export async function bootstrap() {
     await seedDec28(client);
     const { seedStudioPack } = await import("./seed-studio-pack.mjs");
     await seedStudioPack(client);
-    console.log("bootstrap: dec 28 drafts and studio pack ready");
+    const { seedInboxMedia } = await import("./seed-inbox-media.mjs");
+    await seedInboxMedia(client);
+    console.log("bootstrap: dec 28 drafts, studio pack, and inbox media ready");
   } finally {
     await client.query("select pg_advisory_unlock(7272741)").catch(() => undefined);
     await client.end();
