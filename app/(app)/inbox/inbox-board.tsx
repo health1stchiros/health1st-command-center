@@ -156,13 +156,22 @@ function InboxCard({
     setError("");
     const response = await fetch(`/api/review/items/${encodeURIComponent(card.postKey)}/decision`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      credentials: "include",
+      cache: "no-store",
+      headers: { "content-type": "application/json", accept: "application/json" },
       body: JSON.stringify({ decision, editNote }),
     });
-    const body = (await response.json().catch(() => null)) as { error?: string; item?: ReviewCard } | null;
+    const raw = await response.text();
+    let body: { error?: string; item?: ReviewCard } | null = null;
+    try {
+      body = raw ? (JSON.parse(raw) as { error?: string; item?: ReviewCard }) : null;
+    } catch {
+      body = null;
+    }
     setPending(false);
     if (!response.ok || !body?.item) {
-      setError(body?.error || "Could not save that.");
+      const detail = body?.error || (raw.trim().startsWith("<") ? "The server returned a page instead of a save result." : raw.trim().slice(0, 180) || "No response body.");
+      setError(`Could not save (${response.status}): ${detail}`);
       return;
     }
     onChange(body.item);
