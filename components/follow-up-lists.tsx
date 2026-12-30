@@ -3,6 +3,7 @@ import { DrGinaQueues, type GinaFilm, type GinaLetter } from "@/components/dr-gi
 import { DecisionCards, type DecisionCard } from "@/components/decision-cards";
 import { DeskTodos, type DeskTodoRow } from "@/components/desk-todos";
 import { ClosingChecklist, type ClosingHistoryRow, type ClosingItemView, type ClosingTick } from "@/components/closing-checklist";
+import { SopsNeeded, type SopRow } from "@/components/sops-needed";
 
 export function FollowUpLists({
   data,
@@ -11,12 +12,14 @@ export function FollowUpLists({
   decisions,
   todos,
   closing,
+  sops,
 }: {
   data: GhlFollowUps;
   film: GinaFilm[];
   letters: GinaLetter[];
   decisions: DecisionCard[];
   todos: DeskTodoRow[];
+  sops: SopRow[];
   closing: {
     dayLabel: string;
     closeLabel: string;
@@ -32,6 +35,7 @@ export function FollowUpLists({
         <h2 className="font-serif text-2xl">Needs Front Desk / To Do</h2>
         <ClosingChecklist {...closing} />
         <DeskTodos items={todos} />
+        <SopsNeeded items={sops} />
         {data.frontDesk.length === 0 ? (
           <p className="mt-2 text-sm text-muted">{data.configured ? "None right now." : "Connects when the GoHighLevel key is added."}</p>
         ) : (

@@ -22,7 +22,7 @@ export default async function TodayPage() {
   const today = todayChicago();
   const historyDays = recentOpenDays(today, 7, false);
   const closingDays = isOpenDay(today) ? [today, ...historyDays] : historyDays;
-  const [waitingCount, openQuestions, cards, briefing, weeks, goals, milestones, followUps, ginaTasks, decisions, deskTodos, closingChecks] = await Promise.all([
+  const [waitingCount, openQuestions, cards, briefing, weeks, goals, milestones, followUps, ginaTasks, decisions, deskTodos, closingChecks, sopItems] = await Promise.all([
     countNeedsReview(),
     prisma.reviewItem.count({ where: { itemType: "question", currentStatus: "needs_review", incomplete: false } }),
     listCards(),
@@ -35,6 +35,7 @@ export default async function TodayPage() {
     prisma.decisionPrompt.findMany({ orderBy: { createdAt: "asc" } }),
     prisma.deskTodo.findMany({ orderBy: { sortOrder: "asc" } }),
     prisma.closingCheck.findMany({ where: { day: { in: closingDays } } }),
+    prisma.sopItem.findMany({ orderBy: { sortOrder: "asc" } }),
   ]);
   const stale = cards.filter((card) => {
     if (card.currentStatus !== "approved" || !card.approvedAt) return false;
@@ -106,6 +107,14 @@ export default async function TodayPage() {
             phoneForwarded: closingChecks.some((row) => row.day === day && row.itemKey === "phone_forward" && row.done),
           })),
         }}
+        sops={sopItems.map((item) => ({
+          id: item.id,
+          name: item.name,
+          status: item.status,
+          loomBadge: item.loomBadge,
+          note: item.note,
+          done: item.done,
+        }))}
         todos={deskTodos.map((todo) => ({
           id: todo.id,
           title: todo.title,

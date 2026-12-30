@@ -264,6 +264,17 @@ model ClosingCheck {
   @@index([day])
 }
 
+model SopItem {
+  id        String   @id
+  name      String   @unique
+  status    String
+  loomBadge String?
+  note      String?
+  done      Boolean  @default(false)
+  sortOrder Int
+  createdAt DateTime @default(now())
+}
+
 model DeskTodo {
   id        String   @id
   title     String   @unique
