@@ -138,8 +138,7 @@ function saveErrorText(
   body: { error?: string; message?: string; stack?: string[] } | null,
 ) {
   const message = body?.message || body?.error || (raw.trim().startsWith("<") ? "The server returned a page instead of a save result." : raw.trim() || "No response body.");
-  const stackLine = body?.stack?.[0] ? ` ${body.stack[0]}` : "";
-  return `Could not save (${status}): ${message}${stackLine}`;
+  return `Could not save (${status}): ${message}`;
 }
 
 function InboxCard({

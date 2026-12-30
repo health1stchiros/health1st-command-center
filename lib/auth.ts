@@ -72,10 +72,10 @@ export async function requireStaffPage() {
     const identity = await getIdentity(await headers());
     if (!identity.verified) redirect("/sign-in");
     const name = typeof identity.name === "string" ? identity.name.trim() : "";
-    return { displayName: name || "Raquel" };
+    return { displayName: name || "Clinic team" };
   } catch (error) {
     if (error && typeof error === "object" && "digest" in error) throw error;
-    return { displayName: "Raquel" };
+    redirect("/sign-in");
   }
 }
 

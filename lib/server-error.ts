@@ -59,7 +59,10 @@ export async function serverErrorResponse(error: unknown, route: string, method:
   const report = errorReport(error, route, method);
   console.error("write failed", report);
   await recordServerError(report);
-  return NextResponse.json(report, { status: 500 });
+  return NextResponse.json(
+    { error: report.error, message: report.message, route: report.route, method: report.method },
+    { status: 500 },
+  );
 }
 
 export function withWriteErrors<C>(
