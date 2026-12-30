@@ -2,17 +2,6 @@ import { addIsoDays, formatShort } from "./time";
 
 export const CLOSING_ITEMS = [
   { key: "phone_forward", label: "Forward the office phone to Dr. Gina's phone", note: null },
-  {
-    key: "future_appointment",
-    label: "Everyone seen today has a future appointment, or is on the recall list",
-    note: "The bot checks this automatically.",
-  },
-  {
-    key: "handoff_email",
-    label: "Nightly Handoff email sent to Dr. Gina",
-    note: "The bot sends this automatically.",
-  },
-  { key: "daily_stats", label: "Daily stats / fee slip entered", note: null },
 ] as const;
 
 export type ClosingItemKey = (typeof CLOSING_ITEMS)[number]["key"];

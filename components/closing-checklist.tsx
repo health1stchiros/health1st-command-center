@@ -18,8 +18,6 @@ export type ClosingItemView = {
 export type ClosingHistoryRow = {
   day: string;
   label: string;
-  complete: boolean;
-  doneCount: number;
   phoneForwarded: boolean;
 };
 
@@ -113,8 +111,7 @@ export function ClosingChecklist({
         <ul className="mt-1 space-y-1">
           {history.map((row) => (
             <li key={row.day} className="text-xs">
-              {row.label} · {row.complete ? "Complete" : `Incomplete ${row.doneCount}/4`} ·{" "}
-              {row.phoneForwarded ? "Phone forwarded" : "Phone not forwarded"}
+              {row.label} · {row.phoneForwarded ? "Phone forwarded" : "Phone not forwarded"}
             </li>
           ))}
         </ul>

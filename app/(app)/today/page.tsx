@@ -100,17 +100,11 @@ export default async function TodayPage() {
               actorName: row.actorName,
               tickedAt: row.tickedAt.toISOString(),
             })),
-          history: historyDays.map((day) => {
-            const rows = closingChecks.filter((row) => row.day === day && row.done);
-            const doneCount = CLOSING_ITEMS.filter((item) => rows.some((row) => row.itemKey === item.key)).length;
-            return {
-              day,
-              label: openDayLabel(day),
-              complete: doneCount === CLOSING_ITEMS.length,
-              doneCount,
-              phoneForwarded: rows.some((row) => row.itemKey === "phone_forward"),
-            };
-          }),
+          history: historyDays.map((day) => ({
+            day,
+            label: openDayLabel(day),
+            phoneForwarded: closingChecks.some((row) => row.day === day && row.itemKey === "phone_forward" && row.done),
+          })),
         }}
         todos={deskTodos.map((todo) => ({
           id: todo.id,
