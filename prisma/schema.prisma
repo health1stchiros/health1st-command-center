@@ -252,6 +252,18 @@ model PatientPulse {
   createdAt DateTime @default(now())
 }
 
+model ClosingCheck {
+  id        String   @id @default(cuid())
+  day       String
+  itemKey   String
+  done      Boolean
+  actorName String
+  tickedAt  DateTime @default(now())
+
+  @@unique([day, itemKey])
+  @@index([day])
+}
+
 model DeskTodo {
   id        String   @id
   title     String   @unique

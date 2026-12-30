@@ -10,6 +10,7 @@ import { countNeedsReview, listCards } from "@/lib/review";
 import { buildStand, type GoalRow, type MilestoneRow, type WeekRow } from "@/lib/stand";
 import { safeLink } from "@/lib/links";
 import { ageLabel, formatLong, formatShort, formatTimeCt, greeting, mondayOnOrBefore, todayChicago } from "@/lib/time";
+import { CLOSING_ITEMS, closeLabel, isOpenDay, openDayLabel, recentOpenDays } from "@/lib/closing";
 import { requireStaffPage } from "@/lib/auth";
 import { viewerLabel } from "@/lib/viewer";
 
@@ -19,7 +20,9 @@ export default async function TodayPage() {
   await requireStaffPage();
   const viewer = await viewerLabel();
   const today = todayChicago();
-  const [waitingCount, openQuestions, cards, briefing, weeks, goals, milestones, followUps, ginaTasks, decisions, deskTodos] = await Promise.all([
+  const historyDays = recentOpenDays(today, 7, false);
+  const closingDays = isOpenDay(today) ? [today, ...historyDays] : historyDays;
+  const [waitingCount, openQuestions, cards, briefing, weeks, goals, milestones, followUps, ginaTasks, decisions, deskTodos, closingChecks] = await Promise.all([
     countNeedsReview(),
     prisma.reviewItem.count({ where: { itemType: "question", currentStatus: "needs_review", incomplete: false } }),
     listCards(),
@@ -31,6 +34,7 @@ export default async function TodayPage() {
     prisma.ginaTask.findMany({ where: { status: { in: ["needs_gina", "edits"] } }, orderBy: { createdAt: "asc" } }),
     prisma.decisionPrompt.findMany({ orderBy: { createdAt: "asc" } }),
     prisma.deskTodo.findMany({ orderBy: { sortOrder: "asc" } }),
+    prisma.closingCheck.findMany({ where: { day: { in: closingDays } } }),
   ]);
   const stale = cards.filter((card) => {
     if (card.currentStatus !== "approved" || !card.approvedAt) return false;
@@ -83,6 +87,31 @@ export default async function TodayPage() {
         data={followUps}
         film={ginaTasks.filter((task) => task.kind === "film").map((task) => ({ id: task.id, title: task.title, reelKey: task.reelKey, status: task.status }))}
         letters={ginaTasks.filter((task) => task.kind === "newsletter").map((task) => ({ id: task.id, title: task.title, status: task.status, editNote: task.editNote }))}
+        closing={{
+          dayLabel: formatLong(today),
+          closeLabel: closeLabel(today),
+          openToday: isOpenDay(today),
+          items: CLOSING_ITEMS.map((item) => ({ key: item.key, label: item.label, note: item.note })),
+          ticks: closingChecks
+            .filter((row) => row.day === today)
+            .map((row) => ({
+              itemKey: row.itemKey,
+              done: row.done,
+              actorName: row.actorName,
+              tickedAt: row.tickedAt.toISOString(),
+            })),
+          history: historyDays.map((day) => {
+            const rows = closingChecks.filter((row) => row.day === day && row.done);
+            const doneCount = CLOSING_ITEMS.filter((item) => rows.some((row) => row.itemKey === item.key)).length;
+            return {
+              day,
+              label: openDayLabel(day),
+              complete: doneCount === CLOSING_ITEMS.length,
+              doneCount,
+              phoneForwarded: rows.some((row) => row.itemKey === "phone_forward"),
+            };
+          }),
+        }}
         todos={deskTodos.map((todo) => ({
           id: todo.id,
           title: todo.title,
