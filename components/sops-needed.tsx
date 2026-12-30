@@ -12,13 +12,14 @@ export type SopRow = {
 };
 
 const SECTIONS = [
-  { status: "written_review", label: "Written, needs Raquel review" },
-  { status: "update_in_progress", label: "Update in progress" },
-  { status: "not_started", label: "Not started" },
+  { statuses: ["written_review", "drafted_review"], label: "Written, needs Raquel review" },
+  { statuses: ["update_in_progress"], label: "Update in progress" },
+  { statuses: ["not_started"], label: "Not started" },
 ] as const;
 
 const PILLS: Record<string, string> = {
   written_review: "Written - needs Raquel review",
+  drafted_review: "Drafted - needs Raquel's review",
   update_in_progress: "Update in progress",
   not_started: "Not started",
 };
@@ -28,9 +29,9 @@ const DOC = "https://docs.google.com/document/d/1QpDKqKBIhGXbrU5qZEB55XGm6I7fqPL
 export function SopsNeeded({ items }: { items: SopRow[] }) {
   const [rows, setRows] = useState(items);
   const [open, setOpen] = useState<Record<string, boolean>>({
-    written_review: true,
-    update_in_progress: true,
-    not_started: true,
+    "Written, needs Raquel review": true,
+    "Update in progress": true,
+    "Not started": true,
   });
   const [error, setError] = useState("");
 
@@ -61,16 +62,16 @@ export function SopsNeeded({ items }: { items: SopRow[] }) {
         </a>
       </div>
       {SECTIONS.map((section) => {
-        const sectionRows = rows.filter((row) => row.status === section.status);
-        const expanded = open[section.status] !== false;
+        const sectionRows = rows.filter((row) => (section.statuses as readonly string[]).includes(row.status));
+        const expanded = open[section.label] !== false;
         return (
-          <div key={section.status} className="mt-2">
+          <div key={section.label} className="mt-2">
             <button
               type="button"
               className="flex w-full items-center justify-between rounded-2xl bg-soft px-3 py-2 text-left text-sm font-semibold"
-              data-testid={`sop-section-${section.status}`}
+              data-testid={`sop-section-${section.statuses[0]}`}
               aria-expanded={expanded}
-              onClick={() => setOpen((current) => ({ ...current, [section.status]: !expanded }))}
+              onClick={() => setOpen((current) => ({ ...current, [section.label]: !expanded }))}
             >
               <span>{section.label}</span>
               <span className="text-xs text-muted">{sectionRows.length}</span>
