@@ -8,6 +8,26 @@ function jsonError(error: string, status: number) {
   return NextResponse.json({ error }, { status });
 }
 
+async function readDecisionBody(request: Request): Promise<{ decision?: DecisionName; editNote?: string; chosenOption?: string; label?: string } | null> {
+  const type = request.headers.get("content-type") || "";
+  if (type.includes("application/x-www-form-urlencoded") || type.includes("multipart/form-data")) {
+    const form = await request.formData().catch(() => null);
+    if (!form) return null;
+    return {
+      decision: String(form.get("decision") || "") as DecisionName,
+      editNote: String(form.get("editNote") || ""),
+      chosenOption: String(form.get("chosenOption") || ""),
+      label: String(form.get("label") || ""),
+    };
+  }
+  const raw = await request.text();
+  try {
+    return raw ? (JSON.parse(raw) as { decision?: DecisionName; editNote?: string; chosenOption?: string; label?: string }) : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function GET(request: Request) {
   try {
     const viewer = await requireDashboard(request);
@@ -33,14 +53,9 @@ export async function POST(request: Request, context: { params: Promise<{ postKe
       return jsonError("That post id could not be read.", 400);
     }
 
-    const raw = await request.text();
-    console.log("decision save start", { postKey: key, bytes: raw.length, actor: viewer.name });
-    let body: { decision?: DecisionName; editNote?: string; chosenOption?: string; label?: string } | null = null;
-    try {
-      body = raw ? (JSON.parse(raw) as { decision?: DecisionName; editNote?: string; chosenOption?: string; label?: string }) : null;
-    } catch {
-      return jsonError("The save request was not valid JSON.", 400);
-    }
+    const body = await readDecisionBody(request);
+    if (!body) return jsonError("The save request could not be read.", 400);
+    console.log("decision save start", { postKey: key, decision: body.decision, actor: viewer.name });
     if (!body?.decision || !NAMES.includes(body.decision)) {
       return jsonError("Unknown decision", 400);
     }

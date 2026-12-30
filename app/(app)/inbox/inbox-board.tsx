@@ -156,14 +156,31 @@ function InboxCard({
   async function schedule(auto: boolean) {
     setPending(true);
     setError("");
-    const response = await fetch(`/api/review/items/${encodeURIComponent(card.postKey)}/schedule`, {
+    let response = await fetch(`/api/review/items/${encodeURIComponent(card.postKey)}/schedule`, {
       method: "POST",
       credentials: "include",
       cache: "no-store",
       headers: { "content-type": "application/json", accept: "application/json" },
       body: JSON.stringify(auto ? { auto: true } : { day: pickDay, time: pickTime }),
     });
-    const raw = await response.text();
+    let raw = await response.text();
+    if (!raw.trim().startsWith("{")) {
+      const form = new URLSearchParams(auto ? { auto: "1" } : { day: pickDay, time: pickTime });
+      const retry = await fetch(`/api/review/items/${encodeURIComponent(card.postKey)}/schedule`, {
+        method: "POST",
+        credentials: "include",
+        cache: "no-store",
+        headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
+        body: form,
+      });
+      raw = await retry.text();
+      if (!retry.ok || !raw.trim().startsWith("{")) {
+        setPending(false);
+        setError("Could not schedule this post.");
+        return;
+      }
+      response = retry;
+    }
     let body: { error?: string; message?: string; item?: ReviewCard } | null = null;
     try {
       body = raw ? (JSON.parse(raw) as { error?: string; message?: string; item?: ReviewCard }) : null;
@@ -192,13 +209,14 @@ function InboxCard({
       body: payload,
     });
     let raw = await response.text();
-    if (response.status >= 500 && raw.trim().startsWith("<")) {
+    if (!raw.trim().startsWith("{")) {
+      const form = new URLSearchParams({ postKey: card.postKey, decision, editNote: editNote ?? "" });
       response = await fetch("/api/inbox", {
-        method: "PATCH",
+        method: "POST",
         credentials: "include",
         cache: "no-store",
-        headers,
-        body: JSON.stringify({ postKey: card.postKey, decision, editNote: editNote ?? "" }),
+        headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
+        body: form,
       });
       raw = await response.text();
     }

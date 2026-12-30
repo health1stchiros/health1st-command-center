@@ -13,6 +13,10 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const type = request.headers.get("content-type") || "";
+  if (type.includes("application/x-www-form-urlencoded") || type.includes("multipart/form-data")) {
+    return saveDecision(request);
+  }
   const viewer = await requireDashboard(request);
   if (viewer instanceof Response) return viewer;
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
@@ -23,17 +27,16 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  return saveDecision(request);
+}
+
+async function saveDecision(request: Request) {
   try {
     const viewer = await requireDashboard(request);
     if (viewer instanceof Response) return viewer;
-    const raw = await request.text();
-    let body: { postKey?: string; decision?: DecisionName; editNote?: string } | null = null;
-    try {
-      body = raw ? (JSON.parse(raw) as { postKey?: string; decision?: DecisionName; editNote?: string }) : null;
-    } catch {
-      return NextResponse.json({ error: "The save request was not valid JSON." }, { status: 400 });
-    }
-    if (!body?.postKey || !body.decision) return NextResponse.json({ error: "postKey and decision are required" }, { status: 400 });
+    const body = await readInboxBody(request);
+    if (!body) return NextResponse.json({ error: "The save request could not be read." }, { status: 400 });
+    if (!body.postKey || !body.decision) return NextResponse.json({ error: "postKey and decision are required" }, { status: 400 });
     const result = await applyDecision({
       postKey: body.postKey,
       decision: body.decision,
@@ -44,7 +47,26 @@ export async function PATCH(request: Request) {
     return NextResponse.json(result);
   } catch (error) {
     const message = error instanceof Error ? error.message : "decision save failed";
-    console.error("inbox patch failed", message);
+    console.error("inbox save failed", message);
     return NextResponse.json({ error: message.slice(0, 240) }, { status: 500 });
+  }
+}
+
+async function readInboxBody(request: Request): Promise<{ postKey?: string; decision?: DecisionName; editNote?: string } | null> {
+  const type = request.headers.get("content-type") || "";
+  if (type.includes("application/x-www-form-urlencoded") || type.includes("multipart/form-data")) {
+    const form = await request.formData().catch(() => null);
+    if (!form) return null;
+    return {
+      postKey: String(form.get("postKey") || ""),
+      decision: String(form.get("decision") || "") as DecisionName,
+      editNote: String(form.get("editNote") || ""),
+    };
+  }
+  const raw = await request.text();
+  try {
+    return raw ? (JSON.parse(raw) as { postKey?: string; decision?: DecisionName; editNote?: string }) : null;
+  } catch {
+    return null;
   }
 }

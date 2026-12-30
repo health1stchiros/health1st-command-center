@@ -2,7 +2,6 @@ import { createHmac, timingSafeEqual } from "crypto";
 import type { ReviewItem } from "@prisma/client";
 import { prisma } from "./prisma";
 import { toCard, type ReviewCard } from "./review";
-import { scheduleApprovedPost } from "./schedule-post";
 
 export type DecisionName = "approve" | "deny" | "edit" | "choose" | "todo_done" | "todo_help";
 
@@ -13,6 +12,7 @@ export async function applyDecision(input: {
   chosenOption?: string | null;
   actorName: string;
 }): Promise<{ message: string; item: ReviewCard } | { error: string; status: number }> {
+  await ensureDecisionReady();
   const item = await prisma.reviewItem.findUnique({ where: { postKey: input.postKey } });
   if (!item) return { error: "Item not found", status: 404 };
   if (input.decision === "approve" && (item.badges ?? "").includes("On hold: release needed")) {
@@ -67,9 +67,19 @@ export async function applyDecision(input: {
     decided_at_iso: decision.decidedAt.toISOString(),
   });
   if (input.decision === "approve" && (updated.itemType === "post" || updated.itemType === "reel")) {
-    const scheduled = await scheduleApprovedPost(updated.postKey);
-    if ("error" in scheduled) return { message: messageFor(updated, input), item: toCard(updated) };
-    return scheduled;
+    try {
+      const { scheduleApprovedPost } = await import("./schedule-post");
+      const scheduled = await scheduleApprovedPost(updated.postKey);
+      if ("error" in scheduled) return { message: messageFor(updated, input), item: toCard(updated) };
+      return scheduled;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Scheduling failed";
+      const kept = await prisma.reviewItem.update({
+        where: { postKey: updated.postKey },
+        data: { currentStatus: "approved", scheduleError: message.slice(0, 280) },
+      });
+      return { message: `Approved, but scheduling failed. ${message}`.slice(0, 320), item: toCard(kept) };
+    }
   }
   return { message: messageFor(updated, input), item: toCard(updated) };
 }
@@ -158,6 +168,32 @@ async function pushDecision(body: Record<string, unknown>) {
         .catch(() => undefined);
     }
   }
+}
+
+async function ensureDecisionReady() {
+  await prisma.$executeRawUnsafe(`
+    create table if not exists "Decision" (
+      "id" text not null,
+      "postKey" text not null,
+      "title" text,
+      "decision" text not null,
+      "editNote" text,
+      "destination" text,
+      "chosenOption" text,
+      "ownerAgent" text,
+      "itemType" text,
+      "itemVersion" integer,
+      "actorName" text,
+      "decidedAt" timestamp(3) not null default current_timestamp,
+      "processedResult" text,
+      "pushError" text,
+      constraint "Decision_pkey" primary key ("id")
+    )
+  `);
+  await prisma.$executeRawUnsafe(`alter table "Decision" add column if not exists "actorName" text`);
+  await prisma.$executeRawUnsafe(`alter table "ReviewItem" add column if not exists "scheduledPlatforms" text`);
+  await prisma.$executeRawUnsafe(`alter table "ReviewItem" add column if not exists "ghlPostIds" text`);
+  await prisma.$executeRawUnsafe(`alter table "ReviewItem" add column if not exists "scheduleError" text`);
 }
 
 function safeOptions(value: string): string[] {
