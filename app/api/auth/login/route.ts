@@ -1,9 +1,10 @@
+import { withWriteErrors } from "@/lib/server-error";
 import { NextResponse } from "next/server";
 import { checkPassword, createSession, passwordConfigured, requestIsSecure, sessionCookieHeader } from "@/lib/auth";
 
 const attempts = new Map<string, { count: number; resetAt: number }>();
 
-export async function POST(request: Request) {
+async function POSTHandler(request: Request) {
   if (!passwordConfigured()) {
     return NextResponse.json({ error: "The staff password is not set yet. The dashboard stays closed." }, { status: 503 });
   }
@@ -26,3 +27,5 @@ export async function POST(request: Request) {
   response.headers.set("Set-Cookie", sessionCookieHeader(session.token, session.expires, requestIsSecure(request)));
   return response;
 }
+
+export const POST = withWriteErrors("/api/auth/login", "POST", POSTHandler);

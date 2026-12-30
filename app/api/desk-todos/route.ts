@@ -1,9 +1,10 @@
+import { withWriteErrors } from "@/lib/server-error";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { clip } from "@/lib/guard";
 import { requireDashboard } from "@/lib/viewer";
 
-export async function POST(request: Request) {
+async function POSTHandler(request: Request) {
   const viewer = await requireDashboard(request);
   if (viewer instanceof Response) return viewer;
   const body = (await request.json().catch(() => null)) as { id?: string; done?: boolean } | null;
@@ -16,3 +17,5 @@ export async function POST(request: Request) {
   const todo = await prisma.deskTodo.update({ where: { id }, data: { done: body.done } });
   return NextResponse.json({ todo: { id: todo.id, done: todo.done } });
 }
+
+export const POST = withWriteErrors("/api/desk-todos", "POST", POSTHandler);

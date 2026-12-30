@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { applyDecision, type DecisionName } from "@/lib/decisions";
 import { listCards, upsertReviewItem } from "@/lib/review";
 import { requireDashboard } from "@/lib/viewer";
+import { serverErrorResponse, withWriteErrors } from "@/lib/server-error";
 
 export async function GET(request: Request) {
   const viewer = await requireDashboard(request);
@@ -12,7 +13,7 @@ export async function GET(request: Request) {
   return NextResponse.json({ items: filtered });
 }
 
-export async function POST(request: Request) {
+async function POSTHandler(request: Request) {
   const type = request.headers.get("content-type") || "";
   if (type.includes("application/x-www-form-urlencoded") || type.includes("multipart/form-data")) {
     return saveDecision(request);
@@ -26,7 +27,7 @@ export async function POST(request: Request) {
   return NextResponse.json({ item: result.item }, { status: result.status });
 }
 
-export async function PATCH(request: Request) {
+async function PATCHHandler(request: Request) {
   return saveDecision(request);
 }
 
@@ -46,9 +47,7 @@ async function saveDecision(request: Request) {
     if ("error" in result) return NextResponse.json({ error: result.error }, { status: result.status });
     return NextResponse.json(result);
   } catch (error) {
-    const message = error instanceof Error ? error.message : "decision save failed";
-    console.error("inbox save failed", message);
-    return NextResponse.json({ error: message.slice(0, 240) }, { status: 500 });
+    return serverErrorResponse(error, "/api/inbox", request.method);
   }
 }
 
@@ -70,3 +69,6 @@ async function readInboxBody(request: Request): Promise<{ postKey?: string; deci
     return null;
   }
 }
+
+export const POST = withWriteErrors("/api/inbox", "POST", POSTHandler);
+export const PATCH = withWriteErrors("/api/inbox", "PATCH", PATCHHandler);

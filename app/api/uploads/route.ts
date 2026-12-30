@@ -1,3 +1,4 @@
+import { withWriteErrors } from "@/lib/server-error";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireDashboard } from "@/lib/viewer";
@@ -13,7 +14,7 @@ export async function GET(request: Request) {
   return NextResponse.json({ uploads });
 }
 
-export async function POST(request: Request) {
+async function POSTHandler(request: Request) {
   const viewer = await requireDashboard(request);
   if (viewer instanceof Response) return viewer;
   const form = await request.formData().catch(() => null);
@@ -30,3 +31,5 @@ export async function POST(request: Request) {
   });
   return NextResponse.json({ upload: { id: upload.id, kind: upload.kind, title: upload.title } });
 }
+
+export const POST = withWriteErrors("/api/uploads", "POST", POSTHandler);

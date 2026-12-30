@@ -16,7 +16,10 @@ export async function register() {
   await flag.h1Bootstrap;
 }
 
-export function onRequestError(error: unknown, request: { path?: string; method?: string }) {
+export async function onRequestError(error: unknown, request: { path?: string; method?: string }) {
   const message = error instanceof Error ? error.message : "request failed";
   console.error("request error", { method: request.method, path: request.path, error: message });
+  if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  const { errorReport, recordServerError } = await import("./lib/server-error");
+  await recordServerError(errorReport(error, request.path || "unknown", request.method || "unknown"));
 }

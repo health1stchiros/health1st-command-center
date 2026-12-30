@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { applyDecision, type DecisionName } from "@/lib/decisions";
 import { namedBy, requireDashboard } from "@/lib/viewer";
+import { serverErrorResponse, withWriteErrors } from "@/lib/server-error";
 
 const NAMES: DecisionName[] = ["approve", "deny", "edit", "choose", "todo_done", "todo_help"];
 
@@ -40,7 +41,7 @@ export async function GET(request: Request) {
   }
 }
 
-export async function POST(request: Request, context: { params: Promise<{ postKey: string }> }) {
+async function POSTHandler(request: Request, context: { params: Promise<{ postKey: string }> }) {
   try {
     const viewer = await requireDashboard(request);
     if (viewer instanceof Response) return viewer;
@@ -74,8 +75,8 @@ export async function POST(request: Request, context: { params: Promise<{ postKe
     console.log("decision save ok", { postKey: key, decision: body.decision, status: result.item.currentStatus });
     return NextResponse.json(result);
   } catch (error) {
-    const message = error instanceof Error ? error.message : "decision save failed";
-    console.error("decision save failed", message);
-    return jsonError(message.slice(0, 240), 500);
+    return serverErrorResponse(error, "/api/review/items/[postKey]/decision", "POST");
   }
 }
+
+export const POST = withWriteErrors("/api/review/items/[postKey]/decision", "POST", POSTHandler);

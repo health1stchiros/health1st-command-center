@@ -11,11 +11,22 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   } catch (error) {
     const message = error instanceof Error ? error.message : "middleware failed";
+    const stack = (error instanceof Error ? error.stack ?? "" : "")
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .slice(0, 5);
     console.error("middleware failed", { path: request.nextUrl.pathname, method: request.method, error: message });
-    if (request.nextUrl.pathname.startsWith("/api/")) {
-      return NextResponse.json({ error: message.slice(0, 240) }, { status: 500 });
-    }
-    return NextResponse.next();
+    return NextResponse.json(
+      {
+        error: message.slice(0, 500),
+        message: message.slice(0, 500),
+        stack,
+        route: request.nextUrl.pathname,
+        method: request.method,
+      },
+      { status: 500 },
+    );
   }
 }
 

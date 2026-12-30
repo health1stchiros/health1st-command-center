@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { scheduleApprovedPost } from "@/lib/schedule-post";
 import { requireDashboard } from "@/lib/viewer";
+import { serverErrorResponse, withWriteErrors } from "@/lib/server-error";
 
 function jsonError(error: string, status: number) {
   return NextResponse.json({ error }, { status });
@@ -25,7 +26,7 @@ async function readScheduleBody(request: Request): Promise<{ day?: string; time?
   }
 }
 
-export async function POST(request: Request, context: { params: Promise<{ postKey: string }> }) {
+async function POSTHandler(request: Request, context: { params: Promise<{ postKey: string }> }) {
   try {
     const viewer = await requireDashboard(request);
     if (viewer instanceof Response) return viewer;
@@ -43,8 +44,8 @@ export async function POST(request: Request, context: { params: Promise<{ postKe
     if ("error" in result) return jsonError(result.error, result.status);
     return NextResponse.json(result);
   } catch (error) {
-    const message = error instanceof Error ? error.message : "schedule failed";
-    console.error("schedule failed", message);
-    return jsonError(message.slice(0, 240), 500);
+    return serverErrorResponse(error, "/api/review/items/[postKey]/schedule", "POST");
   }
 }
+
+export const POST = withWriteErrors("/api/review/items/[postKey]/schedule", "POST", POSTHandler);

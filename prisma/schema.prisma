@@ -288,6 +288,17 @@ model DeskTodo {
   createdAt DateTime @default(now())
 }
 
+model ServerError {
+  id        String   @id @default(cuid())
+  route     String
+  method    String
+  message   String
+  stack     String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
 model DecisionPrompt {
   id         String   @id
   audience   String

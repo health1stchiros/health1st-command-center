@@ -1,8 +1,9 @@
+import { withWriteErrors } from "@/lib/server-error";
 import { NextResponse } from "next/server";
 import { apiKeyOk, bearer, clip } from "@/lib/guard";
 import { prisma } from "@/lib/prisma";
 
-export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
+async function PATCHHandler(request: Request, context: { params: Promise<{ id: string }> }) {
   const provided = request.headers.get("x-review-api-key") || bearer(request);
   if (!apiKeyOk(provided, process.env.REVIEW_API_KEY)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -16,3 +17,5 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   const row = await prisma.decision.update({ where: { id }, data: { processedResult: processed } });
   return NextResponse.json({ id: row.id, processed_result: row.processedResult });
 }
+
+export const PATCH = withWriteErrors("/api/review/decisions/[id]", "PATCH", PATCHHandler);

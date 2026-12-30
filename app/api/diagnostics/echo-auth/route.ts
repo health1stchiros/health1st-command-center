@@ -1,3 +1,4 @@
+import { withWriteErrors } from "@/lib/server-error";
 import { NextResponse } from "next/server";
 import { requireDashboard } from "@/lib/viewer";
 
@@ -30,6 +31,8 @@ export async function GET(request: Request) {
   return echo(request);
 }
 
-export async function POST(request: Request) {
+async function POSTHandler(request: Request) {
   return echo(request);
 }
+
+export const POST = withWriteErrors("/api/diagnostics/echo-auth", "POST", POSTHandler);

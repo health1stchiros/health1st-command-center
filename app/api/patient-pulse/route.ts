@@ -1,3 +1,4 @@
+import { withWriteErrors } from "@/lib/server-error";
 import { NextResponse } from "next/server";
 import { clip } from "@/lib/guard";
 import { prisma } from "@/lib/prisma";
@@ -10,7 +11,7 @@ export async function GET(request: Request) {
   return NextResponse.json({ entries });
 }
 
-export async function POST(request: Request) {
+async function POSTHandler(request: Request) {
   const viewer = await requireDashboard(request);
   if (viewer instanceof Response) return viewer;
   const body = (await request.json().catch(() => null)) as { kind?: string; body?: string } | null;
@@ -20,3 +21,5 @@ export async function POST(request: Request) {
   const entry = await prisma.patientPulse.create({ data: { kind, body: text } });
   return NextResponse.json({ entry });
 }
+
+export const POST = withWriteErrors("/api/patient-pulse", "POST", POSTHandler);

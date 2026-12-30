@@ -1,9 +1,10 @@
+import { withWriteErrors } from "@/lib/server-error";
 import { NextResponse } from "next/server";
 import { apiKeyOk, bearer, clip, rejectsHealthFields } from "@/lib/guard";
 import { cleanPriorities } from "@/lib/links";
 import { prisma } from "@/lib/prisma";
 
-export async function POST(request: Request) {
+async function POSTHandler(request: Request) {
   const provided = request.headers.get("x-owner-post-secret") || bearer(request);
   if (!apiKeyOk(provided, process.env.OWNER_POST_SECRET)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -190,3 +191,5 @@ function dollarsToCents(value: unknown): number | null {
   if (typeof value !== "number" || !Number.isFinite(value) || value < 0) return null;
   return Math.round(value * 100);
 }
+
+export const POST = withWriteErrors("/api/owner/post", "POST", POSTHandler);

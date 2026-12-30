@@ -132,6 +132,16 @@ export function InboxBoard({ items: initial, initialKey }: { items: ReviewCard[]
   );
 }
 
+function saveErrorText(
+  status: number,
+  raw: string,
+  body: { error?: string; message?: string; stack?: string[] } | null,
+) {
+  const message = body?.message || body?.error || (raw.trim().startsWith("<") ? "The server returned a page instead of a save result." : raw.trim() || "No response body.");
+  const stackLine = body?.stack?.[0] ? ` ${body.stack[0]}` : "";
+  return `Could not save (${status}): ${message}${stackLine}`;
+}
+
 function InboxCard({
   card,
   focused,
@@ -220,16 +230,17 @@ function InboxCard({
       });
       raw = await response.text();
     }
-    let body: { error?: string; message?: string; item?: ReviewCard } | null = null;
+    let body: { error?: string; message?: string; stack?: string[]; item?: ReviewCard } | null = null;
     try {
-      body = raw ? (JSON.parse(raw) as { error?: string; item?: ReviewCard }) : null;
+      body = raw ? (JSON.parse(raw) as { error?: string; message?: string; stack?: string[]; item?: ReviewCard }) : null;
     } catch {
       body = null;
     }
     setPending(false);
     if (!response.ok || !body?.item) {
-      const detail = body?.error || (raw.trim().startsWith("<") ? "The server returned a page instead of a save result." : raw.trim().slice(0, 180) || "No response body.");
-      setError(`Could not save (${response.status}): ${detail}`);
+      const detail = saveErrorText(response.status, raw, body);
+      setError(detail);
+      onDecided(card, detail);
       return;
     }
     onChange(body.item);

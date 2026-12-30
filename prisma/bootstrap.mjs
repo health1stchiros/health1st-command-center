@@ -94,6 +94,18 @@ export async function bootstrap() {
     await client.query(`alter table "ReviewItem" add column if not exists "scheduledPlatforms" text`);
     await client.query(`alter table "ReviewItem" add column if not exists "ghlPostIds" text`);
     await client.query(`alter table "ReviewItem" add column if not exists "scheduleError" text`);
+    await client.query(`
+      create table if not exists "ServerError" (
+        "id" text not null,
+        "route" text not null,
+        "method" text not null,
+        "message" text not null,
+        "stack" text not null,
+        "createdAt" timestamp(3) not null default current_timestamp,
+        constraint "ServerError_pkey" primary key ("id")
+      )
+    `);
+    await client.query(`create index if not exists "ServerError_createdAt_idx" on "ServerError"("createdAt")`);
     await hideStoredBookingKeys(client);
     const { seedDec28 } = await import("./seed-dec28.mjs");
     await seedDec28(client);
