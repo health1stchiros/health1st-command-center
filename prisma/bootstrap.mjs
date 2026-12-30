@@ -72,6 +72,7 @@ export async function bootstrap() {
 
     const goals = await client.query(`select count(*)::int as n from "Goal"`);
     if (goals.rows[0].n === 0) seed(root);
+    await ensureDecisionTable(client);
     await client.query(`alter table "StudioReel" add column if not exists "notes" text`);
     const { seedDec28 } = await import("./seed-dec28.mjs");
     await seedDec28(client);
@@ -84,6 +85,43 @@ export async function bootstrap() {
     await client.query("select pg_advisory_unlock(7272741)").catch(() => undefined);
     await client.end();
   }
+}
+
+async function ensureDecisionTable(client) {
+  // Init is skipped when Goal already exists. Decision is only created in that
+  // first migration, so a database that already had goals can be missing it.
+  // Inbox saves write this table after updating the post.
+  await client.query(`
+    create table if not exists "Decision" (
+      "id" text not null,
+      "postKey" text not null,
+      "title" text,
+      "decision" text not null,
+      "editNote" text,
+      "destination" text,
+      "chosenOption" text,
+      "ownerAgent" text,
+      "itemType" text,
+      "itemVersion" integer,
+      "actorName" text,
+      "decidedAt" timestamp(3) not null default current_timestamp,
+      "processedResult" text,
+      "pushError" text,
+      constraint "Decision_pkey" primary key ("id")
+    )
+  `);
+  await client.query(`alter table "Decision" add column if not exists "title" text`);
+  await client.query(`alter table "Decision" add column if not exists "editNote" text`);
+  await client.query(`alter table "Decision" add column if not exists "destination" text`);
+  await client.query(`alter table "Decision" add column if not exists "chosenOption" text`);
+  await client.query(`alter table "Decision" add column if not exists "ownerAgent" text`);
+  await client.query(`alter table "Decision" add column if not exists "itemType" text`);
+  await client.query(`alter table "Decision" add column if not exists "itemVersion" integer`);
+  await client.query(`alter table "Decision" add column if not exists "actorName" text`);
+  await client.query(`alter table "Decision" add column if not exists "processedResult" text`);
+  await client.query(`alter table "Decision" add column if not exists "pushError" text`);
+  await client.query(`create index if not exists "Decision_postKey_idx" on "Decision"("postKey")`);
+  await client.query(`create index if not exists "Decision_decidedAt_idx" on "Decision"("decidedAt")`);
 }
 
 function seed(root) {

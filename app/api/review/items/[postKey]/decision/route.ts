@@ -18,13 +18,18 @@ export async function POST(request: Request, context: { params: Promise<{ postKe
     return NextResponse.json({ error: "Unknown decision" }, { status: 400 });
   }
   const viewerName = namedBy(viewer.name, body.label);
-  const result = await applyDecision({
-    postKey: decodeURIComponent(postKey),
-    decision: body.decision,
-    editNote: body.editNote,
-    chosenOption: body.chosenOption,
-    actorName: viewerName,
-  });
-  if ("error" in result) return NextResponse.json({ error: result.error }, { status: result.status });
-  return NextResponse.json(result);
+  try {
+    const result = await applyDecision({
+      postKey: decodeURIComponent(postKey),
+      decision: body.decision,
+      editNote: body.editNote,
+      chosenOption: body.chosenOption,
+      actorName: viewerName,
+    });
+    if ("error" in result) return NextResponse.json({ error: result.error }, { status: result.status });
+    return NextResponse.json(result);
+  } catch (error) {
+    console.error("decision save failed", error instanceof Error ? error.message : error);
+    return NextResponse.json({ error: "Could not save that decision." }, { status: 500 });
+  }
 }

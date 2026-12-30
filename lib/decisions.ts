@@ -34,20 +34,23 @@ export async function applyDecision(input: {
   }
 
   const data = nextState(item, input);
-  const updated = await prisma.reviewItem.update({ where: { postKey: item.postKey }, data });
-  const decision = await prisma.decision.create({
-    data: {
-      postKey: item.postKey,
-      title: item.title,
-      decision: input.decision,
-      editNote: input.editNote?.trim() || null,
-      destination: item.destination,
-      chosenOption: input.chosenOption || null,
-      ownerAgent: item.ownerAgent,
-      itemType: item.itemType,
-      itemVersion: item.version,
-      actorName: input.actorName,
-    },
+  const { updated, decision } = await prisma.$transaction(async (tx) => {
+    const updated = await tx.reviewItem.update({ where: { postKey: item.postKey }, data });
+    const decision = await tx.decision.create({
+      data: {
+        postKey: item.postKey,
+        title: item.title,
+        decision: input.decision,
+        editNote: input.editNote?.trim() || null,
+        destination: item.destination,
+        chosenOption: input.chosenOption || null,
+        ownerAgent: item.ownerAgent,
+        itemType: item.itemType,
+        itemVersion: item.version,
+        actorName: input.actorName,
+      },
+    });
+    return { updated, decision };
   });
   void pushDecision({
     id: decision.id,
