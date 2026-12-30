@@ -21,6 +21,7 @@ export default async function SettingsPage() {
   await requireStaffPage();
   const decisions = await prisma.decision.findMany({ orderBy: { decidedAt: "desc" }, take: 20 });
   const ghlOn = Boolean(process.env.GHL_API_KEY?.trim());
+  const scheduleOn = Boolean(process.env.GHL_PRIVATE_KEY?.trim());
   return (
     <>
       <PageHeader eyebrow="Clinic" title="Settings" subtitle="Team, brand placeholders, rules, and the decision log. The original app had no Settings design, so this page is a simple version." />
@@ -81,6 +82,7 @@ export default async function SettingsPage() {
           Paste the public app URL ending in <span className="font-semibold">/today</span> into the Custom Menu Link. This build allows framing from {FRAME_ANCESTORS.join(", ")}.
         </p>
         <p className="mt-2 text-sm">Location id {GHL_LOCATION_ID}. Private integration key: {ghlOn ? "saved on the server" : "not added"}.</p>
+        <p className="mt-2 text-sm">Social Planner scheduling key: {scheduleOn ? "saved on the server" : "not added"}. Approving a post schedules it only after that key is saved.</p>
         <p className="mt-2 text-sm text-muted">
           Read-only. Today lists open tasks and contacts tagged ig-first, needs-front-desk, or needs-dr-gina. The screen shows a first name, last initial, reason, and date. Contact records are not stored.
         </p>

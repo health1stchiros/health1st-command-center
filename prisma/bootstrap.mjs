@@ -91,6 +91,9 @@ export async function bootstrap() {
       throw new Error("database is missing a required table after startup");
     }
     await client.query(`alter table "StudioReel" add column if not exists "notes" text`);
+    await client.query(`alter table "ReviewItem" add column if not exists "scheduledPlatforms" text`);
+    await client.query(`alter table "ReviewItem" add column if not exists "ghlPostIds" text`);
+    await client.query(`alter table "ReviewItem" add column if not exists "scheduleError" text`);
     const { seedDec28 } = await import("./seed-dec28.mjs");
     await seedDec28(client);
     const { seedStudioPack } = await import("./seed-studio-pack.mjs");

@@ -46,6 +46,9 @@ model ReviewItem {
   progress        String?
   progressNote    String?
   scheduledFor    String?
+  scheduledPlatforms String?
+  ghlPostIds      String?
+  scheduleError   String?
   link            String?
   cta             String?
   hashtags        String?

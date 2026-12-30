@@ -149,7 +149,35 @@ function InboxCard({
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const [pickDay, setPickDay] = useState("");
+  const [pickTime, setPickTime] = useState("12:00");
   const code = card.postKey.replace(/^dec21-/, "").toUpperCase();
+
+  async function schedule(auto: boolean) {
+    setPending(true);
+    setError("");
+    const response = await fetch(`/api/review/items/${encodeURIComponent(card.postKey)}/schedule`, {
+      method: "POST",
+      credentials: "include",
+      cache: "no-store",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify(auto ? { auto: true } : { day: pickDay, time: pickTime }),
+    });
+    const raw = await response.text();
+    let body: { error?: string; message?: string; item?: ReviewCard } | null = null;
+    try {
+      body = raw ? (JSON.parse(raw) as { error?: string; message?: string; item?: ReviewCard }) : null;
+    } catch {
+      body = null;
+    }
+    setPending(false);
+    if (!response.ok || !body?.item) {
+      setError(body?.error || "Could not schedule this post.");
+      return;
+    }
+    onChange(body.item);
+    onDecided(body.item, body.message || "Scheduled.");
+  }
 
   async function decide(decision: "approve" | "deny" | "edit", editNote?: string) {
     setPending(true);
@@ -174,7 +202,7 @@ function InboxCard({
       });
       raw = await response.text();
     }
-    let body: { error?: string; item?: ReviewCard } | null = null;
+    let body: { error?: string; message?: string; item?: ReviewCard } | null = null;
     try {
       body = raw ? (JSON.parse(raw) as { error?: string; item?: ReviewCard }) : null;
     } catch {
@@ -187,7 +215,10 @@ function InboxCard({
       return;
     }
     onChange(body.item);
-    onDecided(body.item, decision === "approve" ? "Approved." : decision === "deny" ? "Denied." : "Edit note saved.");
+    onDecided(
+      body.item,
+      decision === "approve" ? body.message || "Approved." : decision === "deny" ? "Denied." : "Edit note saved.",
+    );
     setEditing(false);
     setDenying(false);
     setNote("");
@@ -233,10 +264,44 @@ function InboxCard({
         </p>
       ) : null}
       {card.notes ? <p className="mt-2 text-sm text-muted">{card.notes}</p> : null}
+      {card.currentStatus === "scheduled" && card.scheduledFor ? (
+        <p className="mt-3 rounded-2xl bg-good px-3 py-2 text-sm font-semibold text-white" data-testid="scheduled-badge">
+          Scheduled · {new Date(card.scheduledFor).toLocaleString("en-US", { timeZone: "America/Chicago" })}
+          {card.scheduledPlatforms.length ? ` · ${card.scheduledPlatforms.join(", ")}` : ""}
+        </p>
+      ) : null}
       {card.currentStatus === "approved" && card.approvedAt ? (
         <p className="mt-3 rounded-full bg-good px-3 py-1 text-sm font-semibold text-white" data-testid="approved-badge">
           Approved · {new Date(card.approvedAt).toLocaleString("en-US", { timeZone: "America/Chicago" })}
         </p>
+      ) : null}
+      {card.scheduleError ? (
+        <p className="mt-3 rounded-2xl bg-bad px-3 py-2 text-sm font-semibold text-white" data-testid="schedule-error">
+          {card.scheduleError}
+        </p>
+      ) : null}
+      {card.currentStatus === "approved" && (card.itemType === "post" || card.itemType === "reel") ? (
+        <div className="mt-3 flex flex-col gap-2" data-testid="schedule-override">
+          <button
+            type="button"
+            data-testid="schedule-now"
+            disabled={pending}
+            className="min-h-11 rounded-full bg-accent font-semibold text-white"
+            onClick={() => void schedule(true)}
+          >
+            Schedule now
+          </button>
+          <label className="text-sm font-semibold">
+            Pick a time
+            <span className="mt-1 flex gap-2">
+              <input type="date" value={pickDay} onChange={(event) => setPickDay(event.target.value)} className="min-h-11 flex-1 rounded-2xl border border-line px-3" />
+              <input type="time" value={pickTime} onChange={(event) => setPickTime(event.target.value)} className="min-h-11 rounded-2xl border border-line px-3" />
+            </span>
+          </label>
+          <button type="button" data-testid="schedule-picked" disabled={pending || !pickDay} className="min-h-11 rounded-full border border-line font-semibold" onClick={() => void schedule(false)}>
+            Schedule at this time
+          </button>
+        </div>
       ) : null}
       {card.editNote && (card.currentStatus === "needs_edits" || card.currentStatus === "edits_requested" || card.currentStatus === "denied") ? (
         <p className="mt-3 rounded-2xl bg-soft px-3 py-2 text-sm">

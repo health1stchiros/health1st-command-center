@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from "crypto";
 import type { ReviewItem } from "@prisma/client";
 import { prisma } from "./prisma";
 import { toCard, type ReviewCard } from "./review";
+import { scheduleApprovedPost } from "./schedule-post";
 
 export type DecisionName = "approve" | "deny" | "edit" | "choose" | "todo_done" | "todo_help";
 
@@ -65,6 +66,11 @@ export async function applyDecision(input: {
     item_version: item.version,
     decided_at_iso: decision.decidedAt.toISOString(),
   });
+  if (input.decision === "approve" && (updated.itemType === "post" || updated.itemType === "reel")) {
+    const scheduled = await scheduleApprovedPost(updated.postKey);
+    if ("error" in scheduled) return { message: messageFor(updated, input), item: toCard(updated) };
+    return scheduled;
+  }
   return { message: messageFor(updated, input), item: toCard(updated) };
 }
 
@@ -104,7 +110,7 @@ function messageFor(item: ReviewItem, input: { decision: DecisionName; chosenOpt
     if (item.itemType === "guide" || item.itemType === "landing_page" || item.itemType === "email") {
       return `Approved to go live. Sent to ${item.ownerAgent || "the owner"} to publish.`;
     }
-    return "Approved. The team will schedule it.";
+    return "Approved.";
   }
   if (input.decision === "deny") return "Denied. It won't be posted.";
   if (input.decision === "edit") return "Edit note saved. The team will update it and send it back here.";

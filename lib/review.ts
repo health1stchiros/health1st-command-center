@@ -33,6 +33,8 @@ export type ReviewCard = {
   progress: string | null;
   progressNote: string | null;
   scheduledFor: string | null;
+  scheduledPlatforms: string[];
+  scheduleError: string | null;
   link: string | null;
   cta: string | null;
   hashtags: string | null;
@@ -83,6 +85,8 @@ export function toCard(item: ReviewItem): ReviewCard {
     progress: item.progress,
     progressNote: item.progressNote,
     scheduledFor: item.scheduledFor,
+    scheduledPlatforms: parseStringArray(item.scheduledPlatforms ?? "[]"),
+    scheduleError: item.scheduleError,
     link: safeLink(item.link),
     cta: item.cta,
     hashtags: item.hashtags,
