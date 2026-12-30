@@ -252,6 +252,16 @@ model PatientPulse {
   createdAt DateTime @default(now())
 }
 
+model DeskTodo {
+  id        String   @id
+  title     String   @unique
+  note      String?
+  link      String
+  done      Boolean  @default(false)
+  sortOrder Int
+  createdAt DateTime @default(now())
+}
+
 model DecisionPrompt {
   id         String   @id
   audience   String

@@ -19,7 +19,7 @@ export default async function TodayPage() {
   await requireStaffPage();
   const viewer = await viewerLabel();
   const today = todayChicago();
-  const [waitingCount, openQuestions, cards, briefing, weeks, goals, milestones, followUps, ginaTasks, decisions] = await Promise.all([
+  const [waitingCount, openQuestions, cards, briefing, weeks, goals, milestones, followUps, ginaTasks, decisions, deskTodos] = await Promise.all([
     countNeedsReview(),
     prisma.reviewItem.count({ where: { itemType: "question", currentStatus: "needs_review", incomplete: false } }),
     listCards(),
@@ -30,6 +30,7 @@ export default async function TodayPage() {
     readFollowUps(),
     prisma.ginaTask.findMany({ where: { status: { in: ["needs_gina", "edits"] } }, orderBy: { createdAt: "asc" } }),
     prisma.decisionPrompt.findMany({ orderBy: { createdAt: "asc" } }),
+    prisma.deskTodo.findMany({ orderBy: { sortOrder: "asc" } }),
   ]);
   const stale = cards.filter((card) => {
     if (card.currentStatus !== "approved" || !card.approvedAt) return false;
@@ -82,6 +83,13 @@ export default async function TodayPage() {
         data={followUps}
         film={ginaTasks.filter((task) => task.kind === "film").map((task) => ({ id: task.id, title: task.title, reelKey: task.reelKey, status: task.status }))}
         letters={ginaTasks.filter((task) => task.kind === "newsletter").map((task) => ({ id: task.id, title: task.title, status: task.status, editNote: task.editNote }))}
+        todos={deskTodos.map((todo) => ({
+          id: todo.id,
+          title: todo.title,
+          note: todo.note,
+          link: todo.link,
+          done: todo.done,
+        }))}
         decisions={decisions.map((card) => ({
           id: card.id,
           audience: card.audience,
