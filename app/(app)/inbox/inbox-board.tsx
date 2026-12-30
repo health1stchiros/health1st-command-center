@@ -1,383 +1,311 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { MediaPreview } from "@/components/media-preview";
 import type { ReviewCard } from "@/lib/review";
-import { formatShort, formatTimeCt } from "@/lib/time";
 
 const TABS = [
-  { id: "needs_review", label: "Needs review" },
+  { id: "pending", label: "Pending" },
+  { id: "needs_edits", label: "Needs Edits" },
   { id: "approved", label: "Approved" },
+  { id: "scheduled", label: "Scheduled" },
   { id: "denied", label: "Denied" },
-] as const;
-
-const FILTERS = [
   { id: "all", label: "All" },
-  { id: "posts", label: "Posts" },
-  { id: "emails", label: "Emails" },
-  { id: "docs", label: "Docs" },
-  { id: "questions", label: "Questions" },
 ] as const;
 
 type Tab = (typeof TABS)[number]["id"];
-type Filter = (typeof FILTERS)[number]["id"];
+
+function inTab(item: ReviewCard, tab: Tab) {
+  if (tab === "all") return true;
+  if (tab === "pending") return item.currentStatus === "needs_review" || item.currentStatus === "edited";
+  if (tab === "needs_edits") return item.currentStatus === "needs_edits" || item.currentStatus === "edits_requested";
+  if (tab === "approved") return item.currentStatus === "approved";
+  if (tab === "scheduled") return item.currentStatus === "scheduled" || item.currentStatus === "posted";
+  return item.currentStatus === "denied";
+}
 
 export function InboxBoard({ items: initial, initialKey }: { items: ReviewCard[]; initialKey: string | null }) {
   const [items, setItems] = useState(initial);
-  const [tab, setTab] = useState<Tab>("needs_review");
-  const [filter, setFilter] = useState<Filter>("all");
-  const [index, setIndex] = useState(0);
-  const [focus, setFocus] = useState<string | null>(initialKey);
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
-  const [confirming, setConfirming] = useState(false);
-  const [editing, setEditing] = useState(false);
-  const [note, setNote] = useState("");
-  const [pending, setPending] = useState(false);
-  const startX = useRef(0);
+  const [tab, setTab] = useState<Tab>("pending");
+  const [listView, setListView] = useState(false);
+  const visible = useMemo(() => items.filter((item) => !item.isSample && inTab(item, tab)), [items, tab]);
+  const start = Math.max(0, visible.findIndex((item) => item.postKey === initialKey));
+  const [index, setIndex] = useState(start < 0 ? 0 : start);
+  const [toast, setToast] = useState("");
+  const [undoKey, setUndoKey] = useState<string | null>(null);
+  const [jumpKey, setJumpKey] = useState<string | null>(null);
 
   useEffect(() => {
-    setItems(initial);
-  }, [initial]);
-
-  const building = items.filter((item) => item.incomplete);
-  const visible = useMemo(() => {
-    return items
-      .filter((item) => !item.incomplete)
-      .filter((item) => inTab(item, tab))
-      .filter((item) => inFilter(item, filter))
-      .sort(sortCards);
-  }, [items, tab, filter]);
-
-  useEffect(() => {
-    if (!focus) return;
-    const found = visible.findIndex((item) => item.postKey === focus);
+    if (!jumpKey) return;
+    const found = visible.findIndex((item) => item.postKey === jumpKey);
     if (found >= 0) setIndex(found);
-  }, [focus, visible]);
+    setJumpKey(null);
+  }, [jumpKey, visible]);
+  const current = visible[Math.min(index, Math.max(0, visible.length - 1))] ?? null;
 
-  const card = visible[Math.min(index, Math.max(0, visible.length - 1))] ?? null;
-  const waiting = items.filter((item) => item.currentStatus === "approved" && (!item.progress || item.progress === "approved")).length;
-
-  async function decide(decision: string, extra?: { editNote?: string; chosenOption?: string }) {
-    if (!card) return;
-    setPending(true);
-    setError("");
-    const response = await fetch(`/api/review/items/${encodeURIComponent(card.postKey)}/decision`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ decision, ...extra }),
-    });
-    const body = (await response.json().catch(() => null)) as { message?: string; error?: string; item?: ReviewCard } | null;
-    setPending(false);
-    if (!response.ok || !body?.item) {
-      setError(body?.error || "Could not save that.");
-      return;
-    }
-    setItems((current) => current.map((item) => (item.postKey === body.item!.postKey ? { ...item, ...body.item } : item)));
-    setMessage(body.message || "Saved.");
-    setConfirming(false);
-    setEditing(false);
-    setNote("");
-    if (body.item.currentStatus === "approved" || body.item.currentStatus === "edits_requested" || body.item.currentStatus === "posted") {
-      setTab("approved");
-      setFocus(body.item.postKey);
-    } else if (body.item.currentStatus === "denied") {
-      setTab("denied");
-      setFocus(body.item.postKey);
-    } else {
-      setFocus(body.item.postKey);
-    }
+  function replace(next: ReviewCard) {
+    setItems((currentItems) => currentItems.map((item) => (item.postKey === next.postKey ? next : item)));
   }
 
-  function go(delta: number) {
-    setFocus(null);
-    setConfirming(false);
-    setEditing(false);
-    setIndex((current) => Math.min(visible.length - 1, Math.max(0, current + delta)));
+  function decided(next: ReviewCard, message: string) {
+    replace(next);
+    setUndoKey(next.postKey);
+    setToast(message);
+    if (next.currentStatus === "needs_edits" || next.currentStatus === "edits_requested") {
+      setTab("needs_edits");
+      setJumpKey(next.postKey);
+      return;
+    }
+    setIndex((value) => value);
   }
 
   return (
     <div>
-      <div className="mb-3 grid grid-cols-3 gap-1 rounded-full bg-soft p-1" role="tablist">
-        {TABS.map((entry) => (
-          <button
-            key={entry.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === entry.id}
-            data-testid={`tab-${entry.id}`}
-            className={`min-h-11 rounded-full text-xs font-semibold ${tab === entry.id ? "bg-card text-ink shadow-card" : "text-muted"}`}
-            onClick={() => {
-              setTab(entry.id);
-              setIndex(0);
-              setFocus(null);
-              setConfirming(false);
-              setEditing(false);
-            }}
-          >
-            {entry.label}
-            {entry.id === "approved" && waiting > 0 ? ` · ${waiting}` : ""}
-          </button>
-        ))}
-      </div>
-      <div className="mb-3 flex gap-2 overflow-x-auto pb-1">
-        {FILTERS.map((entry) => (
-          <button
-            key={entry.id}
-            type="button"
-            data-testid={`filter-${entry.id}`}
-            className={`min-h-11 shrink-0 rounded-full px-3 text-sm ${filter === entry.id ? "bg-accent text-white" : "border border-line bg-card"}`}
-            onClick={() => {
-              setFilter(entry.id);
-              setIndex(0);
-              setFocus(null);
-            }}
-          >
-            {entry.label}
-          </button>
-        ))}
-      </div>
-      {message ? (
-        <p className="mb-3 rounded-2xl bg-soft px-3 py-2 text-sm font-semibold text-accent-deep" data-testid="decision-message">
-          {message}
-        </p>
-      ) : null}
-      {error ? <p className="mb-3 text-sm text-bad">{error}</p> : null}
-      {!card ? (
-        <p className="rounded-card border border-line bg-card p-4 text-sm" data-testid="inbox-empty">
-          {tab === "needs_review" ? "Nothing is waiting in this filter." : "Nothing in this tab yet."}
-        </p>
-      ) : (
-        <article
-          className="rounded-card border border-line bg-card p-4 shadow-card"
-          data-testid="inbox-card"
-          onTouchStart={(event) => {
-            startX.current = event.changedTouches[0]?.clientX ?? 0;
-          }}
-          onTouchEnd={(event) => {
-            const dx = (event.changedTouches[0]?.clientX ?? 0) - startX.current;
-            if (dx < -48) go(1);
-            if (dx > 48) go(-1);
-          }}
-        >
-          <div className="flex items-center justify-between text-xs font-semibold text-muted">
-            <span data-testid="card-count">
-              {Math.min(index, visible.length - 1) + 1} of {visible.length}
-            </span>
-            <span>Swipe left or right</span>
-          </div>
-          <div className="mt-2 flex flex-wrap gap-1">
-            {card.isSample ? <Pill>Sample</Pill> : null}
-            <Pill>{labelType(card.itemType)}</Pill>
-            {card.teamUpdated && tab === "needs_review" ? <Pill>Updated by the team</Pill> : null}
-            {card.currentStatus === "edits_requested" ? <Pill testId="badge-edits">Edits requested</Pill> : null}
-            {card.complianceHold ? <Pill>Compliance hold</Pill> : null}
-          </div>
-          <h2 className="mt-2 font-serif text-3xl leading-tight" data-testid="card-title">
-            {card.title}
-          </h2>
-          <p className="mt-1 text-sm text-muted">
-            {[card.platforms.join(" · "), card.plannedDate ? formatShort(card.plannedDate) : null, formatTimeCt(card.plannedTimeCt)]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-          <div className="mt-3 flex h-36 items-center justify-center rounded-3xl bg-soft text-sm text-muted">
-            {card.media[0] ? "Media attached" : "Sample · no clinic photo yet"}
-          </div>
-          {card.hook ? <p className="mt-3 text-sm font-semibold">Hook: {card.hook}</p> : null}
-          {card.caption ? (
-            <details className="mt-2">
-              <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">Read full caption</summary>
-              <p className="whitespace-pre-wrap text-sm leading-6">{card.caption}</p>
-            </details>
-          ) : null}
-          {card.script || card.voiceoverScript ? (
-            <details className="mt-1">
-              <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">Read script</summary>
-              <p className="whitespace-pre-wrap text-sm leading-6">{card.script || card.voiceoverScript}</p>
-              <p className="mt-2 text-xs text-muted">The camera teleprompter is not in this version. The script stays on the card and is never recorded here.</p>
-            </details>
-          ) : null}
-          {card.needsVoiceover ? (
-            <p className="mt-2 rounded-2xl bg-butter px-3 py-2 text-sm">This video needs a voiceover. Recording is not built into this version. Read the script, then send the audio to the social coordinator.</p>
-          ) : null}
-          {card.notes ? <p className="mt-2 text-sm text-muted">Team notes: {card.notes}</p> : null}
-          <p className="mt-2 text-sm">
-            From {card.ownerAgent || "the team"}
-            {card.destination ? ` · Goes to ${card.destination}` : ""}
-            {card.assignee ? ` · ${card.assignee}` : ""}
-          </p>
-          {card.originalTakeUrl ? (
-            <a className="mt-1 inline-block text-sm font-semibold text-accent-deep" href={card.originalTakeUrl}>
-              Original take
-            </a>
-          ) : null}
-          {card.link ? (
-            <a className="mt-1 block text-sm font-semibold text-accent-deep" href={card.link} target="_blank" rel="noreferrer">
-              Open link
-            </a>
-          ) : null}
-          {progressLabel(card) ? (
-            <p className="mt-3 inline-flex rounded-full bg-soft px-3 py-1 text-sm font-semibold" data-testid="progress-pill">
-              {progressLabel(card)}
-            </p>
-          ) : null}
-          {card.editNote && card.currentStatus === "edits_requested" ? <p className="mt-2 text-sm">Edit note: {card.editNote}</p> : null}
-
-          {card.itemType === "question" ? (
-            <div className="mt-4 flex flex-col gap-2">
-              {card.chosenOption ? <p className="text-sm font-semibold">You picked '{card.chosenOption}'. You can change it.</p> : <p className="text-sm">Needs your answer</p>}
-              {card.options.map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  disabled={pending}
-                  className={`min-h-11 rounded-full px-4 text-sm font-semibold ${card.chosenOption === option ? "bg-accent text-white" : "border border-line"}`}
-                  onClick={() => decide("choose", { chosenOption: option })}
-                >
-                  {option}
-                </button>
-              ))}
-            </div>
-          ) : null}
-
-          {card.itemType === "todo" && tab === "needs_review" ? (
-            <div className="mt-4 flex flex-col gap-2">
-              <button type="button" className="min-h-11 rounded-full bg-accent font-semibold text-white" disabled={pending} onClick={() => decide("todo_done")}>
-                Mark done
-              </button>
-              <button type="button" className="min-h-11 rounded-full border border-line" onClick={() => setEditing(true)}>
-                Need help
-              </button>
-            </div>
-          ) : null}
-
-          {card.itemType !== "question" && card.itemType !== "todo" && tab === "needs_review" ? (
-            <div className="mt-4 flex flex-col gap-2">
-              <button type="button" data-testid="approve" className="min-h-11 rounded-full bg-good font-semibold text-white" onClick={() => setConfirming(true)}>
-                Approve
-              </button>
-              <button type="button" data-testid="deny" className="min-h-11 rounded-full bg-bad font-semibold text-white" disabled={pending} onClick={() => decide("deny")}>
-                Deny
-              </button>
-              <button type="button" data-testid="suggest-edit" className="min-h-11 rounded-full border border-line font-semibold" onClick={() => setEditing(true)}>
-                Suggest edit
-              </button>
-            </div>
-          ) : null}
-
-          {confirming ? (
-            <div className="mt-4 rounded-3xl bg-soft p-3" role="dialog" aria-modal="true">
-              <p className="text-sm font-semibold">
-                {card.complianceHold ? "This item still needs clinic compliance sign-off. " : ""}
-                {card.itemType === "guide" || card.itemType === "landing_page" || card.itemType === "email"
-                  ? `Approve this to go live? It will be sent to ${card.ownerAgent || "the owner"} to publish.`
-                  : "Approve this post? The team will schedule it to go live."}
-              </p>
-              <div className="mt-3 flex gap-2">
-                <button type="button" data-testid="confirm-approve" disabled={pending} className="min-h-11 flex-1 rounded-full bg-good font-semibold text-white" onClick={() => decide("approve")}>
-                  Yes, approve
-                </button>
-                <button type="button" data-testid="cancel-approve" className="min-h-11 flex-1 rounded-full border border-line" onClick={() => setConfirming(false)}>
-                  Not yet
-                </button>
-              </div>
-            </div>
-          ) : null}
-
-          {editing ? (
-            <form
-              className="mt-4"
-              onSubmit={(event) => {
-                event.preventDefault();
-                decide(card.itemType === "todo" ? "todo_help" : "edit", { editNote: note });
+      <div className="mb-3 flex gap-2 overflow-x-auto pb-1" role="tablist">
+        {TABS.map((entry) => {
+          const count = items.filter((item) => !item.isSample && inTab(item, entry.id)).length;
+          return (
+            <button
+              key={entry.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === entry.id}
+              data-testid={`tab-${entry.id}`}
+              className={`min-h-11 shrink-0 rounded-full px-3 text-sm font-semibold ${tab === entry.id ? "bg-accent text-white" : "border border-line bg-card"}`}
+              onClick={() => {
+                setTab(entry.id);
+                setIndex(0);
               }}
             >
-              <label className="text-sm font-semibold" htmlFor="edit-note">
-                {card.itemType === "todo" ? "What do you need?" : "What should change?"}
-                <textarea
-                  id="edit-note"
-                  data-testid="edit-note"
-                  value={note}
-                  onChange={(event) => setNote(event.target.value)}
-                  className="mt-1 w-full rounded-2xl border border-line p-3"
-                  rows={3}
-                  placeholder="No patient names or health details."
-                />
-              </label>
-              <button type="submit" data-testid="save-edit" disabled={pending || !note.trim()} className="mt-2 min-h-11 w-full rounded-full bg-accent font-semibold text-white disabled:opacity-50">
-                Save note
-              </button>
-            </form>
-          ) : null}
-
-          <div className="mt-4 flex gap-2">
-            <button type="button" className="min-h-11 flex-1 rounded-full border border-line" data-testid="card-prev" onClick={() => go(-1)} disabled={index === 0}>
-              ‹ Prev
+              {entry.label} · {count}
             </button>
-            <button type="button" className="min-h-11 flex-1 rounded-full border border-line" data-testid="card-next" onClick={() => go(1)} disabled={index >= visible.length - 1}>
-              Next ›
+          );
+        })}
+      </div>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <p className="text-sm font-semibold" data-testid="review-progress">
+          {visible.length === 0 ? "0 of 0" : `${Math.min(index, visible.length - 1) + 1} of ${visible.length}`}
+        </p>
+        <button type="button" className="min-h-11 rounded-full border border-line px-3 text-sm font-semibold" onClick={() => setListView((value) => !value)}>
+          {listView ? "One at a time" : "View full list"}
+        </button>
+      </div>
+      {toast ? (
+        <p className="mb-3 rounded-2xl bg-soft px-3 py-2 text-sm font-semibold" data-testid="decision-toast">
+          {toast}{" "}
+          {undoKey ? (
+            <button
+              type="button"
+              className="font-semibold text-accent-deep"
+              onClick={() => {
+                setTab("all");
+                setListView(false);
+                setJumpKey(undoKey);
+              }}
+            >
+              Jump back
+            </button>
+          ) : null}
+        </p>
+      ) : null}
+      {visible.length === 0 ? <p className="rounded-card border border-line bg-card p-4 text-sm">Nothing in this tab.</p> : null}
+      {listView ? (
+        <div className="space-y-4">
+          {visible.map((card) => (
+            <InboxCard key={card.postKey} card={card} focused={card.postKey === initialKey} onChange={replace} onDecided={decided} />
+          ))}
+        </div>
+      ) : current ? (
+        <div>
+          <InboxCard key={current.postKey} card={current} focused onChange={replace} onDecided={decided} />
+          <div className="mt-3 flex gap-2">
+            <button type="button" data-testid="card-prev" className="min-h-11 flex-1 rounded-full border border-line font-semibold" disabled={index <= 0} onClick={() => setIndex((value) => Math.max(0, value - 1))}>
+              Previous
+            </button>
+            <button type="button" data-testid="card-next" className="min-h-11 flex-1 rounded-full border border-line font-semibold" disabled={index >= visible.length - 1} onClick={() => setIndex((value) => Math.min(visible.length - 1, value + 1))}>
+              Next
             </button>
           </div>
-        </article>
-      )}
-
-      {tab === "needs_review" && building.length > 0 ? (
-        <section className="mt-4">
-          <h2 className="font-serif text-2xl">Still building / missing something ({building.length})</h2>
-          <ul className="mt-2 space-y-2">
-            {building.map((item) => (
-              <li key={item.postKey} className="rounded-3xl border border-line bg-card px-3 py-3 text-sm">
-                <span className="font-semibold">{item.title}</span>
-                <span className="mt-1 block text-muted">{item.missingReason || "Missing a file"}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        </div>
       ) : null}
     </div>
   );
 }
 
-function inTab(item: ReviewCard, tab: Tab) {
-  if (tab === "needs_review") return item.currentStatus === "needs_review" || item.currentStatus === "edited";
-  if (tab === "approved") return ["approved", "edits_requested", "scheduled", "posted"].includes(item.currentStatus);
-  return item.currentStatus === "denied";
-}
+function InboxCard({
+  card,
+  focused,
+  onChange,
+  onDecided,
+}: {
+  card: ReviewCard;
+  focused: boolean;
+  onChange: (card: ReviewCard) => void;
+  onDecided: (card: ReviewCard, message: string) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [denying, setDenying] = useState(false);
+  const [note, setNote] = useState("");
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
+  const code = card.postKey.replace(/^dec21-/, "").toUpperCase();
 
-function inFilter(item: ReviewCard, filter: Filter) {
-  if (filter === "posts") return item.itemType === "post";
-  if (filter === "emails") return item.itemType === "email";
-  if (filter === "docs") return item.itemType === "guide" || item.itemType === "landing_page";
-  if (filter === "questions") return item.itemType === "question";
-  return true;
-}
-
-function sortCards(a: ReviewCard, b: ReviewCard) {
-  const ad = a.plannedDate ?? "9999-99-99";
-  const bd = b.plannedDate ?? "9999-99-99";
-  if (ad !== bd) return ad < bd ? -1 : 1;
-  return (a.plannedTimeCt ?? "99:99").localeCompare(b.plannedTimeCt ?? "99:99");
-}
-
-function progressLabel(card: ReviewCard) {
-  if (card.currentStatus === "edits_requested") return "Edits requested";
-  if (card.currentStatus !== "approved" && card.currentStatus !== "scheduled" && card.currentStatus !== "posted") return "";
-  if (card.progress === "in_progress") return `In progress${card.progressNote ? ` · ${card.progressNote}` : ""}`;
-  if (card.progress === "done" || card.currentStatus === "posted" || card.currentStatus === "scheduled") {
-    return `Done${card.scheduledFor ? ` · ${card.scheduledFor}` : ""}`;
+  async function decide(decision: "approve" | "deny" | "edit", editNote?: string) {
+    setPending(true);
+    setError("");
+    const payload = JSON.stringify({ decision, editNote: editNote ?? "" });
+    const headers = { "content-type": "application/json", accept: "application/json" };
+    let response = await fetch(`/api/review/items/${encodeURIComponent(card.postKey)}/decision`, {
+      method: "POST",
+      credentials: "include",
+      cache: "no-store",
+      headers,
+      body: payload,
+    });
+    let raw = await response.text();
+    if (response.status >= 500 && raw.trim().startsWith("<")) {
+      response = await fetch("/api/inbox", {
+        method: "PATCH",
+        credentials: "include",
+        cache: "no-store",
+        headers,
+        body: JSON.stringify({ postKey: card.postKey, decision, editNote: editNote ?? "" }),
+      });
+      raw = await response.text();
+    }
+    let body: { error?: string; item?: ReviewCard } | null = null;
+    try {
+      body = raw ? (JSON.parse(raw) as { error?: string; item?: ReviewCard }) : null;
+    } catch {
+      body = null;
+    }
+    setPending(false);
+    if (!response.ok || !body?.item) {
+      const detail = body?.error || (raw.trim().startsWith("<") ? "The server returned a page instead of a save result." : raw.trim().slice(0, 180) || "No response body.");
+      setError(`Could not save (${response.status}): ${detail}`);
+      return;
+    }
+    onChange(body.item);
+    onDecided(body.item, decision === "approve" ? "Approved." : decision === "deny" ? "Denied." : "Edit note saved.");
+    setEditing(false);
+    setDenying(false);
+    setNote("");
   }
-  return "Approved · waiting on the team";
-}
 
-function labelType(type: string) {
-  if (type === "landing_page") return "Landing page";
-  return type.replaceAll("_", " ");
-}
-
-function Pill({ children, testId }: { children: React.ReactNode; testId?: string }) {
   return (
-    <span data-testid={testId} className="rounded-full bg-butter px-2 py-1 text-[11px] font-semibold uppercase tracking-wide">
-      {children}
-    </span>
+    <article id={card.postKey} className={`rounded-card border bg-card p-4 shadow-card ${focused ? "border-accent" : "border-line"}`} data-testid="inbox-card">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="rounded-full bg-soft px-2 py-1 text-xs font-semibold">{code}</span>
+        {card.readiness ? (
+          <span className={`rounded-full px-2 py-1 text-xs font-semibold ${card.readiness === "Ready to approve" ? "bg-good text-white" : "bg-butter"}`}>
+            {card.readiness}
+          </span>
+        ) : null}
+        <StatusBadge status={card.currentStatus} />
+      </div>
+      <h2 className="mt-2 font-serif text-3xl leading-tight" data-testid="card-title">
+        {card.title}
+      </h2>
+      <p className="mt-1 text-sm text-muted">
+        {[card.format, card.platforms.join(" · "), card.suggestedSchedule].filter(Boolean).join(" · ")}
+      </p>
+      {card.readinessNote ? <p className="mt-2 rounded-2xl bg-butter px-3 py-2 text-sm">{card.readinessNote}</p> : null}
+      <MediaPreview media={card.media} title={card.title} />
+      {card.hook ? (
+        <p className="mt-3 text-sm">
+          <span className="font-semibold">On-screen hook: </span>
+          {card.hook}
+        </p>
+      ) : null}
+      {card.script ? <p className="mt-2 whitespace-pre-wrap text-sm leading-6">{card.script}</p> : null}
+      {card.caption ? <p className="mt-3 whitespace-pre-wrap text-sm leading-6">{card.caption}</p> : null}
+      {card.keyword ? (
+        <p className="mt-2 text-sm">
+          <span className="font-semibold">Suggested keyword: </span>
+          {card.keyword}
+        </p>
+      ) : null}
+      {card.cta ? (
+        <p className="mt-1 text-sm">
+          <span className="font-semibold">CTA: </span>
+          {card.cta}
+        </p>
+      ) : null}
+      {card.notes ? <p className="mt-2 text-sm text-muted">{card.notes}</p> : null}
+      {card.currentStatus === "approved" && card.approvedAt ? (
+        <p className="mt-3 rounded-full bg-good px-3 py-1 text-sm font-semibold text-white" data-testid="approved-badge">
+          Approved · {new Date(card.approvedAt).toLocaleString("en-US", { timeZone: "America/Chicago" })}
+        </p>
+      ) : null}
+      {card.editNote && (card.currentStatus === "needs_edits" || card.currentStatus === "edits_requested" || card.currentStatus === "denied") ? (
+        <p className="mt-3 rounded-2xl bg-soft px-3 py-2 text-sm">
+          <span className="font-semibold">{card.currentStatus === "denied" ? "Deny reason: " : "Edit note: "}</span>
+          {card.editNote}
+        </p>
+      ) : null}
+      {card.currentStatus === "needs_review" || card.currentStatus === "edited" || card.currentStatus === "needs_edits" ? (
+        <div className="mt-4 flex flex-col gap-2">
+          <button type="button" data-testid="approve" disabled={pending} className="min-h-11 rounded-full bg-good font-semibold text-white" onClick={() => void decide("approve")}>
+            Approve
+          </button>
+          <button type="button" data-testid="deny" disabled={pending} className="min-h-11 rounded-full bg-bad font-semibold text-white" onClick={() => setDenying(true)}>
+            Deny
+          </button>
+          <button type="button" data-testid="suggest-edit" className="min-h-11 rounded-full border border-line font-semibold" onClick={() => setEditing(true)}>
+            Suggest edits
+          </button>
+        </div>
+      ) : null}
+      {denying ? (
+        <form
+          className="mt-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void decide("deny", reason);
+          }}
+        >
+          <label className="text-sm font-semibold">
+            Reason, optional
+            <textarea value={reason} onChange={(event) => setReason(event.target.value)} className="mt-1 w-full rounded-2xl border border-line p-3" rows={2} />
+          </label>
+          <button type="submit" disabled={pending} className="mt-2 min-h-11 w-full rounded-full bg-bad font-semibold text-white">
+            Save deny
+          </button>
+        </form>
+      ) : null}
+      {editing ? (
+        <form
+          className="mt-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void decide("edit", note);
+          }}
+        >
+          <label className="text-sm font-semibold">
+            What should change?
+            <textarea data-testid="edit-note" value={note} onChange={(event) => setNote(event.target.value)} className="mt-1 w-full rounded-2xl border border-line p-3" rows={3} />
+          </label>
+          <button type="submit" data-testid="save-edit" disabled={pending || !note.trim()} className="mt-2 min-h-11 w-full rounded-full bg-accent font-semibold text-white disabled:opacity-50">
+            Save edit note
+          </button>
+        </form>
+      ) : null}
+      {error ? <p className="mt-2 text-sm text-bad">{error}</p> : null}
+    </article>
   );
+}
+
+function StatusBadge({ status }: { status: string }) {
+  const label =
+    status === "approved"
+      ? "Approved"
+      : status === "denied"
+        ? "Denied"
+        : status === "needs_edits" || status === "edits_requested"
+          ? "Needs edits"
+          : status === "scheduled" || status === "posted"
+            ? "Scheduled"
+            : "Pending";
+  return <span className="rounded-full border border-line px-2 py-1 text-xs font-semibold">{label}</span>;
 }

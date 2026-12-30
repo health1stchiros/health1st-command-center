@@ -3,11 +3,13 @@ import { readGhl } from "@/lib/ghl";
 import { prisma } from "@/lib/prisma";
 import { buildStand, type GoalRow, type MilestoneRow, type WeekRow } from "@/lib/stand";
 import { formatShort, mondayOnOrBefore, todayChicago } from "@/lib/time";
+import { requireStaffPage } from "@/lib/auth";
 import { GrowBoard } from "./grow-board";
 
 export const metadata = { title: "Grow" };
 
 export default async function GrowPage() {
+  await requireStaffPage();
   const today = todayChicago();
   const weekStart = mondayOnOrBefore(today);
   const [weeks, goals, milestones, ghl] = await Promise.all([

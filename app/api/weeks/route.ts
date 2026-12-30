@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { clip } from "@/lib/guard";
+import { requireDashboard } from "@/lib/viewer";
 
 export async function POST(request: Request) {
-  const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+  const viewer = await requireDashboard(request);
+  if (viewer instanceof Response) return viewer;
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const weekStart = clip(body?.weekStart, 10);
   if (!weekStart || !/^\d{4}-\d{2}-\d{2}$/.test(weekStart)) {
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
     collectionsGoalCents: dollars(body?.collectionsGoal),
     note: clip(body?.note, 300),
     isSample: false,
-    updatedBy: session.displayName,
+    updatedBy: viewer.name,
   };
   const totals = [data.visits, data.newPatients, data.reactivations, data.collectionsCents, data.collectionsGoalCents];
   if (totals.every((value) => value == null) && !data.note) {

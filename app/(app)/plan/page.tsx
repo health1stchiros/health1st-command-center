@@ -3,11 +3,13 @@ import { readGhl } from "@/lib/ghl";
 import { prisma } from "@/lib/prisma";
 import { listCards } from "@/lib/review";
 import { addIsoDays, mondayOnOrBefore, todayChicago } from "@/lib/time";
+import { requireStaffPage } from "@/lib/auth";
 import { PlanBoard } from "./plan-board";
 
 export const metadata = { title: "Plan" };
 
 export default async function PlanPage() {
+  await requireStaffPage();
   const today = todayChicago();
   const start = mondayOnOrBefore(today);
   const [items, ideas, ghl] = await Promise.all([

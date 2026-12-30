@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import { safeLink } from "../lib/links";
 import { addIsoDays, todayChicago } from "../lib/time";
 
 const prisma = new PrismaClient();
@@ -212,7 +213,7 @@ async function main() {
       voiceoverScript: item.voiceoverScript ?? null,
       ownerAgent: item.ownerAgent ?? null,
       assignee: item.assignee ?? null,
-      link: item.link ?? null,
+      link: safeLink(item.link),
       missingReason: item.missingReason ?? null,
       incomplete: item.incomplete ?? false,
       progress: item.progress ?? null,

@@ -1,20 +1,28 @@
 import Link from "next/link";
 import { FollowUpLists } from "@/components/follow-up-lists";
+import { TodayGoals } from "@/components/today-goals";
 import { PageHeader } from "@/components/page-header";
+import { RememberedName } from "@/components/remembered-name";
 import { SwipeDeck } from "@/components/swipe-deck";
-import { getSession } from "@/lib/auth";
 import { readFollowUps } from "@/lib/ghl";
 import { prisma } from "@/lib/prisma";
 import { countNeedsReview, listCards } from "@/lib/review";
 import { buildStand, type GoalRow, type MilestoneRow, type WeekRow } from "@/lib/stand";
+import { safeLink } from "@/lib/links";
 import { ageLabel, formatLong, formatShort, formatTimeCt, greeting, mondayOnOrBefore, todayChicago } from "@/lib/time";
+import { CLOSING_ITEMS, closeLabel, isOpenDay, openDayLabel, recentOpenDays } from "@/lib/closing";
+import { requireStaffPage } from "@/lib/auth";
+import { viewerLabel } from "@/lib/viewer";
 
-export const metadata = { title: "Today" };
+export const metadata = { title: "Dashboard" };
 
 export default async function TodayPage() {
-  const session = await getSession();
+  await requireStaffPage();
+  const viewer = await viewerLabel();
   const today = todayChicago();
-  const [waitingCount, openQuestions, cards, briefing, weeks, goals, milestones, followUps] = await Promise.all([
+  const historyDays = recentOpenDays(today, 7, false);
+  const closingDays = isOpenDay(today) ? [today, ...historyDays] : historyDays;
+  const [waitingCount, openQuestions, cards, briefing, weeks, goals, milestones, followUps, ginaTasks, decisions, deskTodos, closingChecks, sopItems] = await Promise.all([
     countNeedsReview(),
     prisma.reviewItem.count({ where: { itemType: "question", currentStatus: "needs_review", incomplete: false } }),
     listCards(),
@@ -23,6 +31,11 @@ export default async function TodayPage() {
     prisma.goal.findMany({ orderBy: { title: "asc" } }),
     prisma.milestone.findMany(),
     readFollowUps(),
+    prisma.ginaTask.findMany({ where: { status: { in: ["needs_gina", "edits"] } }, orderBy: { createdAt: "asc" } }),
+    prisma.decisionPrompt.findMany({ orderBy: { createdAt: "asc" } }),
+    prisma.deskTodo.findMany({ orderBy: { sortOrder: "asc" } }),
+    prisma.closingCheck.findMany({ where: { day: { in: closingDays } } }),
+    prisma.sopItem.findMany({ orderBy: { sortOrder: "asc" } }),
   ]);
   const stale = cards.filter((card) => {
     if (card.currentStatus !== "approved" || !card.approvedAt) return false;
@@ -47,17 +60,116 @@ export default async function TodayPage() {
     },
     ...sections.map((section) => ({ title: section.title, body: section.body })),
   ];
-  const firstName = (session?.displayName || "team").split(" ")[0];
+  const reviewPosts = cards.filter((card) => !card.isSample && !card.incomplete && (card.currentStatus === "needs_review" || card.currentStatus === "edited"));
+  const firstName = viewer.name.split(" ")[0];
 
   return (
     <>
-      <PageHeader eyebrow={formatLong(today)} title="Today" subtitle={`${greeting()}, ${firstName}. The clinic's day, not a personal briefing.`} />
+      <PageHeader eyebrow={formatLong(today)} title="Dashboard" subtitle={`${greeting()}, ${firstName}. The clinic's day, not a personal briefing.`} />
+      {viewer.fromGate ? null : <RememberedName />}
       {briefing?.isSample ? <p className="mb-3 rounded-2xl bg-butter px-3 py-2 text-xs font-semibold">Sample plan. Not a live clinic briefing.</p> : null}
-      <FollowUpLists data={followUps} />
+      <TodayGoals
+        goals={["revenue-month", "new-patients-month", "visits-week", "recall-month"].map((key) => {
+          const goal = goals.find((row) => row.key === key);
+          return {
+            key,
+            title: goal?.title || key,
+            unit: goal?.unit || "",
+            target: goal?.target || 0,
+            current: goal?.manualCurrent ?? 0,
+          };
+        })}
+      />
       <Link href="/inbox" className="mb-3 block rounded-card bg-butter p-4 shadow-card" data-testid="today-inbox">
         <p className="font-serif text-2xl">{waitingCount ? `${waitingCount} waiting for you` : "Inbox is clear"}</p>
-        <p className="mt-1 text-sm">{openQuestions ? `${openQuestions} open question${openQuestions === 1 ? "" : "s"}` : "No open questions"}</p>
+        <p className="mt-1 text-sm">Open Inbox to approve posts one at a time.</p>
       </Link>
+      <FollowUpLists
+        data={followUps}
+        film={ginaTasks.filter((task) => task.kind === "film").map((task) => ({ id: task.id, title: task.title, reelKey: task.reelKey, status: task.status }))}
+        letters={ginaTasks.filter((task) => task.kind === "newsletter").map((task) => ({ id: task.id, title: task.title, status: task.status, editNote: task.editNote }))}
+        closing={{
+          dayLabel: formatLong(today),
+          closeLabel: closeLabel(today),
+          openToday: isOpenDay(today),
+          items: CLOSING_ITEMS.map((item) => ({ key: item.key, label: item.label, note: item.note })),
+          ticks: closingChecks
+            .filter((row) => row.day === today)
+            .map((row) => ({
+              itemKey: row.itemKey,
+              done: row.done,
+              actorName: row.actorName,
+              tickedAt: row.tickedAt.toISOString(),
+            })),
+          history: historyDays.map((day) => ({
+            day,
+            label: openDayLabel(day),
+            phoneForwarded: closingChecks.some((row) => row.day === day && row.itemKey === "phone_forward" && row.done),
+          })),
+        }}
+        sops={sopItems.map((item) => ({
+          id: item.id,
+          name: item.name,
+          status: item.status,
+          loomBadge: item.loomBadge,
+          note: item.note,
+          done: item.done,
+        }))}
+        todos={deskTodos.map((todo) => ({
+          id: todo.id,
+          title: todo.title,
+          note: todo.note,
+          link: todo.link,
+          done: todo.done,
+        }))}
+        decisions={decisions.map((card) => ({
+          id: card.id,
+          audience: card.audience,
+          kind: card.kind,
+          title: card.title,
+          prompt: card.prompt,
+          linkedKeys: card.linkedKeys,
+          answer: card.answer,
+          notes: card.notes,
+          status: card.status,
+        }))}
+      />
+      <section className="mb-3 rounded-card border border-line bg-card p-4 shadow-card" data-testid="clinic-milestones">
+        <h2 className="font-serif text-2xl">Clinic milestones</h2>
+        {stand.nextUp.length === 0 ? (
+          <p className="mt-2 text-sm text-muted">No milestones waiting.</p>
+        ) : (
+          <ul className="mt-2 space-y-2">
+            {stand.nextUp.slice(0, 4).map((item) => (
+              <li key={item.key} className="rounded-2xl bg-soft px-3 py-2 text-sm">
+                <span className="font-semibold">{item.title}</span>
+                <span className="mt-1 block text-muted">{item.current} of {item.target}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <section className="mb-3 rounded-card border border-line bg-card p-4 shadow-card" data-testid="needs-review">
+        <h2 className="font-serif text-2xl">Needs review</h2>
+        {reviewPosts.length === 0 ? (
+          <p className="mt-2 text-sm text-muted">Nothing is waiting for approval.</p>
+        ) : (
+          <ul className="mt-2 space-y-2">
+            {reviewPosts.map((card) => (
+              <li key={card.postKey}>
+                <Link href={`/inbox?item=${card.postKey}`} className="block min-h-11 rounded-2xl bg-soft px-3 py-2">
+                  <span className="block text-sm font-semibold">{card.title}</span>
+                  <span className="text-xs text-muted">
+                    {[card.format || "Post", "Instagram", card.badges.find((badge) => badge.startsWith("Due tomorrow"))]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       <section className="mb-3 rounded-card border border-line bg-card p-4 shadow-card">
         <h2 className="font-serif text-2xl">Waiting on the team</h2>
         {stale.length === 0 ? (
@@ -121,7 +233,8 @@ function parseList(value: string | null | undefined): { text: string; url?: stri
       if (!item || typeof item !== "object") continue;
       const row = item as { text?: unknown; url?: unknown };
       if (typeof row.text !== "string") continue;
-      items.push({ text: row.text, url: typeof row.url === "string" ? row.url : undefined });
+      const url = typeof row.url === "string" ? safeLink(row.url) : null;
+      items.push({ text: row.text, url: url ?? undefined });
     }
     return items;
   } catch {

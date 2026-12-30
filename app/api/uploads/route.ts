@@ -1,0 +1,28 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { requireDashboard } from "@/lib/viewer";
+
+export async function GET(request: Request) {
+  const viewer = await requireDashboard(request);
+  if (viewer instanceof Response) return viewer;
+  const uploads = await prisma.studioAsset.findMany({
+    orderBy: { createdAt: "desc" },
+    select: { id: true, kind: true, title: true, mime: true, createdAt: true },
+  });
+  return NextResponse.json({ uploads });
+}
+
+export async function POST(request: Request) {
+  const viewer = await requireDashboard(request);
+  if (viewer instanceof Response) return viewer;
+  const form = await request.formData().catch(() => null);
+  const file = form?.get("file");
+  if (!(file instanceof File)) return NextResponse.json({ error: "Choose a photo or video." }, { status: 400 });
+  if (file.size > 25_000_000) return NextResponse.json({ error: "That file is too large." }, { status: 413 });
+  const bytes = Buffer.from(await file.arrayBuffer());
+  const kind = file.type.startsWith("video/") ? "video" : "photo";
+  const upload = await prisma.studioAsset.create({
+    data: { kind, title: file.name.slice(0, 160) || "Upload", mime: file.type || "application/octet-stream", bytes },
+  });
+  return NextResponse.json({ upload: { id: upload.id, kind: upload.kind, title: upload.title } });
+}

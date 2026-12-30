@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "next dev -H 0.0.0.0 -p 3000",
-    "build": "prisma generate && next build",
+    "build": "prisma generate && next build && node prisma/bootstrap.mjs",
     "start": "node prisma/bootstrap.mjs && next start -H 0.0.0.0 -p 3000",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
@@ -16,6 +16,7 @@
   "dependencies": {
     "@prisma/client": "^6.19.0",
     "next": "^15.5.9",
+    "pg": "^8.23.1",
     "prisma": "^6.19.0",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",

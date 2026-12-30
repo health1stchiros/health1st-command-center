@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { requireDashboard } from "@/lib/viewer";
 
-export async function DELETE() {
-  const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+export async function DELETE(request: Request) {
+  const viewer = await requireDashboard(request);
+  if (viewer instanceof Response) return viewer;
   await prisma.reviewItem.deleteMany({ where: { isSample: true } });
   await prisma.weekStat.deleteMany({ where: { isSample: true } });
   await prisma.idea.deleteMany({ where: { isSample: true } });

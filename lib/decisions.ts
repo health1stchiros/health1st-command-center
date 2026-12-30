@@ -14,6 +14,9 @@ export async function applyDecision(input: {
 }): Promise<{ message: string; item: ReviewCard } | { error: string; status: number }> {
   const item = await prisma.reviewItem.findUnique({ where: { postKey: input.postKey } });
   if (!item) return { error: "Item not found", status: 404 };
+  if (input.decision === "approve" && (item.badges ?? "").includes("On hold: release needed")) {
+    return { error: "This post is on hold until a release is on file.", status: 400 };
+  }
   if (item.incomplete && (input.decision === "approve" || input.decision === "deny")) {
     return { error: "This item is still missing something, so it is not ready for a decision.", status: 400 };
   }
@@ -31,20 +34,23 @@ export async function applyDecision(input: {
   }
 
   const data = nextState(item, input);
-  const updated = await prisma.reviewItem.update({ where: { postKey: item.postKey }, data });
-  const decision = await prisma.decision.create({
-    data: {
-      postKey: item.postKey,
-      title: item.title,
-      decision: input.decision,
-      editNote: input.editNote?.trim() || null,
-      destination: item.destination,
-      chosenOption: input.chosenOption || null,
-      ownerAgent: item.ownerAgent,
-      itemType: item.itemType,
-      itemVersion: item.version,
-      actorName: input.actorName,
-    },
+  const { updated, decision } = await prisma.$transaction(async (tx) => {
+    const updated = await tx.reviewItem.update({ where: { postKey: item.postKey }, data });
+    const decision = await tx.decision.create({
+      data: {
+        postKey: item.postKey,
+        title: item.title,
+        decision: input.decision,
+        editNote: input.editNote?.trim() || null,
+        destination: item.destination,
+        chosenOption: input.chosenOption || null,
+        ownerAgent: item.ownerAgent,
+        itemType: item.itemType,
+        itemVersion: item.version,
+        actorName: input.actorName,
+      },
+    });
+    return { updated, decision };
   });
   void pushDecision({
     id: decision.id,
@@ -72,10 +78,10 @@ function nextState(item: ReviewItem, input: { decision: DecisionName; editNote?:
       teamUpdated: false,
     };
   }
-  if (input.decision === "deny") return { currentStatus: "denied" };
+  if (input.decision === "deny") return { currentStatus: "denied", editNote: input.editNote?.trim() || null };
   if (input.decision === "edit") {
     return {
-      currentStatus: "edits_requested",
+      currentStatus: "needs_edits",
       editNote: input.editNote?.trim() || "",
       progress: "approved",
       progressNote: "Edits requested",

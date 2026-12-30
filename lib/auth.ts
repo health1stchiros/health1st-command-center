@@ -1,68 +1,76 @@
-import { createHash, randomBytes } from "crypto";
-import { cookies } from "next/headers";
+import { createHash, randomBytes, timingSafeEqual } from "crypto";
+import { cookies, headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { getIdentity } from "../cursor/identity";
 import { prisma } from "./prisma";
-import { safeEqual } from "./guard";
 
 export const SESSION_COOKIE = "h1_session";
-const NINETY_DAYS = 90 * 24 * 60 * 60;
+const SESSION_SECONDS = 30 * 24 * 60 * 60;
 
 export function passwordConfigured(): boolean {
-  const password = process.env.STAFF_PASSWORD ?? "";
-  return password.length >= 10;
+  return (process.env.STAFF_PASSWORD ?? "").trim().length > 0;
 }
 
 export function checkPassword(input: string): boolean {
-  const expected = process.env.STAFF_PASSWORD ?? "";
-  if (expected.length < 10) return false;
-  return safeEqual(input, expected);
+  const expected = (process.env.STAFF_PASSWORD ?? "").trim();
+  if (!expected) return false;
+  const left = createHash("sha256").update(input).digest();
+  const right = createHash("sha256").update(expected).digest();
+  return timingSafeEqual(left, right);
 }
 
-export function sessionCookieHeader(token: string, expires: Date): string {
-  const secure = process.env.NODE_ENV === "production";
-  const parts = [
+export function sessionCookieHeader(token: string, expires: Date, secure: boolean): string {
+  return [
     `${SESSION_COOKIE}=${token}`,
     "HttpOnly",
     "Path=/",
     `Expires=${expires.toUTCString()}`,
-    `Max-Age=${NINETY_DAYS}`,
+    `Max-Age=${SESSION_SECONDS}`,
+    "SameSite=Lax",
     secure ? "Secure" : "",
-    secure ? "SameSite=None" : "SameSite=Lax",
-    secure ? "Partitioned" : "",
-  ].filter(Boolean);
-  return parts.join("; ");
+  ]
+    .filter(Boolean)
+    .join("; ");
 }
 
-export function clearSessionCookieHeader(): string {
-  const secure = process.env.NODE_ENV === "production";
-  const parts = [
-    `${SESSION_COOKIE}=`,
-    "HttpOnly",
-    "Path=/",
-    "Max-Age=0",
-    secure ? "Secure" : "",
-    secure ? "SameSite=None" : "SameSite=Lax",
-    secure ? "Partitioned" : "",
-  ].filter(Boolean);
-  return parts.join("; ");
+export function clearSessionCookieHeader(secure: boolean): string {
+  return [`${SESSION_COOKIE}=`, "HttpOnly", "Path=/", "Max-Age=0", "SameSite=Lax", secure ? "Secure" : ""].filter(Boolean).join("; ");
+}
+
+export function requestIsSecure(request: Request): boolean {
+  const forwarded = request.headers.get("x-forwarded-proto");
+  if (forwarded) return forwarded.split(",")[0]?.trim() === "https";
+  const url = new URL(request.url);
+  if (url.protocol === "https:") return true;
+  return url.hostname !== "localhost" && url.hostname !== "127.0.0.1";
 }
 
 export async function createSession(displayName: string): Promise<{ token: string; expires: Date; name: string }> {
   const token = randomBytes(32).toString("base64url");
   const tokenHash = createHash("sha256").update(token).digest("hex");
   const name = displayName.replace(/[\u0000-\u001f]/g, "").trim().slice(0, 60) || "Clinic team";
-  const expires = new Date(Date.now() + NINETY_DAYS * 1000);
+  const expires = new Date(Date.now() + SESSION_SECONDS * 1000);
   await prisma.session.create({ data: { tokenHash, displayName: name, expiresAt: expires } });
   return { token, expires, name };
 }
 
-export async function getSession() {
-  const jar = await cookies();
-  const token = jar.get(SESSION_COOKIE)?.value;
+export async function sessionFromToken(token: string | undefined) {
   if (!token) return null;
   const tokenHash = createHash("sha256").update(token).digest("hex");
   const session = await prisma.session.findUnique({ where: { tokenHash } });
   if (!session || session.expiresAt.getTime() < Date.now()) return null;
   return session;
+}
+
+export async function getSession() {
+  const jar = await cookies();
+  return sessionFromToken(jar.get(SESSION_COOKIE)?.value);
+}
+
+export async function requireStaffPage() {
+  const identity = await getIdentity(await headers());
+  if (!identity.verified) redirect("/sign-in");
+  return { displayName: identity.name || "Clinic team" };
 }
 
 export async function destroySession() {
