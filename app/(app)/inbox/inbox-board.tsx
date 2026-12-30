@@ -159,7 +159,7 @@ function InboxCard({
       credentials: "include",
       cache: "no-store",
       headers: { "content-type": "application/json", accept: "application/json" },
-      body: JSON.stringify({ decision, editNote }),
+      body: JSON.stringify({ decision, editNote: editNote ?? "" }),
     });
     const raw = await response.text();
     let body: { error?: string; item?: ReviewCard } | null = null;

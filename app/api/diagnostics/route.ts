@@ -28,15 +28,32 @@ export async function GET(request: Request) {
       reviewItems: await prisma.reviewItem.count(),
       decisions: tables.Decision ? await prisma.decision.count() : null,
     };
-    console.log("diagnostics ok", { buildId, tables });
+    let decisionWrite = "skipped";
+    if (tables.Decision) {
+      const marker = `diagnostic-${Date.now()}`;
+      try {
+        await prisma.$transaction(async (tx) => {
+          await tx.decision.create({
+            data: { postKey: marker, decision: "diagnostic", title: "Diagnostics write check" },
+          });
+          throw new Error("rollback");
+        });
+      } catch (error) {
+        if (!(error instanceof Error) || error.message !== "rollback") throw error;
+      }
+      const leftover = await prisma.decision.count({ where: { postKey: marker } });
+      decisionWrite = leftover === 0 ? "wrote and rolled back" : "rollback left a row";
+    }
+    console.log("diagnostics ok", { buildId, tables, decisionWrite });
     return NextResponse.json({
-      ok: true,
+      ok: decisionWrite !== "rollback left a row",
       version: "1.0.0",
       buildId,
       database: "connected",
       searchPath: search[0]?.search_path ?? null,
       tables,
       counts,
+      decisionWrite,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "database check failed";

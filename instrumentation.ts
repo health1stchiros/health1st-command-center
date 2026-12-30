@@ -15,3 +15,8 @@ export async function register() {
   }
   await flag.h1Bootstrap;
 }
+
+export function onRequestError(error: unknown, request: { path?: string; method?: string }) {
+  const message = error instanceof Error ? error.message : "request failed";
+  console.error("request error", { method: request.method, path: request.path, error: message });
+}
