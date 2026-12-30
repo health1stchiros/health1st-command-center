@@ -13,6 +13,7 @@ import {
   shouldPostGbp,
 } from "./schedule-plan";
 import { formatWhen } from "./time";
+import { fillBooking } from "./booking";
 
 const SOCIAL_TYPES = new Set(["post", "reel"]);
 
@@ -64,12 +65,12 @@ export async function scheduleApprovedPost(
     return fail(postKey, "This post has no media, and Instagram needs a photo or video.");
   }
 
-  const caption = feedCaption(item.caption, item.hashtags);
+  const caption = feedCaption(fillBooking(item.caption), item.hashtags);
   const created: { id: string; platform: string }[] = [];
   const errors: string[] = [];
   for (const account of accounts) {
     const google = /google|gmb/i.test(account.platform) && !/youtube/i.test(account.platform);
-    const summary = google ? gbpCaption(item.googleCopy || caption || item.title) : caption || item.title;
+    const summary = google ? gbpCaption(fillBooking(item.googleCopy) || caption || item.title) : caption || item.title;
     const result = await createScheduledPost({
       account,
       summary,

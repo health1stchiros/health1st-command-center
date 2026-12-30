@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { requireIdentity } from "./cursor/identity";
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   try {
+    if (request.nextUrl.pathname.startsWith("/media/")) {
+      const identity = await requireIdentity(request);
+      if (identity instanceof Response) return identity;
+    }
     return NextResponse.next();
   } catch (error) {
     const message = error instanceof Error ? error.message : "middleware failed";
@@ -15,5 +20,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icons/|brand/|media/|sw.js|manifest.webmanifest|owner.webmanifest|robots.txt).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icons/|brand/|sw.js|manifest.webmanifest|owner.webmanifest|robots.txt).*)"],
 };

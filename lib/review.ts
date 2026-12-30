@@ -2,6 +2,7 @@ import type { ReviewItem } from "@prisma/client";
 import { prisma } from "./prisma";
 import { clip } from "./guard";
 import { safeLink } from "./links";
+import { fillBooking } from "./booking";
 
 export type ReviewCard = {
   postKey: string;
@@ -66,9 +67,9 @@ export function toCard(item: ReviewItem): ReviewCard {
     format: item.format,
     platforms: parseStringArray(item.platforms),
     hook: item.hook,
-    caption: item.caption,
-    script: item.script,
-    notes: item.notes,
+    caption: fillBooking(item.caption),
+    script: fillBooking(item.script),
+    notes: fillBooking(item.notes),
     options: parseStringArray(item.optionsJson),
     currentStatus: item.currentStatus,
     destination: item.destination,
@@ -88,10 +89,10 @@ export function toCard(item: ReviewItem): ReviewCard {
     scheduledPlatforms: parseStringArray(item.scheduledPlatforms ?? "[]"),
     scheduleError: item.scheduleError,
     link: safeLink(item.link),
-    cta: item.cta,
+    cta: fillBooking(item.cta),
     hashtags: item.hashtags,
     audioNote: item.audioNote,
-    googleCopy: item.googleCopy,
+    googleCopy: fillBooking(item.googleCopy),
     badges: parseStringArray(item.badges ?? "[]"),
     canvaAlt: safeLink(item.canvaAlt),
     keyword: item.keyword,

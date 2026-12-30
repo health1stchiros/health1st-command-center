@@ -94,6 +94,7 @@ export async function bootstrap() {
     await client.query(`alter table "ReviewItem" add column if not exists "scheduledPlatforms" text`);
     await client.query(`alter table "ReviewItem" add column if not exists "ghlPostIds" text`);
     await client.query(`alter table "ReviewItem" add column if not exists "scheduleError" text`);
+    await hideStoredBookingKeys(client);
     const { seedDec28 } = await import("./seed-dec28.mjs");
     await seedDec28(client);
     const { seedStudioPack } = await import("./seed-studio-pack.mjs");
@@ -250,6 +251,17 @@ function seed(root) {
     env: process.env,
   });
   console.log("bootstrap: seeded sample rows");
+}
+
+async function hideStoredBookingKeys(client) {
+  const columns = ["caption", "notes", "googleCopy", "script", "cta", "hook"];
+  for (const column of columns) {
+    await client.query(
+      `update "ReviewItem"
+       set "${column}" = regexp_replace("${column}", 'https://portal\\.sked\\.life/new-patient\\?key=[A-Za-z0-9]+', '{{SKED_BOOKING_URL}}', 'g')
+       where "${column}" like '%portal.sked.life%'`,
+    );
+  }
 }
 
 const isDirectRun = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
