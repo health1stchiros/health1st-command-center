@@ -5,8 +5,7 @@ import { requireDashboard } from "@/lib/viewer";
 import { serverErrorResponse, withWriteErrors } from "@/lib/server-error";
 
 export async function GET(request: Request) {
-  const viewer = await requireDashboard(request);
-  if (viewer instanceof Response) return viewer;
+  await requireDashboard(request);
   const status = new URL(request.url).searchParams.get("status");
   const items = await listCards();
   const filtered = status ? items.filter((item) => item.currentStatus === status) : items.filter((item) => !item.isSample);
