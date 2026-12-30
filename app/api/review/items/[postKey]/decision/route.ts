@@ -8,6 +8,18 @@ function jsonError(error: string, status: number) {
   return NextResponse.json({ error }, { status });
 }
 
+export async function GET(request: Request) {
+  try {
+    const viewer = await requireDashboard(request);
+    if (viewer instanceof Response) return viewer;
+    return NextResponse.json({ ok: true, route: "decision", signedIn: true, nameLength: viewer.name.length });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "decision route failed";
+    console.error("decision route get failed", message);
+    return jsonError(message.slice(0, 240), 500);
+  }
+}
+
 export async function POST(request: Request, context: { params: Promise<{ postKey: string }> }) {
   try {
     const viewer = await requireDashboard(request);

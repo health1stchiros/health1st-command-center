@@ -23,16 +23,28 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const viewer = await requireDashboard(request);
-  if (viewer instanceof Response) return viewer;
-  const body = (await request.json().catch(() => null)) as { postKey?: string; decision?: DecisionName; editNote?: string } | null;
-  if (!body?.postKey || !body.decision) return NextResponse.json({ error: "postKey and decision are required" }, { status: 400 });
-  const result = await applyDecision({
-    postKey: body.postKey,
-    decision: body.decision,
-    editNote: body.editNote,
-    actorName: viewer.name,
-  });
-  if ("error" in result) return NextResponse.json({ error: result.error }, { status: result.status });
-  return NextResponse.json(result);
+  try {
+    const viewer = await requireDashboard(request);
+    if (viewer instanceof Response) return viewer;
+    const raw = await request.text();
+    let body: { postKey?: string; decision?: DecisionName; editNote?: string } | null = null;
+    try {
+      body = raw ? (JSON.parse(raw) as { postKey?: string; decision?: DecisionName; editNote?: string }) : null;
+    } catch {
+      return NextResponse.json({ error: "The save request was not valid JSON." }, { status: 400 });
+    }
+    if (!body?.postKey || !body.decision) return NextResponse.json({ error: "postKey and decision are required" }, { status: 400 });
+    const result = await applyDecision({
+      postKey: body.postKey,
+      decision: body.decision,
+      editNote: body.editNote,
+      actorName: viewer.name,
+    });
+    if ("error" in result) return NextResponse.json({ error: result.error }, { status: result.status });
+    return NextResponse.json(result);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "decision save failed";
+    console.error("inbox patch failed", message);
+    return NextResponse.json({ error: message.slice(0, 240) }, { status: 500 });
+  }
 }

@@ -154,14 +154,26 @@ function InboxCard({
   async function decide(decision: "approve" | "deny" | "edit", editNote?: string) {
     setPending(true);
     setError("");
-    const response = await fetch(`/api/review/items/${encodeURIComponent(card.postKey)}/decision`, {
+    const payload = JSON.stringify({ decision, editNote: editNote ?? "" });
+    const headers = { "content-type": "application/json", accept: "application/json" };
+    let response = await fetch(`/api/review/items/${encodeURIComponent(card.postKey)}/decision`, {
       method: "POST",
       credentials: "include",
       cache: "no-store",
-      headers: { "content-type": "application/json", accept: "application/json" },
-      body: JSON.stringify({ decision, editNote: editNote ?? "" }),
+      headers,
+      body: payload,
     });
-    const raw = await response.text();
+    let raw = await response.text();
+    if (response.status >= 500 && raw.trim().startsWith("<")) {
+      response = await fetch("/api/inbox", {
+        method: "PATCH",
+        credentials: "include",
+        cache: "no-store",
+        headers,
+        body: JSON.stringify({ postKey: card.postKey, decision, editNote: editNote ?? "" }),
+      });
+      raw = await response.text();
+    }
     let body: { error?: string; item?: ReviewCard } | null = null;
     try {
       body = raw ? (JSON.parse(raw) as { error?: string; item?: ReviewCard }) : null;
