@@ -145,6 +145,8 @@ export async function bootstrap() {
     }
     const { applyInboxUpgrade } = await import("./apply-inbox-upgrade.mjs");
     await applyInboxUpgrade(client, root);
+    const { importNewsletters } = await import("./import-newsletters.mjs");
+    await importNewsletters(client, root);
     await client.query(`
       update "ReviewItem"
       set "scheduleError" = null

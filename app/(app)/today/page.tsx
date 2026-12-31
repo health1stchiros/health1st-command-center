@@ -6,6 +6,7 @@ import { RememberedName } from "@/components/remembered-name";
 import { SwipeDeck } from "@/components/swipe-deck";
 import { readFollowUps } from "@/lib/ghl";
 import { prisma } from "@/lib/prisma";
+import { countNeedsGina } from "@/lib/newsletter";
 import { countNeedsReview, listCards } from "@/lib/review";
 import { buildStand, type GoalRow, type MilestoneRow, type WeekRow } from "@/lib/stand";
 import { safeLink } from "@/lib/links";
@@ -25,8 +26,9 @@ export default async function TodayPage() {
   const nextWeekEnd = addIsoDays(weekStart, 13);
   const historyDays = recentOpenDays(today, 7, false);
   const closingDays = isOpenDay(today) ? [today, ...historyDays] : historyDays;
-  const [waitingCount, openQuestions, cards, briefing, weeks, goals, milestones, followUps, ginaTasks, decisions, deskTodos, closingChecks, sopItems] = await Promise.all([
+  const [waitingCount, newsletterCount, openQuestions, cards, briefing, weeks, goals, milestones, followUps, ginaTasks, decisions, deskTodos, closingChecks, sopItems] = await Promise.all([
     countNeedsReview(),
+    countNeedsGina().catch(() => 0),
     prisma.reviewItem.count({ where: { itemType: "question", currentStatus: "needs_review", incomplete: false } }),
     listCards(),
     prisma.briefing.findUnique({ where: { id: "latest" } }),
@@ -91,6 +93,10 @@ export default async function TodayPage() {
       <Link href="/inbox" className="mb-3 block rounded-card bg-butter p-4 shadow-card" data-testid="today-inbox">
         <p className="font-serif text-2xl">{waitingCount ? `${waitingCount} waiting for you` : "Inbox is clear"}</p>
         <p className="mt-1 text-sm">Open Inbox to approve posts one at a time.</p>
+      </Link>
+      <Link href="/newsletter?status=needs_gina" className="mb-3 block rounded-card border border-line bg-card p-4 shadow-card" data-testid="today-newsletter">
+        <p className="font-serif text-2xl">{newsletterCount ? `${newsletterCount} Needs Dr. Gina` : "No newsletters waiting on Dr. Gina"}</p>
+        <p className="mt-1 text-sm">Open Newsletter to review the letters.</p>
       </Link>
       <ScheduledCard items={scheduled} thisWeekEnd={thisWeekEnd} />
       <FollowUpLists
