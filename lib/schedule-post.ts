@@ -14,6 +14,7 @@ import {
 } from "./schedule-plan";
 import { formatWhen } from "./time";
 import { fillBooking } from "./booking";
+import { mediaBase64Payload } from "./media-payload";
 import { signedMediaUrls } from "./media-sign";
 import { notifyRoutinePayload } from "./webhook";
 
@@ -73,6 +74,7 @@ export async function scheduleApprovedPost(
       caption,
       gbp_caption: gbp,
       media_urls: await signedMediaUrls(media.map((file) => file.url)),
+      media_base64: await mediaBase64Payload(media),
       cta: fillBooking(updated.cta),
     });
     return {
