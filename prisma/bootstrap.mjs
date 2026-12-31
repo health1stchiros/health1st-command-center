@@ -80,6 +80,25 @@ export async function bootstrap() {
     const goals = await client.query(`select count(*)::int as n from "Goal"`);
     if (goals.rows[0].n === 0) seed(root);
     await ensureDecisionTable(client);
+    await client.query(`
+      insert into "Decision" ("id", "postKey", "title", "decision", "editNote", "itemType", "actorName", "decidedAt")
+      select
+        'unapprove-pin-about-us-20261231',
+        'pin-about-us',
+        '1. About Dr. Gina',
+        'unapprove',
+        'Moved back to the Inbox after an accidental approval. Content and media were kept.',
+        'post',
+        'Clinic team',
+        current_timestamp
+      where exists (
+        select 1 from "ReviewItem"
+        where "postKey" = 'pin-about-us' and "currentStatus" = 'needs_review'
+      )
+      and not exists (
+        select 1 from "Decision" where "id" = 'unapprove-pin-about-us-20261231'
+      )
+    `);
     await ensureDashboardTables(client);
     const ready = await client.query(`
       select

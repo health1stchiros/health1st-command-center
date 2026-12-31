@@ -162,6 +162,34 @@ function InboxCard({
   const [pickTime, setPickTime] = useState("12:00");
   const code = card.postKey.replace(/^dec21-/, "").toUpperCase();
 
+  async function moveBack() {
+    if (!window.confirm("Move this post back to the Inbox? If it is scheduled in GoHighLevel, that scheduled post will be removed first.")) return;
+    setPending(true);
+    setError("");
+    const response = await fetch(`/api/review/items/${encodeURIComponent(card.postKey)}/unapprove`, {
+      method: "POST",
+      credentials: "include",
+      cache: "no-store",
+      headers: { accept: "application/json" },
+    });
+    const raw = await response.text();
+    let body: { error?: string; message?: string; item?: ReviewCard } | null = null;
+    try {
+      body = raw ? (JSON.parse(raw) as { error?: string; message?: string; item?: ReviewCard }) : null;
+    } catch {
+      body = null;
+    }
+    setPending(false);
+    if (!response.ok || !body?.item) {
+      const detail = saveErrorText(response.status, raw, body);
+      setError(detail);
+      onDecided(card, detail);
+      return;
+    }
+    onChange(body.item);
+    onDecided(body.item, body.message || "Moved back to the Inbox.");
+  }
+
   async function schedule(auto: boolean) {
     setPending(true);
     setError("");
@@ -307,6 +335,17 @@ function InboxCard({
         <p className="mt-3 rounded-2xl bg-bad px-3 py-2 text-sm font-semibold text-white" data-testid="schedule-error">
           {card.scheduleError}
         </p>
+      ) : null}
+      {card.currentStatus === "approved" || card.currentStatus === "scheduled" ? (
+        <button
+          type="button"
+          data-testid="move-back"
+          disabled={pending}
+          className="mt-3 min-h-11 w-full rounded-full border border-line font-semibold"
+          onClick={() => void moveBack()}
+        >
+          Move back to Inbox
+        </button>
       ) : null}
       {card.currentStatus === "approved" && (card.itemType === "post" || card.itemType === "reel") ? (
         <div className="mt-3 flex flex-col gap-2" data-testid="schedule-override">
