@@ -46,11 +46,10 @@ export async function webhookSigningSecret(): Promise<string> {
   }
 }
 
-/** Fire-and-forget. A failed POST must not undo the save. Never log the secret or the signature. */
-export async function notifyRoutine(event: RoutineEvent): Promise<void> {
+export async function notifyRoutinePayload(payload: Record<string, unknown>): Promise<void> {
   try {
     const secret = await webhookSigningSecret();
-    const raw = JSON.stringify(event);
+    const raw = JSON.stringify(payload);
     await fetch(ROUTINE_URL, {
       method: "POST",
       headers: {
@@ -63,4 +62,9 @@ export async function notifyRoutine(event: RoutineEvent): Promise<void> {
     const message = error instanceof Error ? error.message : "webhook failed";
     console.error("routine webhook failed", message.slice(0, 180));
   }
+}
+
+/** Fire-and-forget. A failed POST must not undo the save. Never log the secret or the signature. */
+export async function notifyRoutine(event: RoutineEvent): Promise<void> {
+  await notifyRoutinePayload(event);
 }

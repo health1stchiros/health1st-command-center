@@ -14,6 +14,8 @@ import {
 } from "./schedule-plan";
 import { formatWhen } from "./time";
 import { fillBooking } from "./booking";
+import { signedMediaUrls } from "./media-sign";
+import { notifyRoutinePayload } from "./webhook";
 
 const SOCIAL_TYPES = new Set(["post", "reel"]);
 
@@ -41,21 +43,43 @@ export async function scheduleApprovedPost(
   if ("error" in slot) return slot;
   const reason = slot.reason;
 
+  const media = parseMedia(item.mediaJson);
+  const video = isVideoPost(item.format, media);
+
   if (!socialConfigured()) {
+    const includeGbp = shouldPostGbp(occupied, slot.day);
+    const platforms = queuedPlatforms(item.platforms, video, includeGbp);
+    const caption = feedCaption(fillBooking(item.caption), item.hashtags) || item.title;
+    const gbp = gbpCaption(fillBooking(item.googleCopy) || caption);
     const updated = await prisma.reviewItem.update({
       where: { postKey },
       data: {
         currentStatus: "approved",
+        scheduledFor: slot.at.toISOString(),
+        scheduledPlatforms: JSON.stringify(platforms),
         suggestedSchedule: `${slot.day} ${slot.time} CT`,
         scheduleReason: reason,
-        scheduleError: "The GoHighLevel private key is not added yet. The post is approved and was not scheduled.",
+        scheduleError: null,
+        progress: "queued",
+        progressNote: "Approved – queued for scheduling",
       },
     });
-    return { message: updated.scheduleError ?? "Approved.", item: toCard(updated) };
+    await notifyRoutinePayload({
+      event: "post_approved",
+      post_id: updated.id,
+      post_key: updated.postKey,
+      scheduled_at: slot.at.toISOString(),
+      platforms,
+      caption,
+      gbp_caption: gbp,
+      media_urls: await signedMediaUrls(media.map((file) => file.url)),
+      cta: fillBooking(updated.cta),
+    });
+    return {
+      message: `Approved – queued for scheduling · ${formatWhen(slot.at)}.`,
+      item: toCard(updated),
+    };
   }
-
-  const media = parseMedia(item.mediaJson);
-  const video = isVideoPost(item.format, media);
 
   const accountsResult = await listSocialAccounts();
   if (!accountsResult.ok) return fail(postKey, accountsResult.error);
@@ -128,7 +152,11 @@ async function fail(postKey: string, error: string): Promise<{ message: string; 
 
 async function occupiedSlots(postKey: string): Promise<{ iso: string; platforms: string[]; purpose: string | null }[]> {
   const rows = await prisma.reviewItem.findMany({
-    where: { currentStatus: "scheduled", scheduledFor: { not: null }, postKey: { not: postKey } },
+    where: {
+      scheduledFor: { not: null },
+      postKey: { not: postKey },
+      OR: [{ currentStatus: "scheduled" }, { currentStatus: "approved", progress: "queued" }],
+    },
     select: { scheduledFor: true, scheduledPlatforms: true, purpose: true },
   });
   const local = rows
@@ -166,6 +194,15 @@ function parseMedia(value: string): { url: string; type: string }[] {
   } catch {
     return [];
   }
+}
+
+function queuedPlatforms(platformsJson: string, video: boolean, includeGbp: boolean): string[] {
+  const listed = parseList(platformsJson).map((platform) => platformLabel(platform));
+  const platforms = listed.length ? [...new Set(listed)] : ["Instagram", "Facebook"];
+  if (video && !platforms.includes("YouTube")) platforms.push("YouTube");
+  if (includeGbp && !platforms.includes("Google Business")) platforms.push("Google Business");
+  if (!includeGbp) return platforms.filter((platform) => platform !== "Google Business");
+  return platforms;
 }
 
 function parseList(value: string | null): string[] {

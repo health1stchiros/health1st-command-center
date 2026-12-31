@@ -304,6 +304,9 @@ function InboxCard({
         {card.cta ? <span className="rounded-full bg-soft px-2 py-1 text-xs font-semibold">CTA · {card.cta}</span> : null}
         {card.format ? <span className="rounded-full bg-soft px-2 py-1 text-xs font-semibold">Format · {card.format}</span> : null}
         {card.needsFilming ? <span className="rounded-full bg-butter px-2 py-1 text-xs font-semibold">Needs filming</span> : null}
+        {card.badges.filter((badge) => /hold/i.test(badge)).map((badge) => (
+          <span key={badge} className="rounded-full bg-bad px-2 py-1 text-xs font-semibold text-white">{badge}</span>
+        ))}
       </div>
       {card.filmingBrief ? <p className="mt-2 whitespace-pre-wrap text-sm leading-6">{card.filmingBrief}</p> : null}
       {card.readinessNote ? <p className="mt-2 rounded-2xl bg-butter px-3 py-2 text-sm">{card.readinessNote}</p> : null}
@@ -343,7 +346,8 @@ function InboxCard({
       ) : null}
       {card.currentStatus === "approved" && card.approvedAt ? (
         <p className="mt-3 rounded-full bg-good px-3 py-1 text-sm font-semibold text-white" data-testid="approved-badge">
-          Approved · {new Date(card.approvedAt).toLocaleString("en-US", { timeZone: "America/Chicago" })}
+          {card.progress === "queued" ? "Approved – queued for scheduling" : "Approved"}
+          {card.scheduledFor ? ` · ${new Date(card.scheduledFor).toLocaleString("en-US", { timeZone: "America/Chicago" })}` : ` · ${new Date(card.approvedAt).toLocaleString("en-US", { timeZone: "America/Chicago" })}`}
         </p>
       ) : null}
       {card.scheduleError ? (

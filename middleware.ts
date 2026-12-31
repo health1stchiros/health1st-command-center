@@ -4,7 +4,7 @@ import { requireIdentity } from "./cursor/identity";
 
 export async function middleware(request: NextRequest) {
   try {
-    if (request.nextUrl.pathname.startsWith("/media/")) {
+    if (request.nextUrl.pathname.startsWith("/media/") && !request.nextUrl.pathname.startsWith("/media-signed/")) {
       try {
         const identity = await requireIdentity(request);
         if (identity instanceof Response) return identity;

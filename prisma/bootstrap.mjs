@@ -137,6 +137,19 @@ export async function bootstrap() {
         randomBytes(32).toString("hex"),
       ]);
     }
+    const mediaSigning = await client.query(`select "id" from "AppSetting" where "id" = 'media-signing-secret'`);
+    if (mediaSigning.rowCount === 0) {
+      await client.query(`insert into "AppSetting" ("id", "value", "updatedAt") values ('media-signing-secret', $1, current_timestamp)`, [
+        randomBytes(32).toString("hex"),
+      ]);
+    }
+    const { applyInboxUpgrade } = await import("./apply-inbox-upgrade.mjs");
+    await applyInboxUpgrade(client, root);
+    await client.query(`
+      update "ReviewItem"
+      set "scheduleError" = null
+      where "scheduleError" like '%private key is not added%'
+    `);
     await client.query(`
       create table if not exists "ServerError" (
         "id" text not null,

@@ -1,6 +1,7 @@
 import { prisma } from "./prisma";
 import { toCard, type ReviewCard } from "./review";
 import { deleteSocialPost, socialConfigured } from "./ghl-social";
+import { notifyRoutinePayload } from "./webhook";
 
 export async function moveBackToInbox(
   postKey: string,
@@ -13,10 +14,7 @@ export async function moveBackToInbox(
   }
 
   const ids = parseIds(item.ghlPostIds);
-  if (ids.length > 0) {
-    if (!socialConfigured()) {
-      return { error: "This post has a GoHighLevel id, but the private key is not added, so the scheduled post cannot be removed.", status: 400 };
-    }
+  if (ids.length > 0 && socialConfigured()) {
     for (const id of ids) {
       const deleted = await deleteSocialPost(id);
       if (!deleted.ok) return { error: deleted.error, status: 502 };
@@ -47,6 +45,12 @@ export async function moveBackToInbox(
       itemVersion: item.version,
       actorName,
     },
+  });
+  await notifyRoutinePayload({
+    event: "post_moved_back",
+    post_key: postKey,
+    ghl_post_id: ids[0] ?? null,
+    ghl_post_ids: ids,
   });
   return { message: "Moved back to the Inbox.", item: toCard(updated) };
 }
