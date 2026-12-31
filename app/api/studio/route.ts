@@ -8,7 +8,7 @@ import { queueTalkingReel } from "@/lib/gina-queue";
 export async function GET(request: Request) {
   const viewer = await requireDashboard(request);
   if (viewer instanceof Response) return viewer;
-  const [reels, shots, assets, memos, ideas] = await Promise.all([
+  const [reels, shots, assets, memos, ideas, postIdeas] = await Promise.all([
     prisma.studioReel.findMany({ orderBy: [{ sortOrder: "asc" }, { title: "asc" }] }),
     prisma.studioShot.findMany({ orderBy: [{ sortOrder: "asc" }, { title: "asc" }] }),
     prisma.studioAsset.findMany({
@@ -20,8 +20,12 @@ export async function GET(request: Request) {
       select: { id: true, title: true, idea: true, mime: true, createdAt: true },
     }),
     prisma.studioIdea.findMany({ orderBy: { createdAt: "desc" } }),
+    prisma.postIdea.findMany({
+      orderBy: { createdAt: "desc" },
+      select: { id: true, body: true, fromName: true, status: true, mediaMime: true, createdAt: true },
+    }),
   ]);
-  return NextResponse.json({ reels, shots, assets, memos, ideas });
+  return NextResponse.json({ reels, shots, assets, memos, ideas, postIdeas });
 }
 
 async function POSTHandler(request: Request) {

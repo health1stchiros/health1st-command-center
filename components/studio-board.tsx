@@ -19,19 +19,23 @@ export type StudioIdea = { id: string; bank: string; title: string; body: string
 
 const HIPAA = "No patients on camera without signed consent, and no health details.";
 
-const SECTIONS = ["Record", "Together", "Photos", "Library", "Voice", "Banks"] as const;
+const SECTIONS = ["Record", "Together", "Photos", "Library", "Voice", "Banks", "Ideas"] as const;
+
+export type PostIdea = { id: string; body: string; fromName: string; status: string; mediaMime: string | null };
 
 export function StudioBoard({
   reels,
   assets,
   memos,
   ideas,
+  postIdeas,
   initialReel,
 }: {
   reels: StudioReel[];
   assets: StudioAsset[];
   memos: StudioMemo[];
   ideas: StudioIdea[];
+  postIdeas: PostIdea[];
   initialReel?: string;
 }) {
   const router = useRouter();
@@ -225,6 +229,8 @@ export function StudioBoard({
 
       {section === "Voice" ? <Voice memos={memos} onRecord={recordMemo} onChanged={() => router.refresh()} /> : null}
 
+      {section === "Ideas" ? <PostIdeas ideas={postIdeas} onChanged={() => router.refresh()} onMessage={setMessage} /> : null}
+
       {section === "Banks" ? (
         <Banks
           ideas={ideas}
@@ -416,6 +422,102 @@ function Banks({
             <button type="button" className="min-h-11 rounded-full border border-line px-4 text-sm font-semibold" onClick={() => void onSave(idea.title, idea.body)}>
               Save as reel
             </button>
+          </div>
+        </article>
+      ))}
+    </section>
+  );
+}
+
+const STATUS_LABEL: Record<string, string> = { new: "New", in_progress: "In progress", drafted: "Drafted" };
+
+function PostIdeas({
+  ideas,
+  onChanged,
+  onMessage,
+}: {
+  ideas: PostIdea[];
+  onChanged: () => void;
+  onMessage: (message: string) => void;
+}) {
+  const [body, setBody] = useState("");
+  const [fromName, setFromName] = useState("Dr. Gina");
+  const [file, setFile] = useState<File | null>(null);
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    const form = new FormData();
+    form.set("body", body);
+    form.set("fromName", fromName);
+    if (file) form.set("file", file);
+    const response = await fetch("/api/studio/post-ideas", { method: "POST", body: form });
+    const payload = (await response.json().catch(() => null)) as { error?: string } | null;
+    if (!response.ok) {
+      onMessage(payload?.error || "Could not save that idea.");
+      return;
+    }
+    setBody("");
+    setFile(null);
+    onMessage("Idea saved.");
+    onChanged();
+  }
+
+  async function setStatus(id: string, status: string) {
+    const response = await fetch("/api/studio/post-ideas", {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ id, status }),
+    });
+    if (!response.ok) onMessage("Could not update that idea.");
+    onChanged();
+  }
+
+  return (
+    <section className="space-y-3" data-testid="post-ideas">
+      <h2 className="font-serif text-2xl">Post Ideas</h2>
+      <form className="space-y-3 rounded-card border border-line bg-card p-4" onSubmit={(event) => void submit(event)}>
+        <label className="block text-sm font-semibold">
+          Idea
+          <textarea value={body} onChange={(event) => setBody(event.target.value)} className="mt-1 w-full rounded-2xl border border-line p-3" rows={4} />
+        </label>
+        <label className="block text-sm font-semibold">
+          From
+          <select value={fromName} onChange={(event) => setFromName(event.target.value)} className="mt-1 min-h-11 w-full rounded-2xl border border-line bg-card px-3">
+            <option>Dr. Gina</option>
+            <option>Raquel</option>
+          </select>
+        </label>
+        <label className="block text-sm font-semibold">
+          Photo or video, optional
+          <input type="file" accept="image/*,video/*" className="mt-1 block w-full text-sm" onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
+        </label>
+        <button type="submit" className="min-h-11 w-full rounded-full bg-accent font-semibold text-white">
+          Save idea
+        </button>
+      </form>
+      {ideas.length === 0 ? <p className="text-sm text-muted">No post ideas yet.</p> : null}
+      {ideas.map((idea) => (
+        <article key={idea.id} className="rounded-card border border-line bg-card p-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+            {idea.fromName} · {STATUS_LABEL[idea.status] || idea.status}
+          </p>
+          <p className="mt-2 whitespace-pre-wrap text-sm leading-6">{idea.body}</p>
+          {idea.mediaMime?.startsWith("video/") ? (
+            <video className="mt-2 w-full rounded-2xl" src={`/api/studio/post-ideas/${idea.id}`} controls />
+          ) : idea.mediaMime ? (
+            <img className="mt-2 max-h-64 rounded-2xl" src={`/api/studio/post-ideas/${idea.id}`} alt="" />
+          ) : null}
+          <div className="mt-2 flex flex-wrap gap-2">
+            {(["new", "in_progress", "drafted"] as const).map((status) => (
+              <button
+                key={status}
+                type="button"
+                className={`min-h-11 rounded-full px-3 text-sm font-semibold ${idea.status === status ? "bg-accent text-white" : "border border-line"}`}
+                onClick={() => void setStatus(idea.id, status)}
+              >
+                {STATUS_LABEL[status]}
+              </button>
+            ))}
           </div>
         </article>
       ))}

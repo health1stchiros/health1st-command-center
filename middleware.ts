@@ -5,8 +5,14 @@ import { requireIdentity } from "./cursor/identity";
 export async function middleware(request: NextRequest) {
   try {
     if (request.nextUrl.pathname.startsWith("/media/")) {
-      const identity = await requireIdentity(request);
-      if (identity instanceof Response) return identity;
+      try {
+        const identity = await requireIdentity(request);
+        if (identity instanceof Response) return identity;
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "identity check failed";
+        console.error("media identity failed", message);
+        return NextResponse.json({ error: "unauthorized", message }, { status: 401 });
+      }
     }
     return NextResponse.next();
   } catch (error) {

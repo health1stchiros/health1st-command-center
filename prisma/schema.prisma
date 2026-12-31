@@ -196,6 +196,20 @@ model StudioMemo {
   createdAt DateTime @default(now())
 }
 
+model PostIdea {
+  id         String   @id @default(cuid())
+  body       String
+  fromName   String
+  status     String   @default("new")
+  mediaMime  String?
+  mediaBytes Bytes?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}
+
 model StudioIdea {
   id        String   @id @default(cuid())
   bank      String

@@ -106,13 +106,34 @@ export async function bootstrap() {
       )
     `);
     await client.query(`create index if not exists "ServerError_createdAt_idx" on "ServerError"("createdAt")`);
+    await client.query(`
+      create table if not exists "PostIdea" (
+        "id" text not null,
+        "body" text not null,
+        "fromName" text not null,
+        "status" text not null default 'new',
+        "mediaMime" text,
+        "mediaBytes" bytea,
+        "createdAt" timestamp(3) not null default current_timestamp,
+        "updatedAt" timestamp(3) not null default current_timestamp,
+        constraint "PostIdea_pkey" primary key ("id")
+      )
+    `);
+    await client.query(`create index if not exists "PostIdea_status_idx" on "PostIdea"("status")`);
+    await client.query(`create index if not exists "PostIdea_createdAt_idx" on "PostIdea"("createdAt")`);
     await hideStoredBookingKeys(client);
-    const { seedDec28 } = await import("./seed-dec28.mjs");
-    await seedDec28(client);
-    const { seedStudioPack } = await import("./seed-studio-pack.mjs");
-    await seedStudioPack(client);
-    const { seedInboxMedia } = await import("./seed-inbox-media.mjs");
-    await seedInboxMedia(client);
+    await runSeed("dec28", async () => {
+      const { seedDec28 } = await import("./seed-dec28.mjs");
+      await seedDec28(client);
+    });
+    await runSeed("studio pack", async () => {
+      const { seedStudioPack } = await import("./seed-studio-pack.mjs");
+      await seedStudioPack(client);
+    });
+    await runSeed("inbox media", async () => {
+      const { seedInboxMedia } = await import("./seed-inbox-media.mjs");
+      await seedInboxMedia(client);
+    });
     console.log("bootstrap: dec 28 drafts, studio pack, and inbox media ready");
   } finally {
     await client.query("select pg_advisory_unlock(7272741)").catch(() => undefined);
@@ -263,6 +284,14 @@ function seed(root) {
     env: process.env,
   });
   console.log("bootstrap: seeded sample rows");
+}
+
+async function runSeed(label, work) {
+  try {
+    await work();
+  } catch (error) {
+    console.error(`bootstrap: ${label} seed failed`, safeError(error));
+  }
 }
 
 async function hideStoredBookingKeys(client) {

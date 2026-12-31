@@ -9,7 +9,7 @@ export const metadata = { title: "Studio" };
 export default async function StudioPage({ searchParams }: { searchParams: Promise<{ reel?: string }> }) {
   const params = await searchParams;
   await requireStaffPage();
-  const [reels, assets, memos, ideas] = await Promise.all([
+  const [reels, assets, memos, ideas, postIdeas] = await Promise.all([
     prisma.studioReel.findMany({ orderBy: [{ sortOrder: "asc" }, { title: "asc" }] }),
     prisma.studioAsset.findMany({
       orderBy: { createdAt: "desc" },
@@ -20,6 +20,10 @@ export default async function StudioPage({ searchParams }: { searchParams: Promi
       select: { id: true, title: true, idea: true, mime: true },
     }),
     prisma.studioIdea.findMany({ orderBy: { createdAt: "desc" } }),
+    prisma.postIdea.findMany({
+      orderBy: { createdAt: "desc" },
+      select: { id: true, body: true, fromName: true, status: true, mediaMime: true },
+    }),
   ]);
 
   return (
@@ -34,6 +38,7 @@ export default async function StudioPage({ searchParams }: { searchParams: Promi
         assets={assets}
         memos={memos}
         ideas={ideas}
+        postIdeas={postIdeas}
         initialReel={params.reel}
       />
     </>
