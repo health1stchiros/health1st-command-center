@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
@@ -113,6 +114,29 @@ export async function bootstrap() {
     await client.query(`alter table "ReviewItem" add column if not exists "scheduledPlatforms" text`);
     await client.query(`alter table "ReviewItem" add column if not exists "ghlPostIds" text`);
     await client.query(`alter table "ReviewItem" add column if not exists "scheduleError" text`);
+    await client.query(`alter table "ReviewItem" add column if not exists "scheduleReason" text`);
+    await client.query(`alter table "ReviewItem" add column if not exists "purpose" text`);
+    await client.query(`alter table "ReviewItem" add column if not exists "authorityAngle" text`);
+    await client.query(`alter table "ReviewItem" add column if not exists "offer" text`);
+    await client.query(`alter table "ReviewItem" add column if not exists "needsFilming" boolean not null default false`);
+    await client.query(`alter table "ReviewItem" add column if not exists "filmingBrief" text`);
+    await client.query(`alter table "PostIdea" add column if not exists "kind" text not null default 'idea'`);
+    await client.query(`alter table "PostIdea" add column if not exists "link" text`);
+    await client.query(`alter table "PostIdea" add column if not exists "note" text`);
+    await client.query(`
+      create table if not exists "AppSetting" (
+        "id" text not null,
+        "value" text not null,
+        "updatedAt" timestamp(3) not null default current_timestamp,
+        constraint "AppSetting_pkey" primary key ("id")
+      )
+    `);
+    const signing = await client.query(`select "id" from "AppSetting" where "id" = 'webhook-signing-secret'`);
+    if (signing.rowCount === 0) {
+      await client.query(`insert into "AppSetting" ("id", "value", "updatedAt") values ('webhook-signing-secret', $1, current_timestamp)`, [
+        randomBytes(32).toString("hex"),
+      ]);
+    }
     await client.query(`
       create table if not exists "ServerError" (
         "id" text not null,

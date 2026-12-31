@@ -30,11 +30,24 @@ export async function scheduleApprovedPost(
   if (item.currentStatus === "scheduled" && item.ghlPostIds) {
     return { error: "This post is already scheduled.", status: 400 };
   }
+  const occupied = await occupiedSlots(postKey);
+  const slot = when
+    ? manualSlot(when)
+    : nextOpenSlot(
+        new Date(),
+        occupied.map((row) => ({ iso: row.iso, purpose: row.purpose })),
+        item.purpose,
+      );
+  if ("error" in slot) return slot;
+  const reason = slot.reason;
+
   if (!socialConfigured()) {
     const updated = await prisma.reviewItem.update({
       where: { postKey },
       data: {
         currentStatus: "approved",
+        suggestedSchedule: `${slot.day} ${slot.time} CT`,
+        scheduleReason: reason,
         scheduleError: "The GoHighLevel private key is not added yet. The post is approved and was not scheduled.",
       },
     });
@@ -43,9 +56,6 @@ export async function scheduleApprovedPost(
 
   const media = parseMedia(item.mediaJson);
   const video = isVideoPost(item.format, media);
-  const occupied = await occupiedSlots(postKey);
-  const slot = when ? manualSlot(when) : nextOpenSlot(new Date(), occupied.map((row) => row.iso));
-  if ("error" in slot) return slot;
 
   const accountsResult = await listSocialAccounts();
   if (!accountsResult.ok) return fail(postKey, accountsResult.error);
@@ -95,6 +105,8 @@ export async function scheduleApprovedPost(
       scheduledFor: slot.at.toISOString(),
       scheduledPlatforms: JSON.stringify(platforms),
       ghlPostIds: JSON.stringify(created.map((row) => row.id)),
+      suggestedSchedule: `${slot.day} ${slot.time} CT`,
+      scheduleReason: reason,
       scheduleError: errors.length ? errors.join(" ") : null,
       progressNote: errors.length ? errors.join(" ") : null,
     },
@@ -114,28 +126,28 @@ async function fail(postKey: string, error: string): Promise<{ message: string; 
   return { message: `Approved, but GoHighLevel did not schedule it. ${error}`.slice(0, 320), item: toCard(updated) };
 }
 
-async function occupiedSlots(postKey: string): Promise<{ iso: string; platforms: string[] }[]> {
+async function occupiedSlots(postKey: string): Promise<{ iso: string; platforms: string[]; purpose: string | null }[]> {
   const rows = await prisma.reviewItem.findMany({
     where: { currentStatus: "scheduled", scheduledFor: { not: null }, postKey: { not: postKey } },
-    select: { scheduledFor: true, scheduledPlatforms: true },
+    select: { scheduledFor: true, scheduledPlatforms: true, purpose: true },
   });
   const local = rows
     .filter((row) => row.scheduledFor)
-    .map((row) => ({ iso: row.scheduledFor as string, platforms: parseList(row.scheduledPlatforms) }));
+    .map((row) => ({ iso: row.scheduledFor as string, platforms: parseList(row.scheduledPlatforms), purpose: row.purpose }));
   const seen = new Set(local.map((row) => row.iso.slice(0, 16)));
   const remote = (await listScheduledDays())
     .filter((iso) => !seen.has(iso.slice(0, 16)))
-    .map((iso) => ({ iso, platforms: [] as string[] }));
+    .map((iso) => ({ iso, platforms: [] as string[], purpose: null }));
   return [...local, ...remote];
 }
 
-function manualSlot(when: { day: string; time: string }): { at: Date; day: string; time: string } | { error: string; status: number } {
+function manualSlot(when: { day: string; time: string }): { at: Date; day: string; time: string; reason: string } | { error: string; status: number } {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(when.day) || !/^\d{2}:\d{2}$/.test(when.time)) {
     return { error: "Pick a date and a time.", status: 400 };
   }
   const at = chicagoWallTime(when.day, when.time);
   if (at.getTime() < Date.now() + 60 * 1000) return { error: "Pick a time at least a minute from now.", status: 400 };
-  return { at, day: when.day, time: when.time };
+  return { at, day: when.day, time: when.time, reason: `Manual time ${when.day} at ${when.time} CT.` };
 }
 
 function parseMedia(value: string): { url: string; type: string }[] {

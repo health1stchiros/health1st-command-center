@@ -60,6 +60,12 @@ model ReviewItem {
   readiness       String?
   readinessNote   String?
   suggestedSchedule String?
+  scheduleReason  String?
+  purpose         String?
+  authorityAngle  String?
+  offer           String?
+  needsFilming    Boolean   @default(false)
+  filmingBrief    String?
   isSample        Boolean   @default(false)
   complianceHold  Boolean   @default(false)
   teamUpdated     Boolean   @default(false)
@@ -198,7 +204,10 @@ model StudioMemo {
 
 model PostIdea {
   id         String   @id @default(cuid())
+  kind       String   @default("idea")
   body       String
+  link       String?
+  note       String?
   fromName   String
   status     String   @default("new")
   mediaMime  String?
@@ -311,6 +320,12 @@ model ServerError {
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+}
+
+model AppSetting {
+  id        String   @id
+  value     String
+  updatedAt DateTime @updatedAt
 }
 
 model DecisionPrompt {

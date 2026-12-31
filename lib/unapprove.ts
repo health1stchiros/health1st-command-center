@@ -32,6 +32,7 @@ export async function moveBackToInbox(
       scheduledFor: null,
       scheduledPlatforms: null,
       ghlPostIds: null,
+      scheduleReason: null,
       progress: null,
       progressNote: null,
     },

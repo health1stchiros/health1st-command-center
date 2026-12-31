@@ -16,7 +16,18 @@ assert.equal(noon.toISOString(), "2026-12-31T18:00:00.000Z");
 
 const slot = nextOpenSlot(new Date("2026-12-30T15:00:00.000Z"), ["2026-12-31T18:00:00.000Z"]);
 assert.equal(slot.day, "2026-12-30");
-assert.equal(slot.time, "12:00");
+assert.equal(slot.time, "11:30");
+assert.match(slot.reason, /late-morning/);
+
+const rotated = nextOpenSlot(
+  new Date("2026-12-30T15:00:00.000Z"),
+  [
+    { iso: "2026-12-30T18:00:00.000Z", purpose: "mirror" },
+    { iso: "2027-01-01T18:00:00.000Z", purpose: "offer" },
+  ],
+  "mirror",
+);
+assert.equal(rotated.day, "2027-01-02");
 
 const caption = gbpCaption("Call 651-455-5463 to book.");
 assert.equal(caption.includes("651"), false);

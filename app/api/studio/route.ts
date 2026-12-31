@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { clip } from "@/lib/guard";
 import { requireDashboard } from "@/lib/viewer";
 import { queueTalkingReel } from "@/lib/gina-queue";
+import { notifyRoutine } from "@/lib/webhook";
 
 export async function GET(request: Request) {
   const viewer = await requireDashboard(request);
@@ -58,6 +59,15 @@ async function POSTHandler(request: Request) {
     const text = clip(body.body, 2000);
     if (!bank || !title || !text) return NextResponse.json({ error: "Add a title and the idea." }, { status: 400 });
     const idea = await prisma.studioIdea.create({ data: { bank, title, body: text } });
+    void notifyRoutine({
+      id: idea.id,
+      type: "idea",
+      text: `${title}\n${text}`,
+      link: null,
+      media_urls: [],
+      from: viewer.name,
+      created_at: idea.createdAt.toISOString(),
+    });
     if (bank === "talking" || /talking/i.test(`${title} ${text}`)) {
       const reel = await prisma.studioReel.create({
         data: { reelKey: `talk-${idea.id}`, title, script: text, sortOrder: 100 },

@@ -68,7 +68,7 @@ export default async function TodayPage() {
     },
     ...sections.map((section) => ({ title: section.title, body: section.body })),
   ];
-  const reviewPosts = cards.filter((card) => !card.isSample && !card.incomplete && (card.currentStatus === "needs_review" || card.currentStatus === "edited"));
+  const reviewPosts = cards.filter((card) => !card.isSample && !card.incomplete && !card.needsFilming && (card.currentStatus === "needs_review" || card.currentStatus === "edited"));
   const firstName = viewer.name.split(" ")[0];
 
   return (

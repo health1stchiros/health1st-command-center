@@ -55,13 +55,18 @@ export async function listScheduledDays(): Promise<string[]> {
   const record = asRecord(result.json);
   const results = asRecord(record?.results);
   const rows = Array.isArray(results?.posts) ? results.posts : [];
-  return rows
-    .map((row) => {
-      const item = asRecord(row);
-      const when = item && (typeof item.scheduleDate === "string" ? item.scheduleDate : typeof item.displayDate === "string" ? item.displayDate : "");
-      return when || "";
-    })
-    .filter(Boolean);
+  const seen = new Set<string>();
+  const days: string[] = [];
+  for (const row of rows) {
+    const item = asRecord(row);
+    const when = item && (typeof item.scheduleDate === "string" ? item.scheduleDate : typeof item.displayDate === "string" ? item.displayDate : "");
+    if (!when) continue;
+    const minute = when.slice(0, 16);
+    if (seen.has(minute)) continue;
+    seen.add(minute);
+    days.push(when);
+  }
+  return days;
 }
 
 export async function uploadSocialMedia(source: { url: string; type: string }): Promise<{ ok: true; media: GhlMedia } | { ok: false; error: string }> {

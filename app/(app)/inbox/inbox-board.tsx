@@ -17,7 +17,7 @@ type Tab = (typeof TABS)[number]["id"];
 
 function inTab(item: ReviewCard, tab: Tab) {
   if (tab === "all") return true;
-  if (tab === "pending") return item.currentStatus === "needs_review" || item.currentStatus === "edited";
+  if (tab === "pending") return !item.needsFilming && (item.currentStatus === "needs_review" || item.currentStatus === "edited");
   if (tab === "needs_edits") return item.currentStatus === "needs_edits" || item.currentStatus === "edits_requested";
   if (tab === "approved") return item.currentStatus === "approved";
   if (tab === "scheduled") return item.currentStatus === "scheduled" || item.currentStatus === "posted";
@@ -297,6 +297,15 @@ function InboxCard({
       <p className="mt-1 text-sm text-muted">
         {[card.format, card.platforms.join(" · "), card.suggestedSchedule].filter(Boolean).join(" · ")}
       </p>
+      <div className="mt-2 flex flex-wrap gap-2" data-testid="formula-tags">
+        {card.purpose ? <span className="rounded-full bg-soft px-2 py-1 text-xs font-semibold">Purpose · {card.purpose}</span> : null}
+        {card.authorityAngle ? <span className="rounded-full bg-soft px-2 py-1 text-xs font-semibold">Authority · {card.authorityAngle}</span> : null}
+        {card.offer ? <span className="rounded-full bg-soft px-2 py-1 text-xs font-semibold">Offer · {card.offer}</span> : null}
+        {card.cta ? <span className="rounded-full bg-soft px-2 py-1 text-xs font-semibold">CTA · {card.cta}</span> : null}
+        {card.format ? <span className="rounded-full bg-soft px-2 py-1 text-xs font-semibold">Format · {card.format}</span> : null}
+        {card.needsFilming ? <span className="rounded-full bg-butter px-2 py-1 text-xs font-semibold">Needs filming</span> : null}
+      </div>
+      {card.filmingBrief ? <p className="mt-2 whitespace-pre-wrap text-sm leading-6">{card.filmingBrief}</p> : null}
       {card.readinessNote ? <p className="mt-2 rounded-2xl bg-butter px-3 py-2 text-sm">{card.readinessNote}</p> : null}
       <MediaPreview media={card.media} title={card.title} />
       {card.hook ? (
@@ -324,6 +333,12 @@ function InboxCard({
         <p className="mt-3 rounded-2xl bg-good px-3 py-2 text-sm font-semibold text-white" data-testid="scheduled-badge">
           Scheduled · {new Date(card.scheduledFor).toLocaleString("en-US", { timeZone: "America/Chicago" })}
           {card.scheduledPlatforms.length ? ` · ${card.scheduledPlatforms.join(", ")}` : ""}
+        </p>
+      ) : null}
+      {card.scheduleReason ? (
+        <p className="mt-2 text-sm" data-testid="schedule-reason">
+          {card.suggestedSchedule ? `${card.suggestedSchedule}. ` : ""}
+          {card.scheduleReason}
         </p>
       ) : null}
       {card.currentStatus === "approved" && card.approvedAt ? (

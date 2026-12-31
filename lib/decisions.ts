@@ -21,6 +21,9 @@ export async function applyDecision(input: {
   if (item.incomplete && (input.decision === "approve" || input.decision === "deny")) {
     return { error: "This item is still missing something, so it is not ready for a decision.", status: 400 };
   }
+  if (item.needsFilming && input.decision === "approve") {
+    return { error: "This draft still needs filming. It is in Recording Studio, not ready to post.", status: 400 };
+  }
   if (item.itemType === "todo" && (input.decision === "approve" || input.decision === "deny")) {
     return { error: "To-dos are marked done or flagged for help. They are not publish approvals.", status: 400 };
   }
@@ -194,6 +197,12 @@ async function ensureDecisionReady() {
   await prisma.$executeRawUnsafe(`alter table "ReviewItem" add column if not exists "scheduledPlatforms" text`);
   await prisma.$executeRawUnsafe(`alter table "ReviewItem" add column if not exists "ghlPostIds" text`);
   await prisma.$executeRawUnsafe(`alter table "ReviewItem" add column if not exists "scheduleError" text`);
+  await prisma.$executeRawUnsafe(`alter table "ReviewItem" add column if not exists "scheduleReason" text`);
+  await prisma.$executeRawUnsafe(`alter table "ReviewItem" add column if not exists "purpose" text`);
+  await prisma.$executeRawUnsafe(`alter table "ReviewItem" add column if not exists "authorityAngle" text`);
+  await prisma.$executeRawUnsafe(`alter table "ReviewItem" add column if not exists "offer" text`);
+  await prisma.$executeRawUnsafe(`alter table "ReviewItem" add column if not exists "needsFilming" boolean not null default false`);
+  await prisma.$executeRawUnsafe(`alter table "ReviewItem" add column if not exists "filmingBrief" text`);
 }
 
 function safeOptions(value: string): string[] {

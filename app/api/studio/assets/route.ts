@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { clip } from "@/lib/guard";
 import { mediaLimit } from "@/lib/media";
 import { requireDashboard } from "@/lib/viewer";
+import { absoluteMedia, appOrigin, notifyRoutine } from "@/lib/webhook";
 
 async function POSTHandler(request: Request) {
   const viewer = await requireDashboard(request);
@@ -22,6 +23,15 @@ async function POSTHandler(request: Request) {
   const asset = await prisma.studioAsset.create({
     data: { kind, title, tag, mime: file.type.split(";")[0].toLowerCase(), bytes: Buffer.from(bytes) },
     select: { id: true, kind: true, title: true, tag: true, mime: true, createdAt: true },
+  });
+  void notifyRoutine({
+    id: asset.id,
+    type: "upload",
+    text: asset.title,
+    link: null,
+    media_urls: absoluteMedia(appOrigin(request), [`/api/studio/assets/${asset.id}`]),
+    from: viewer.name,
+    created_at: asset.createdAt.toISOString(),
   });
   return NextResponse.json({ asset });
 }
