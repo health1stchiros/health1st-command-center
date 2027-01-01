@@ -6,6 +6,7 @@ import { RememberedName } from "@/components/remembered-name";
 import { SwipeDeck } from "@/components/swipe-deck";
 import { readFollowUps } from "@/lib/ghl";
 import { prisma } from "@/lib/prisma";
+import { applyGoalsUpdateOnLoad } from "@/lib/goals-update";
 import { countNeedsGina } from "@/lib/newsletter";
 import { countNeedsReview, listCards } from "@/lib/review";
 import { buildStand, type GoalRow, type MilestoneRow, type WeekRow } from "@/lib/stand";
@@ -19,6 +20,7 @@ export const metadata = { title: "Dashboard" };
 
 export default async function TodayPage() {
   await requireStaffPage();
+  await applyGoalsUpdateOnLoad();
   const viewer = await viewerLabel();
   const today = todayChicago();
   const weekStart = mondayOnOrBefore(today);

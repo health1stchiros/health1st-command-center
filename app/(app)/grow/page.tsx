@@ -4,12 +4,14 @@ import { prisma } from "@/lib/prisma";
 import { buildStand, type GoalRow, type MilestoneRow, type WeekRow } from "@/lib/stand";
 import { formatShort, mondayOnOrBefore, todayChicago } from "@/lib/time";
 import { requireStaffPage } from "@/lib/auth";
+import { applyGoalsUpdateOnLoad } from "@/lib/goals-update";
 import { GrowBoard } from "./grow-board";
 
 export const metadata = { title: "Grow" };
 
 export default async function GrowPage() {
   await requireStaffPage();
+  await applyGoalsUpdateOnLoad();
   const today = todayChicago();
   const weekStart = mondayOnOrBefore(today);
   const [weeks, goals, milestones, ghl] = await Promise.all([
