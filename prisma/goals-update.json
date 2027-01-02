@@ -1,0 +1,12 @@
+{
+  "id": "goals-2027-01-02",
+  "date": "2027-01-02",
+  "goals": {
+    "revenue-month": 58,
+    "new-patients-month": 0,
+    "visits-week": 78,
+    "recall-month": 0
+  },
+  "weekStart": "2026-12-28",
+  "weeklyVisits": 78
+}

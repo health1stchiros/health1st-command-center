@@ -68,9 +68,15 @@ export async function getSession() {
 }
 
 export async function requireStaffPage() {
-  const identity = await getIdentity(await headers());
-  if (!identity.verified) redirect("/sign-in");
-  return { displayName: identity.name || "Clinic team" };
+  try {
+    const identity = await getIdentity(await headers());
+    if (!identity.verified) redirect("/sign-in");
+    const name = typeof identity.name === "string" ? identity.name.trim() : "";
+    return { displayName: name || "Clinic team" };
+  } catch (error) {
+    if (error && typeof error === "object" && "digest" in error) throw error;
+    redirect("/sign-in");
+  }
 }
 
 export async function destroySession() {

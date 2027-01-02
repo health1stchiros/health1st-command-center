@@ -69,7 +69,7 @@ Slide 4. INSiGHT nerve scans. Get to the why. Hands only in the photo.
 Slide 5. Infrared sauna and SoftWave, all under one roof. Patient in the SoftWave photo: signed release required.
 Slide 6. New-patient VIP self-pay $149 (a $249 value). Book through the link in bio, comment FIRST, or call 651-455-5463. More info: health1stchiros.com/new-patients.
 Slide 7. What happens at your first visit: your story, INSiGHT scans, a gentle exam, your plan. Bottom bar: New-patient VIP self-pay $149 (a $249 value). Book via link in bio or call 651-455-5463. health1stchiros.com/new-patients. Standalone first-visit design DAHd6ZkUQpM.$s$,
-  "notes" = 'Draft only. Nothing is posted. CTA is Comment FIRST. FIRST is a live GHL keyword automation (exact match, pinned posts only) and sends the first-visit DM. Link in bio and the Google Book button: https://portal.sked.life/new-patient?key=295b8388573c58189c46526f3f23133b95ddc43b6c3b23c93befc35e8fbd6f1d. More info stays health1stchiros.com/new-patients. Do not print the long booking URL on the graphics. Canva folder: https://www.canva.com/folder/FAHd6qt0aOQ',
+  "notes" = 'Draft only. Nothing is posted. CTA is Comment FIRST. FIRST is a live GHL keyword automation (exact match, pinned posts only) and sends the first-visit DM. Link in bio and the Google Book button: {{SKED_BOOKING_URL}}. More info stays health1stchiros.com/new-patients. Do not print the long booking URL on the graphics. Canva folder: https://www.canva.com/folder/FAHd6qt0aOQ',
   "updatedAt" = current_timestamp
 where "postKey" = 'pin-how-to-work';
 

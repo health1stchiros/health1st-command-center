@@ -12,6 +12,7 @@ export async function applyDecision(input: {
   chosenOption?: string | null;
   actorName: string;
 }): Promise<{ message: string; item: ReviewCard } | { error: string; status: number }> {
+  await ensureDecisionReady();
   const item = await prisma.reviewItem.findUnique({ where: { postKey: input.postKey } });
   if (!item) return { error: "Item not found", status: 404 };
   if (input.decision === "approve" && (item.badges ?? "").includes("On hold: release needed")) {
@@ -19,6 +20,9 @@ export async function applyDecision(input: {
   }
   if (item.incomplete && (input.decision === "approve" || input.decision === "deny")) {
     return { error: "This item is still missing something, so it is not ready for a decision.", status: 400 };
+  }
+  if (item.needsFilming && input.decision === "approve") {
+    return { error: "This draft still needs filming. It is in Recording Studio, not ready to post.", status: 400 };
   }
   if (item.itemType === "todo" && (input.decision === "approve" || input.decision === "deny")) {
     return { error: "To-dos are marked done or flagged for help. They are not publish approvals.", status: 400 };
@@ -65,6 +69,21 @@ export async function applyDecision(input: {
     item_version: item.version,
     decided_at_iso: decision.decidedAt.toISOString(),
   });
+  if (input.decision === "approve" && (updated.itemType === "post" || updated.itemType === "reel")) {
+    try {
+      const { scheduleApprovedPost } = await import("./schedule-post");
+      const scheduled = await scheduleApprovedPost(updated.postKey);
+      if ("error" in scheduled) return { message: messageFor(updated, input), item: toCard(updated) };
+      return scheduled;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Scheduling failed";
+      const kept = await prisma.reviewItem.update({
+        where: { postKey: updated.postKey },
+        data: { currentStatus: "approved", scheduleError: message.slice(0, 280) },
+      });
+      return { message: `Approved, but scheduling failed. ${message}`.slice(0, 320), item: toCard(kept) };
+    }
+  }
   return { message: messageFor(updated, input), item: toCard(updated) };
 }
 
@@ -104,7 +123,7 @@ function messageFor(item: ReviewItem, input: { decision: DecisionName; chosenOpt
     if (item.itemType === "guide" || item.itemType === "landing_page" || item.itemType === "email") {
       return `Approved to go live. Sent to ${item.ownerAgent || "the owner"} to publish.`;
     }
-    return "Approved. The team will schedule it.";
+    return "Approved.";
   }
   if (input.decision === "deny") return "Denied. It won't be posted.";
   if (input.decision === "edit") return "Edit note saved. The team will update it and send it back here.";
@@ -152,6 +171,38 @@ async function pushDecision(body: Record<string, unknown>) {
         .catch(() => undefined);
     }
   }
+}
+
+async function ensureDecisionReady() {
+  await prisma.$executeRawUnsafe(`
+    create table if not exists "Decision" (
+      "id" text not null,
+      "postKey" text not null,
+      "title" text,
+      "decision" text not null,
+      "editNote" text,
+      "destination" text,
+      "chosenOption" text,
+      "ownerAgent" text,
+      "itemType" text,
+      "itemVersion" integer,
+      "actorName" text,
+      "decidedAt" timestamp(3) not null default current_timestamp,
+      "processedResult" text,
+      "pushError" text,
+      constraint "Decision_pkey" primary key ("id")
+    )
+  `);
+  await prisma.$executeRawUnsafe(`alter table "Decision" add column if not exists "actorName" text`);
+  await prisma.$executeRawUnsafe(`alter table "ReviewItem" add column if not exists "scheduledPlatforms" text`);
+  await prisma.$executeRawUnsafe(`alter table "ReviewItem" add column if not exists "ghlPostIds" text`);
+  await prisma.$executeRawUnsafe(`alter table "ReviewItem" add column if not exists "scheduleError" text`);
+  await prisma.$executeRawUnsafe(`alter table "ReviewItem" add column if not exists "scheduleReason" text`);
+  await prisma.$executeRawUnsafe(`alter table "ReviewItem" add column if not exists "purpose" text`);
+  await prisma.$executeRawUnsafe(`alter table "ReviewItem" add column if not exists "authorityAngle" text`);
+  await prisma.$executeRawUnsafe(`alter table "ReviewItem" add column if not exists "offer" text`);
+  await prisma.$executeRawUnsafe(`alter table "ReviewItem" add column if not exists "needsFilming" boolean not null default false`);
+  await prisma.$executeRawUnsafe(`alter table "ReviewItem" add column if not exists "filmingBrief" text`);
 }
 
 function safeOptions(value: string): string[] {

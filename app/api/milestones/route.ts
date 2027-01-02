@@ -1,9 +1,10 @@
+import { withWriteErrors } from "@/lib/server-error";
 import { NextResponse } from "next/server";
 import { clip } from "@/lib/guard";
 import { prisma } from "@/lib/prisma";
 import { requireDashboard } from "@/lib/viewer";
 
-export async function POST(request: Request) {
+async function POSTHandler(request: Request) {
   const viewer = await requireDashboard(request);
   if (viewer instanceof Response) return viewer;
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
@@ -30,3 +31,5 @@ export async function POST(request: Request) {
   });
   return NextResponse.json({ ok: true });
 }
+
+export const POST = withWriteErrors("/api/milestones", "POST", POSTHandler);

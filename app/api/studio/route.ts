@@ -1,13 +1,15 @@
+import { withWriteErrors } from "@/lib/server-error";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { clip } from "@/lib/guard";
 import { requireDashboard } from "@/lib/viewer";
 import { queueTalkingReel } from "@/lib/gina-queue";
+import { notifyRoutine } from "@/lib/webhook";
 
 export async function GET(request: Request) {
   const viewer = await requireDashboard(request);
   if (viewer instanceof Response) return viewer;
-  const [reels, shots, assets, memos, ideas] = await Promise.all([
+  const [reels, shots, assets, memos, ideas, postIdeas] = await Promise.all([
     prisma.studioReel.findMany({ orderBy: [{ sortOrder: "asc" }, { title: "asc" }] }),
     prisma.studioShot.findMany({ orderBy: [{ sortOrder: "asc" }, { title: "asc" }] }),
     prisma.studioAsset.findMany({
@@ -19,11 +21,15 @@ export async function GET(request: Request) {
       select: { id: true, title: true, idea: true, mime: true, createdAt: true },
     }),
     prisma.studioIdea.findMany({ orderBy: { createdAt: "desc" } }),
+    prisma.postIdea.findMany({
+      orderBy: { createdAt: "desc" },
+      select: { id: true, body: true, fromName: true, status: true, mediaMime: true, createdAt: true },
+    }),
   ]);
-  return NextResponse.json({ reels, shots, assets, memos, ideas });
+  return NextResponse.json({ reels, shots, assets, memos, ideas, postIdeas });
 }
 
-export async function POST(request: Request) {
+async function POSTHandler(request: Request) {
   const viewer = await requireDashboard(request);
   if (viewer instanceof Response) return viewer;
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
@@ -53,6 +59,15 @@ export async function POST(request: Request) {
     const text = clip(body.body, 2000);
     if (!bank || !title || !text) return NextResponse.json({ error: "Add a title and the idea." }, { status: 400 });
     const idea = await prisma.studioIdea.create({ data: { bank, title, body: text } });
+    void notifyRoutine({
+      id: idea.id,
+      type: "idea",
+      text: `${title}\n${text}`,
+      link: null,
+      media_urls: [],
+      from: viewer.name,
+      created_at: idea.createdAt.toISOString(),
+    });
     if (bank === "talking" || /talking/i.test(`${title} ${text}`)) {
       const reel = await prisma.studioReel.create({
         data: { reelKey: `talk-${idea.id}`, title, script: text, sortOrder: 100 },
@@ -64,3 +79,5 @@ export async function POST(request: Request) {
 
   return NextResponse.json({ error: "Unknown studio action" }, { status: 400 });
 }
+
+export const POST = withWriteErrors("/api/studio", "POST", POSTHandler);

@@ -17,7 +17,7 @@ type Tab = (typeof TABS)[number]["id"];
 
 function inTab(item: ReviewCard, tab: Tab) {
   if (tab === "all") return true;
-  if (tab === "pending") return item.currentStatus === "needs_review" || item.currentStatus === "edited";
+  if (tab === "pending") return !item.needsFilming && (item.currentStatus === "needs_review" || item.currentStatus === "edited");
   if (tab === "needs_edits") return item.currentStatus === "needs_edits" || item.currentStatus === "edits_requested";
   if (tab === "approved") return item.currentStatus === "approved";
   if (tab === "scheduled") return item.currentStatus === "scheduled" || item.currentStatus === "posted";
@@ -132,6 +132,15 @@ export function InboxBoard({ items: initial, initialKey }: { items: ReviewCard[]
   );
 }
 
+function saveErrorText(
+  status: number,
+  raw: string,
+  body: { error?: string; message?: string; stack?: string[] } | null,
+) {
+  const message = body?.message || body?.error || (raw.trim().startsWith("<") ? "The server returned a page instead of a save result." : raw.trim() || "No response body.");
+  return `Could not save (${status}): ${message}`;
+}
+
 function InboxCard({
   card,
   focused,
@@ -149,7 +158,80 @@ function InboxCard({
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const [pickDay, setPickDay] = useState("");
+  const [pickTime, setPickTime] = useState("12:00");
   const code = card.postKey.replace(/^dec21-/, "").toUpperCase();
+
+  async function moveBack() {
+    if (!window.confirm("Move this post back to the Inbox? If it is scheduled in GoHighLevel, that scheduled post will be removed first.")) return;
+    setPending(true);
+    setError("");
+    const response = await fetch(`/api/review/items/${encodeURIComponent(card.postKey)}/unapprove`, {
+      method: "POST",
+      credentials: "include",
+      cache: "no-store",
+      headers: { accept: "application/json" },
+    });
+    const raw = await response.text();
+    let body: { error?: string; message?: string; item?: ReviewCard } | null = null;
+    try {
+      body = raw ? (JSON.parse(raw) as { error?: string; message?: string; item?: ReviewCard }) : null;
+    } catch {
+      body = null;
+    }
+    setPending(false);
+    if (!response.ok || !body?.item) {
+      const detail = saveErrorText(response.status, raw, body);
+      setError(detail);
+      onDecided(card, detail);
+      return;
+    }
+    onChange(body.item);
+    onDecided(body.item, body.message || "Moved back to the Inbox.");
+  }
+
+  async function schedule(auto: boolean) {
+    setPending(true);
+    setError("");
+    let response = await fetch(`/api/review/items/${encodeURIComponent(card.postKey)}/schedule`, {
+      method: "POST",
+      credentials: "include",
+      cache: "no-store",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify(auto ? { auto: true } : { day: pickDay, time: pickTime }),
+    });
+    let raw = await response.text();
+    if (!raw.trim().startsWith("{")) {
+      const form = new URLSearchParams(auto ? { auto: "1" } : { day: pickDay, time: pickTime });
+      const retry = await fetch(`/api/review/items/${encodeURIComponent(card.postKey)}/schedule`, {
+        method: "POST",
+        credentials: "include",
+        cache: "no-store",
+        headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
+        body: form,
+      });
+      raw = await retry.text();
+      if (!retry.ok || !raw.trim().startsWith("{")) {
+        setPending(false);
+        setError("Could not schedule this post.");
+        return;
+      }
+      response = retry;
+    }
+    let body: { error?: string; message?: string; item?: ReviewCard } | null = null;
+    try {
+      body = raw ? (JSON.parse(raw) as { error?: string; message?: string; item?: ReviewCard }) : null;
+    } catch {
+      body = null;
+    }
+    setPending(false);
+    if (!response.ok || !body?.item) {
+      setError(body?.error || "Could not schedule this post.");
+      return;
+    }
+    onChange(body.item);
+    onDecided(body.item, body.message || "Scheduled.");
+  }
 
   async function decide(decision: "approve" | "deny" | "edit", editNote?: string) {
     setPending(true);
@@ -164,30 +246,35 @@ function InboxCard({
       body: payload,
     });
     let raw = await response.text();
-    if (response.status >= 500 && raw.trim().startsWith("<")) {
+    if (!raw.trim().startsWith("{")) {
+      const form = new URLSearchParams({ postKey: card.postKey, decision, editNote: editNote ?? "" });
       response = await fetch("/api/inbox", {
-        method: "PATCH",
+        method: "POST",
         credentials: "include",
         cache: "no-store",
-        headers,
-        body: JSON.stringify({ postKey: card.postKey, decision, editNote: editNote ?? "" }),
+        headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
+        body: form,
       });
       raw = await response.text();
     }
-    let body: { error?: string; item?: ReviewCard } | null = null;
+    let body: { error?: string; message?: string; stack?: string[]; item?: ReviewCard } | null = null;
     try {
-      body = raw ? (JSON.parse(raw) as { error?: string; item?: ReviewCard }) : null;
+      body = raw ? (JSON.parse(raw) as { error?: string; message?: string; stack?: string[]; item?: ReviewCard }) : null;
     } catch {
       body = null;
     }
     setPending(false);
     if (!response.ok || !body?.item) {
-      const detail = body?.error || (raw.trim().startsWith("<") ? "The server returned a page instead of a save result." : raw.trim().slice(0, 180) || "No response body.");
-      setError(`Could not save (${response.status}): ${detail}`);
+      const detail = saveErrorText(response.status, raw, body);
+      setError(detail);
+      onDecided(card, detail);
       return;
     }
     onChange(body.item);
-    onDecided(body.item, decision === "approve" ? "Approved." : decision === "deny" ? "Denied." : "Edit note saved.");
+    onDecided(
+      body.item,
+      decision === "approve" ? body.message || "Approved." : decision === "deny" ? "Denied." : "Edit note saved.",
+    );
     setEditing(false);
     setDenying(false);
     setNote("");
@@ -210,6 +297,18 @@ function InboxCard({
       <p className="mt-1 text-sm text-muted">
         {[card.format, card.platforms.join(" · "), card.suggestedSchedule].filter(Boolean).join(" · ")}
       </p>
+      <div className="mt-2 flex flex-wrap gap-2" data-testid="formula-tags">
+        {card.purpose ? <span className="rounded-full bg-soft px-2 py-1 text-xs font-semibold">Purpose · {card.purpose}</span> : null}
+        {card.authorityAngle ? <span className="rounded-full bg-soft px-2 py-1 text-xs font-semibold">Authority · {card.authorityAngle}</span> : null}
+        {card.offer ? <span className="rounded-full bg-soft px-2 py-1 text-xs font-semibold">Offer · {card.offer}</span> : null}
+        {card.cta ? <span className="rounded-full bg-soft px-2 py-1 text-xs font-semibold">CTA · {card.cta}</span> : null}
+        {card.format ? <span className="rounded-full bg-soft px-2 py-1 text-xs font-semibold">Format · {card.format}</span> : null}
+        {card.needsFilming ? <span className="rounded-full bg-butter px-2 py-1 text-xs font-semibold">Needs filming</span> : null}
+        {card.badges.filter((badge) => /hold/i.test(badge)).map((badge) => (
+          <span key={badge} className="rounded-full bg-bad px-2 py-1 text-xs font-semibold text-white">{badge}</span>
+        ))}
+      </div>
+      {card.filmingBrief ? <p className="mt-2 whitespace-pre-wrap text-sm leading-6">{card.filmingBrief}</p> : null}
       {card.readinessNote ? <p className="mt-2 rounded-2xl bg-butter px-3 py-2 text-sm">{card.readinessNote}</p> : null}
       <MediaPreview media={card.media} title={card.title} />
       {card.hook ? (
@@ -233,10 +332,62 @@ function InboxCard({
         </p>
       ) : null}
       {card.notes ? <p className="mt-2 text-sm text-muted">{card.notes}</p> : null}
+      {card.currentStatus === "scheduled" && card.scheduledFor ? (
+        <p className="mt-3 rounded-2xl bg-good px-3 py-2 text-sm font-semibold text-white" data-testid="scheduled-badge">
+          Scheduled · {new Date(card.scheduledFor).toLocaleString("en-US", { timeZone: "America/Chicago" })}
+          {card.scheduledPlatforms.length ? ` · ${card.scheduledPlatforms.join(", ")}` : ""}
+        </p>
+      ) : null}
+      {card.scheduleReason ? (
+        <p className="mt-2 text-sm" data-testid="schedule-reason">
+          {card.suggestedSchedule ? `${card.suggestedSchedule}. ` : ""}
+          {card.scheduleReason}
+        </p>
+      ) : null}
       {card.currentStatus === "approved" && card.approvedAt ? (
         <p className="mt-3 rounded-full bg-good px-3 py-1 text-sm font-semibold text-white" data-testid="approved-badge">
-          Approved · {new Date(card.approvedAt).toLocaleString("en-US", { timeZone: "America/Chicago" })}
+          {card.progress === "queued" ? "Approved – queued for scheduling" : "Approved"}
+          {card.scheduledFor ? ` · ${new Date(card.scheduledFor).toLocaleString("en-US", { timeZone: "America/Chicago" })}` : ` · ${new Date(card.approvedAt).toLocaleString("en-US", { timeZone: "America/Chicago" })}`}
         </p>
+      ) : null}
+      {card.scheduleError ? (
+        <p className="mt-3 rounded-2xl bg-bad px-3 py-2 text-sm font-semibold text-white" data-testid="schedule-error">
+          {card.scheduleError}
+        </p>
+      ) : null}
+      {card.currentStatus === "approved" || card.currentStatus === "scheduled" ? (
+        <button
+          type="button"
+          data-testid="move-back"
+          disabled={pending}
+          className="mt-3 min-h-11 w-full rounded-full border border-line font-semibold"
+          onClick={() => void moveBack()}
+        >
+          Move back to Inbox
+        </button>
+      ) : null}
+      {card.currentStatus === "approved" && (card.itemType === "post" || card.itemType === "reel") ? (
+        <div className="mt-3 flex flex-col gap-2" data-testid="schedule-override">
+          <button
+            type="button"
+            data-testid="schedule-now"
+            disabled={pending}
+            className="min-h-11 rounded-full bg-accent font-semibold text-white"
+            onClick={() => void schedule(true)}
+          >
+            Schedule now
+          </button>
+          <label className="text-sm font-semibold">
+            Pick a time
+            <span className="mt-1 flex gap-2">
+              <input type="date" value={pickDay} onChange={(event) => setPickDay(event.target.value)} className="min-h-11 flex-1 rounded-2xl border border-line px-3" />
+              <input type="time" value={pickTime} onChange={(event) => setPickTime(event.target.value)} className="min-h-11 rounded-2xl border border-line px-3" />
+            </span>
+          </label>
+          <button type="button" data-testid="schedule-picked" disabled={pending || !pickDay} className="min-h-11 rounded-full border border-line font-semibold" onClick={() => void schedule(false)}>
+            Schedule at this time
+          </button>
+        </div>
       ) : null}
       {card.editNote && (card.currentStatus === "needs_edits" || card.currentStatus === "edits_requested" || card.currentStatus === "denied") ? (
         <p className="mt-3 rounded-2xl bg-soft px-3 py-2 text-sm">

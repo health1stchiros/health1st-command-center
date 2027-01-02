@@ -1,6 +1,7 @@
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
+import { requireIdentity } from "@/cursor/identity";
 
 const TYPES: Record<string, string> = {
   ".jpeg": "image/jpeg",
@@ -11,6 +12,8 @@ const TYPES: Record<string, string> = {
 };
 
 export async function GET(request: Request, context: { params: Promise<{ file: string }> }) {
+  const identity = await requireIdentity(request);
+  if (identity instanceof Response) return identity;
   const { file } = await context.params;
   if (!/^[A-Za-z0-9._-]+$/.test(file)) return new NextResponse("Not found", { status: 404 });
   const ext = path.extname(file).toLowerCase();
@@ -42,7 +45,7 @@ export async function GET(request: Request, context: { params: Promise<{ file: s
         "Content-Length": String(slice.length),
         "Content-Range": `bytes ${start}-${safeEnd}/${size}`,
         "Accept-Ranges": "bytes",
-        "Cache-Control": "public, max-age=3600",
+        "Cache-Control": "private, no-store",
       },
     });
   }
@@ -53,7 +56,7 @@ export async function GET(request: Request, context: { params: Promise<{ file: s
       "Content-Type": type,
       "Content-Length": String(size),
       "Accept-Ranges": "bytes",
-      "Cache-Control": "public, max-age=3600",
+      "Cache-Control": "private, no-store",
     },
   });
 }

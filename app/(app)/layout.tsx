@@ -6,6 +6,6 @@ export const dynamic = "force-dynamic";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   await requireStaffPage();
-  const inboxCount = await countNeedsReview();
+  const inboxCount = await countNeedsReview().catch(() => 0);
   return <Shell inboxCount={inboxCount}>{children}</Shell>;
 }

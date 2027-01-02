@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
@@ -80,6 +81,25 @@ export async function bootstrap() {
     const goals = await client.query(`select count(*)::int as n from "Goal"`);
     if (goals.rows[0].n === 0) seed(root);
     await ensureDecisionTable(client);
+    await client.query(`
+      insert into "Decision" ("id", "postKey", "title", "decision", "editNote", "itemType", "actorName", "decidedAt")
+      select
+        'unapprove-pin-about-us-20261231',
+        'pin-about-us',
+        '1. About Dr. Gina',
+        'unapprove',
+        'Moved back to the Inbox after an accidental approval. Content and media were kept.',
+        'post',
+        'Clinic team',
+        current_timestamp
+      where exists (
+        select 1 from "ReviewItem"
+        where "postKey" = 'pin-about-us' and "currentStatus" = 'needs_review'
+      )
+      and not exists (
+        select 1 from "Decision" where "id" = 'unapprove-pin-about-us-20261231'
+      )
+    `);
     await ensureDashboardTables(client);
     const ready = await client.query(`
       select
@@ -91,12 +111,89 @@ export async function bootstrap() {
       throw new Error("database is missing a required table after startup");
     }
     await client.query(`alter table "StudioReel" add column if not exists "notes" text`);
-    const { seedDec28 } = await import("./seed-dec28.mjs");
-    await seedDec28(client);
-    const { seedStudioPack } = await import("./seed-studio-pack.mjs");
-    await seedStudioPack(client);
-    const { seedInboxMedia } = await import("./seed-inbox-media.mjs");
-    await seedInboxMedia(client);
+    await client.query(`alter table "ReviewItem" add column if not exists "scheduledPlatforms" text`);
+    await client.query(`alter table "ReviewItem" add column if not exists "ghlPostIds" text`);
+    await client.query(`alter table "ReviewItem" add column if not exists "scheduleError" text`);
+    await client.query(`alter table "ReviewItem" add column if not exists "scheduleReason" text`);
+    await client.query(`alter table "ReviewItem" add column if not exists "purpose" text`);
+    await client.query(`alter table "ReviewItem" add column if not exists "authorityAngle" text`);
+    await client.query(`alter table "ReviewItem" add column if not exists "offer" text`);
+    await client.query(`alter table "ReviewItem" add column if not exists "needsFilming" boolean not null default false`);
+    await client.query(`alter table "ReviewItem" add column if not exists "filmingBrief" text`);
+    await client.query(`alter table "PostIdea" add column if not exists "kind" text not null default 'idea'`);
+    await client.query(`alter table "PostIdea" add column if not exists "link" text`);
+    await client.query(`alter table "PostIdea" add column if not exists "note" text`);
+    await client.query(`
+      create table if not exists "AppSetting" (
+        "id" text not null,
+        "value" text not null,
+        "updatedAt" timestamp(3) not null default current_timestamp,
+        constraint "AppSetting_pkey" primary key ("id")
+      )
+    `);
+    const signing = await client.query(`select "id" from "AppSetting" where "id" = 'webhook-signing-secret'`);
+    if (signing.rowCount === 0) {
+      await client.query(`insert into "AppSetting" ("id", "value", "updatedAt") values ('webhook-signing-secret', $1, current_timestamp)`, [
+        randomBytes(32).toString("hex"),
+      ]);
+    }
+    const mediaSigning = await client.query(`select "id" from "AppSetting" where "id" = 'media-signing-secret'`);
+    if (mediaSigning.rowCount === 0) {
+      await client.query(`insert into "AppSetting" ("id", "value", "updatedAt") values ('media-signing-secret', $1, current_timestamp)`, [
+        randomBytes(32).toString("hex"),
+      ]);
+    }
+    const { applyInboxUpgrade } = await import("./apply-inbox-upgrade.mjs");
+    await applyInboxUpgrade(client, root);
+    const { importNewsletters } = await import("./import-newsletters.mjs");
+    await importNewsletters(client, root);
+    const { applyGoalsUpdate } = await import("./apply-goals-update.mjs");
+    await applyGoalsUpdate(client, root);
+    await client.query(`
+      update "ReviewItem"
+      set "scheduleError" = null
+      where "scheduleError" like '%private key is not added%'
+    `);
+    await client.query(`
+      create table if not exists "ServerError" (
+        "id" text not null,
+        "route" text not null,
+        "method" text not null,
+        "message" text not null,
+        "stack" text not null,
+        "createdAt" timestamp(3) not null default current_timestamp,
+        constraint "ServerError_pkey" primary key ("id")
+      )
+    `);
+    await client.query(`create index if not exists "ServerError_createdAt_idx" on "ServerError"("createdAt")`);
+    await client.query(`
+      create table if not exists "PostIdea" (
+        "id" text not null,
+        "body" text not null,
+        "fromName" text not null,
+        "status" text not null default 'new',
+        "mediaMime" text,
+        "mediaBytes" bytea,
+        "createdAt" timestamp(3) not null default current_timestamp,
+        "updatedAt" timestamp(3) not null default current_timestamp,
+        constraint "PostIdea_pkey" primary key ("id")
+      )
+    `);
+    await client.query(`create index if not exists "PostIdea_status_idx" on "PostIdea"("status")`);
+    await client.query(`create index if not exists "PostIdea_createdAt_idx" on "PostIdea"("createdAt")`);
+    await hideStoredBookingKeys(client);
+    await runSeed("dec28", async () => {
+      const { seedDec28 } = await import("./seed-dec28.mjs");
+      await seedDec28(client);
+    });
+    await runSeed("studio pack", async () => {
+      const { seedStudioPack } = await import("./seed-studio-pack.mjs");
+      await seedStudioPack(client);
+    });
+    await runSeed("inbox media", async () => {
+      const { seedInboxMedia } = await import("./seed-inbox-media.mjs");
+      await seedInboxMedia(client);
+    });
     console.log("bootstrap: dec 28 drafts, studio pack, and inbox media ready");
   } finally {
     await client.query("select pg_advisory_unlock(7272741)").catch(() => undefined);
@@ -247,6 +344,25 @@ function seed(root) {
     env: process.env,
   });
   console.log("bootstrap: seeded sample rows");
+}
+
+async function runSeed(label, work) {
+  try {
+    await work();
+  } catch (error) {
+    console.error(`bootstrap: ${label} seed failed`, safeError(error));
+  }
+}
+
+async function hideStoredBookingKeys(client) {
+  const columns = ["caption", "notes", "googleCopy", "script", "cta", "hook"];
+  for (const column of columns) {
+    await client.query(
+      `update "ReviewItem"
+       set "${column}" = regexp_replace("${column}", 'https://portal\\.sked\\.life/new-patient\\?key=[A-Za-z0-9]+', '{{SKED_BOOKING_URL}}', 'g')
+       where "${column}" like '%portal.sked.life%'`,
+    );
+  }
 }
 
 const isDirectRun = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);

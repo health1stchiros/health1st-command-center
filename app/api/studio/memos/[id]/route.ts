@@ -1,3 +1,4 @@
+import { withWriteErrors } from "@/lib/server-error";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { clip } from "@/lib/guard";
@@ -20,7 +21,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   });
 }
 
-export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
+async function PATCHHandler(request: Request, context: { params: Promise<{ id: string }> }) {
   const viewer = await requireDashboard(request);
   if (viewer instanceof Response) return viewer;
   const { id } = await context.params;
@@ -33,10 +34,13 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   return NextResponse.json({ memo });
 }
 
-export async function DELETE(request: Request, context: { params: Promise<{ id: string }> }) {
+async function DELETEHandler(request: Request, context: { params: Promise<{ id: string }> }) {
   const viewer = await requireDashboard(request);
   if (viewer instanceof Response) return viewer;
   const { id } = await context.params;
   await prisma.studioMemo.delete({ where: { id } }).catch(() => null);
   return NextResponse.json({ ok: true });
 }
+
+export const PATCH = withWriteErrors("/api/studio/memos/[id]", "PATCH", PATCHHandler);
+export const DELETE = withWriteErrors("/api/studio/memos/[id]", "DELETE", DELETEHandler);

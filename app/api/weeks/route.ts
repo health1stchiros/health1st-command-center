@@ -1,9 +1,10 @@
+import { withWriteErrors } from "@/lib/server-error";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { clip } from "@/lib/guard";
 import { requireDashboard } from "@/lib/viewer";
 
-export async function POST(request: Request) {
+async function POSTHandler(request: Request) {
   const viewer = await requireDashboard(request);
   if (viewer instanceof Response) return viewer;
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
@@ -44,3 +45,5 @@ function dollars(value: unknown): number | null {
   const number = numberOrNull(value);
   return number == null ? null : number * 100;
 }
+
+export const POST = withWriteErrors("/api/weeks", "POST", POSTHandler);

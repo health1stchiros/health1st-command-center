@@ -2,6 +2,7 @@ import type { ReviewItem } from "@prisma/client";
 import { prisma } from "./prisma";
 import { clip } from "./guard";
 import { safeLink } from "./links";
+import { fillBooking } from "./booking";
 
 export type ReviewCard = {
   postKey: string;
@@ -33,6 +34,8 @@ export type ReviewCard = {
   progress: string | null;
   progressNote: string | null;
   scheduledFor: string | null;
+  scheduledPlatforms: string[];
+  scheduleError: string | null;
   link: string | null;
   cta: string | null;
   hashtags: string | null;
@@ -44,6 +47,12 @@ export type ReviewCard = {
   readiness: string | null;
   readinessNote: string | null;
   suggestedSchedule: string | null;
+  scheduleReason: string | null;
+  purpose: string | null;
+  authorityAngle: string | null;
+  offer: string | null;
+  needsFilming: boolean;
+  filmingBrief: string | null;
   isSample: boolean;
   complianceHold: boolean;
   teamUpdated: boolean;
@@ -64,9 +73,9 @@ export function toCard(item: ReviewItem): ReviewCard {
     format: item.format,
     platforms: parseStringArray(item.platforms),
     hook: item.hook,
-    caption: item.caption,
-    script: item.script,
-    notes: item.notes,
+    caption: fillBooking(item.caption),
+    script: fillBooking(item.script),
+    notes: fillBooking(item.notes),
     options: parseStringArray(item.optionsJson),
     currentStatus: item.currentStatus,
     destination: item.destination,
@@ -83,17 +92,25 @@ export function toCard(item: ReviewItem): ReviewCard {
     progress: item.progress,
     progressNote: item.progressNote,
     scheduledFor: item.scheduledFor,
+    scheduledPlatforms: parseStringArray(item.scheduledPlatforms ?? "[]"),
+    scheduleError: item.scheduleError,
     link: safeLink(item.link),
-    cta: item.cta,
+    cta: fillBooking(item.cta),
     hashtags: item.hashtags,
     audioNote: item.audioNote,
-    googleCopy: item.googleCopy,
+    googleCopy: fillBooking(item.googleCopy),
     badges: parseStringArray(item.badges ?? "[]"),
     canvaAlt: safeLink(item.canvaAlt),
     keyword: item.keyword,
     readiness: item.readiness,
     readinessNote: item.readinessNote,
     suggestedSchedule: item.suggestedSchedule,
+    scheduleReason: item.scheduleReason,
+    purpose: item.purpose,
+    authorityAngle: item.authorityAngle,
+    offer: item.offer,
+    needsFilming: item.needsFilming,
+    filmingBrief: item.filmingBrief,
     isSample: item.isSample,
     complianceHold: item.complianceHold,
     teamUpdated: item.teamUpdated,
@@ -113,7 +130,7 @@ export async function listCards(): Promise<ReviewCard[]> {
 
 export async function countNeedsReview(): Promise<number> {
   return prisma.reviewItem.count({
-    where: { incomplete: false, isSample: false, currentStatus: { in: ["needs_review", "edited"] } },
+    where: { incomplete: false, isSample: false, needsFilming: false, currentStatus: { in: ["needs_review", "edited"] } },
   });
 }
 
@@ -184,6 +201,11 @@ export async function upsertReviewItem(body: Body) {
     plannedTimeCt: pick(body, "planned_time_ct", existing?.plannedTimeCt ?? null, 8),
     series: pick(body, "series", existing?.series ?? null, 120),
     format: pick(body, "format", existing?.format ?? null, 40),
+    purpose: pick(body, "purpose", existing?.purpose ?? null, 40),
+    authorityAngle: pick(body, "authority_angle", existing?.authorityAngle ?? null, 300),
+    offer: pick(body, "offer", existing?.offer ?? null, 300),
+    needsFilming: boolPick(body, "needs_filming", existing?.needsFilming ?? false),
+    filmingBrief: pick(body, "filming_brief", existing?.filmingBrief ?? null, 4000),
     platforms: JSON.stringify(platforms),
     hook: pick(body, "hook", existing?.hook ?? null, 500),
     caption: pick(body, "caption", existing?.caption ?? null, 20000),
@@ -208,6 +230,8 @@ export async function upsertReviewItem(body: Body) {
     progressNote: versionBump ? null : existing?.progressNote ?? null,
     scheduledFor: versionBump ? null : existing?.scheduledFor ?? null,
     link: link.value,
+    cta: pick(body, "cta", existing?.cta ?? null, 500),
+    keyword: pick(body, "keyword", existing?.keyword ?? null, 80),
     isSample: boolPick(body, "is_sample", existing?.isSample ?? false),
     complianceHold: boolPick(body, "compliance_hold", existing?.complianceHold ?? false),
     teamUpdated: versionBump ? true : existing?.teamUpdated ?? false,

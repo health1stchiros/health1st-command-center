@@ -19,19 +19,35 @@ export type StudioIdea = { id: string; bank: string; title: string; body: string
 
 const HIPAA = "No patients on camera without signed consent, and no health details.";
 
-const SECTIONS = ["Record", "Together", "Photos", "Library", "Voice", "Banks"] as const;
+const SECTIONS = ["Record", "Together", "Photos", "Library", "Voice", "Banks", "Ideas"] as const;
+
+export type PostIdea = {
+  id: string;
+  kind?: string;
+  body: string;
+  link?: string | null;
+  note?: string | null;
+  fromName: string;
+  status: string;
+  mediaMime: string | null;
+};
+export type FilmingPrompt = { postKey: string; title: string; filmingBrief: string | null; assignee: string | null; format: string | null };
 
 export function StudioBoard({
   reels,
   assets,
   memos,
   ideas,
+  postIdeas,
+  filming,
   initialReel,
 }: {
   reels: StudioReel[];
   assets: StudioAsset[];
   memos: StudioMemo[];
   ideas: StudioIdea[];
+  postIdeas: PostIdea[];
+  filming: FilmingPrompt[];
   initialReel?: string;
 }) {
   const router = useRouter();
@@ -152,6 +168,32 @@ export function StudioBoard({
       {section === "Record" ? (
         <section className="space-y-3">
           <h2 className="font-serif text-2xl">Talking reels, record now</h2>
+          {filming.length ? (
+            <section className="space-y-3" data-testid="filming-prompts">
+              <h3 className="font-serif text-xl">Needs filming</h3>
+              <p className="text-sm text-muted">These drafts are for Dr. Gina or Raquel to film. They are not ready to post.</p>
+              {filming.map((item) => (
+                <article key={item.postKey} className="rounded-card border border-line bg-card p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted">{item.assignee || "Dr. Gina or Raquel"}</p>
+                  <h4 className="font-serif text-xl">{item.title}</h4>
+                  {item.format ? <p className="mt-1 text-sm text-muted">{item.format}</p> : null}
+                  <p className="mt-2 whitespace-pre-wrap text-sm leading-6">{item.filmingBrief || "Shot list, who is on camera, and the lines still need to be written."}</p>
+                  <button
+                    type="button"
+                    className="mt-3 min-h-11 rounded-full bg-accent px-4 text-sm font-semibold text-white"
+                    onClick={() =>
+                      void fetch(`/api/review/items/${encodeURIComponent(item.postKey)}/filmed`, { method: "POST" }).then((response) => {
+                        setMessage(response.ok ? "Marked filmed. It is back in the Inbox." : "Could not mark that filmed.");
+                        router.refresh();
+                      })
+                    }
+                  >
+                    Mark filmed
+                  </button>
+                </article>
+              ))}
+            </section>
+          ) : null}
           {reels.map((reel) => {
             const notes = readNotes(reel.notes);
             return (
@@ -224,6 +266,8 @@ export function StudioBoard({
       ) : null}
 
       {section === "Voice" ? <Voice memos={memos} onRecord={recordMemo} onChanged={() => router.refresh()} /> : null}
+
+      {section === "Ideas" ? <PostIdeas ideas={postIdeas} onChanged={() => router.refresh()} onMessage={setMessage} /> : null}
 
       {section === "Banks" ? (
         <Banks
@@ -416,6 +460,155 @@ function Banks({
             <button type="button" className="min-h-11 rounded-full border border-line px-4 text-sm font-semibold" onClick={() => void onSave(idea.title, idea.body)}>
               Save as reel
             </button>
+          </div>
+        </article>
+      ))}
+    </section>
+  );
+}
+
+const STATUS_LABEL: Record<string, string> = { new: "New", in_progress: "In progress", drafted: "Drafted" };
+
+function PostIdeas({
+  ideas,
+  onChanged,
+  onMessage,
+}: {
+  ideas: PostIdea[];
+  onChanged: () => void;
+  onMessage: (message: string) => void;
+}) {
+  const [body, setBody] = useState("");
+  const [fromName, setFromName] = useState("Dr. Gina");
+  const [file, setFile] = useState<File | null>(null);
+  const [link, setLink] = useState("");
+  const [note, setNote] = useState("");
+  const [likedFile, setLikedFile] = useState<File | null>(null);
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    const form = new FormData();
+    form.set("kind", "idea");
+    form.set("body", body);
+    form.set("fromName", fromName);
+    if (file) form.set("file", file);
+    const response = await fetch("/api/studio/post-ideas", { method: "POST", body: form });
+    const payload = (await response.json().catch(() => null)) as { error?: string } | null;
+    if (!response.ok) {
+      onMessage(payload?.error || "Could not save that idea.");
+      return;
+    }
+    setBody("");
+    setFile(null);
+    onMessage("Idea saved.");
+    onChanged();
+  }
+
+  async function setStatus(id: string, status: string) {
+    const response = await fetch("/api/studio/post-ideas", {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ id, status }),
+    });
+    if (!response.ok) onMessage("Could not update that idea.");
+    onChanged();
+  }
+
+  return (
+    <section className="space-y-3" data-testid="post-ideas">
+      <h2 className="font-serif text-2xl">Post Ideas</h2>
+      <form className="space-y-3 rounded-card border border-line bg-card p-4" onSubmit={(event) => void submit(event)}>
+        <label className="block text-sm font-semibold">
+          Idea
+          <textarea value={body} onChange={(event) => setBody(event.target.value)} className="mt-1 w-full rounded-2xl border border-line p-3" rows={4} />
+        </label>
+        <label className="block text-sm font-semibold">
+          From
+          <select value={fromName} onChange={(event) => setFromName(event.target.value)} className="mt-1 min-h-11 w-full rounded-2xl border border-line bg-card px-3">
+            <option>Dr. Gina</option>
+            <option>Raquel</option>
+          </select>
+        </label>
+        <label className="block text-sm font-semibold">
+          Photo or video, optional
+          <input type="file" accept="image/*,video/*" className="mt-1 block w-full text-sm" onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
+        </label>
+        <button type="submit" className="min-h-11 w-full rounded-full bg-accent font-semibold text-white">
+          Save idea
+        </button>
+      </form>
+      <form
+        className="space-y-3 rounded-card border border-line bg-card p-4"
+        data-testid="liked-post"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const form = new FormData();
+          form.set("kind", "liked");
+          form.set("fromName", fromName);
+          form.set("link", link);
+          form.set("note", note);
+          form.set("body", note || "Liked post");
+          if (likedFile) form.set("file", likedFile);
+          void fetch("/api/studio/post-ideas", { method: "POST", body: form }).then(async (response) => {
+            const payload = (await response.json().catch(() => null)) as { error?: string } | null;
+            if (!response.ok) {
+              onMessage(payload?.error || "Could not save that post.");
+              return;
+            }
+            setLink("");
+            setNote("");
+            setLikedFile(null);
+            onMessage("Liked post saved.");
+            onChanged();
+          });
+        }}
+      >
+        <h3 className="font-serif text-xl">Post we like</h3>
+        <label className="block text-sm font-semibold">
+          Instagram, TikTok, or Facebook link
+          <input value={link} onChange={(event) => setLink(event.target.value)} className="mt-1 min-h-11 w-full rounded-2xl border border-line px-3" />
+        </label>
+        <label className="block text-sm font-semibold">
+          Screenshot or video
+          <input type="file" accept="image/*,video/*" className="mt-1 block w-full text-sm" onChange={(event) => setLikedFile(event.target.files?.[0] ?? null)} />
+        </label>
+        <label className="block text-sm font-semibold">
+          Note, optional
+          <textarea value={note} onChange={(event) => setNote(event.target.value)} className="mt-1 w-full rounded-2xl border border-line p-3" rows={3} />
+        </label>
+        <button type="submit" className="min-h-11 w-full rounded-full border border-line font-semibold">
+          Save liked post
+        </button>
+      </form>
+      {ideas.length === 0 ? <p className="text-sm text-muted">No post ideas yet.</p> : null}
+      {ideas.map((idea) => (
+        <article key={idea.id} className="rounded-card border border-line bg-card p-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+            {idea.fromName} · {STATUS_LABEL[idea.status] || idea.status}
+          </p>
+          <p className="mt-2 whitespace-pre-wrap text-sm leading-6">{idea.body}</p>
+          {idea.link ? (
+            <a className="mt-2 block text-sm font-semibold text-accent" href={idea.link}>
+              {idea.link}
+            </a>
+          ) : null}
+          {idea.note && idea.note !== idea.body ? <p className="mt-1 text-sm text-muted">{idea.note}</p> : null}
+          {idea.mediaMime?.startsWith("video/") ? (
+            <video className="mt-2 w-full rounded-2xl" src={`/api/studio/post-ideas/${idea.id}`} controls />
+          ) : idea.mediaMime ? (
+            <img className="mt-2 max-h-64 rounded-2xl" src={`/api/studio/post-ideas/${idea.id}`} alt="" />
+          ) : null}
+          <div className="mt-2 flex flex-wrap gap-2">
+            {(["new", "in_progress", "drafted"] as const).map((status) => (
+              <button
+                key={status}
+                type="button"
+                className={`min-h-11 rounded-full px-3 text-sm font-semibold ${idea.status === status ? "bg-accent text-white" : "border border-line"}`}
+                onClick={() => void setStatus(idea.id, status)}
+              >
+                {STATUS_LABEL[status]}
+              </button>
+            ))}
           </div>
         </article>
       ))}

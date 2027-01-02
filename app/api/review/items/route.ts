@@ -1,3 +1,4 @@
+import { withWriteErrors } from "@/lib/server-error";
 import { NextResponse } from "next/server";
 import { apiKeyOk, bearer, rejectsHealthFields } from "@/lib/guard";
 import { listCards, upsertReviewItem } from "@/lib/review";
@@ -13,7 +14,7 @@ export async function GET(request: Request) {
   return NextResponse.json({ items });
 }
 
-export async function POST(request: Request) {
+async function POSTHandler(request: Request) {
   if (!authorized(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const length = Number(request.headers.get("content-length") || 0);
   if (length > 200_000) return NextResponse.json({ error: "Payload too large" }, { status: 413 });
@@ -26,3 +27,5 @@ export async function POST(request: Request) {
   if ("error" in result) return NextResponse.json({ error: result.error }, { status: result.status });
   return NextResponse.json({ item: result.item }, { status: result.status });
 }
+
+export const POST = withWriteErrors("/api/review/items", "POST", POSTHandler);

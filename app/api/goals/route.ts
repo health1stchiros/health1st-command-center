@@ -1,3 +1,4 @@
+import { withWriteErrors } from "@/lib/server-error";
 import { NextResponse } from "next/server";
 import { clip } from "@/lib/guard";
 import { prisma } from "@/lib/prisma";
@@ -19,7 +20,7 @@ export async function GET(request: Request) {
   });
 }
 
-export async function POST(request: Request) {
+async function POSTHandler(request: Request) {
   const viewer = await requireDashboard(request);
   if (viewer instanceof Response) return viewer;
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
@@ -46,3 +47,5 @@ export async function POST(request: Request) {
     : await prisma.goal.create({ data: { key, startValue: 0, ...data } });
   return NextResponse.json({ goal: { key: goal.key, title: goal.title, current: goal.manualCurrent, target: goal.target } });
 }
+
+export const POST = withWriteErrors("/api/goals", "POST", POSTHandler);

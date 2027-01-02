@@ -1,3 +1,4 @@
+import { withWriteErrors } from "@/lib/server-error";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { fileName } from "@/lib/media";
@@ -19,10 +20,12 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   });
 }
 
-export async function DELETE(request: Request, context: { params: Promise<{ id: string }> }) {
+async function DELETEHandler(request: Request, context: { params: Promise<{ id: string }> }) {
   const viewer = await requireDashboard(request);
   if (viewer instanceof Response) return viewer;
   const { id } = await context.params;
   await prisma.studioAsset.delete({ where: { id } }).catch(() => null);
   return NextResponse.json({ ok: true });
 }
+
+export const DELETE = withWriteErrors("/api/studio/assets/[id]", "DELETE", DELETEHandler);

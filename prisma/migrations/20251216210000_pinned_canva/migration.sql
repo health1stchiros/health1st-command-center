@@ -96,7 +96,7 @@ update "ReviewItem" set
 🏡 Family chiropractic for newborns to grandparents · 🤰👶 prenatal + pediatric care
 📊 INSiGHT nerve scans, so you and Dr. Gina can get to the why and build a plan around your goals
 ♨️ Sunlighten infrared sauna + 🌊 SoftWave therapy, all under one roof
-New-patient VIP self-pay $149 (a $249 value). Book at https://portal.sked.life/new-patient?key=295b8388573c58189c46526f3f23133b95ddc43b6c3b23c93befc35e8fbd6f1d (link in bio). Learn more at health1stchiros.com/new-patients, or call 651-455-5463.
+New-patient VIP self-pay $149 (a $249 value). Book at {{SKED_BOOKING_URL}} (link in bio). Learn more at health1stchiros.com/new-patients, or call 651-455-5463.
 
 👇 Comment FIRST and we'll send you what to expect at your first visit.
 
@@ -108,7 +108,7 @@ Health 1st Chiropractic & Wellness Center · 2922 Upper 55th St. E, Inver Grove 
 
 Family, prenatal and pediatric chiropractic, INSiGHT nerve scans, a Sunlighten infrared sauna and SoftWave therapy, all under one roof.
 
-New-patient VIP self-pay $149 (a $249 value). Book at https://portal.sked.life/new-patient?key=295b8388573c58189c46526f3f23133b95ddc43b6c3b23c93befc35e8fbd6f1d, or tap Call now to get on the schedule. Learn more at health1stchiros.com/new-patients.
+New-patient VIP self-pay $149 (a $249 value). Book at {{SKED_BOOKING_URL}}, or tap Call now to get on the schedule. Learn more at health1stchiros.com/new-patients.
 
 Health 1st Chiropractic & Wellness Center · 2922 Upper 55th St. E, Inver Grove Heights, MN 55076$g$,
   "badges" = '["Patient photo needs a signed release (slides 1, 2, 3 and 5)","Brand check pending (COO)"]',

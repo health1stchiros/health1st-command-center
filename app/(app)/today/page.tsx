@@ -6,10 +6,12 @@ import { RememberedName } from "@/components/remembered-name";
 import { SwipeDeck } from "@/components/swipe-deck";
 import { readFollowUps } from "@/lib/ghl";
 import { prisma } from "@/lib/prisma";
+import { applyGoalsUpdateOnLoad } from "@/lib/goals-update";
+import { countNeedsGina } from "@/lib/newsletter";
 import { countNeedsReview, listCards } from "@/lib/review";
 import { buildStand, type GoalRow, type MilestoneRow, type WeekRow } from "@/lib/stand";
 import { safeLink } from "@/lib/links";
-import { ageLabel, formatLong, formatShort, formatTimeCt, greeting, mondayOnOrBefore, todayChicago } from "@/lib/time";
+import { addIsoDays, ageLabel, formatLong, formatShort, formatTimeCt, formatWhen, greeting, mondayOnOrBefore, todayChicago } from "@/lib/time";
 import { CLOSING_ITEMS, closeLabel, isOpenDay, openDayLabel, recentOpenDays } from "@/lib/closing";
 import { requireStaffPage } from "@/lib/auth";
 import { viewerLabel } from "@/lib/viewer";
@@ -18,12 +20,17 @@ export const metadata = { title: "Dashboard" };
 
 export default async function TodayPage() {
   await requireStaffPage();
+  await applyGoalsUpdateOnLoad();
   const viewer = await viewerLabel();
   const today = todayChicago();
+  const weekStart = mondayOnOrBefore(today);
+  const thisWeekEnd = addIsoDays(weekStart, 6);
+  const nextWeekEnd = addIsoDays(weekStart, 13);
   const historyDays = recentOpenDays(today, 7, false);
   const closingDays = isOpenDay(today) ? [today, ...historyDays] : historyDays;
-  const [waitingCount, openQuestions, cards, briefing, weeks, goals, milestones, followUps, ginaTasks, decisions, deskTodos, closingChecks, sopItems] = await Promise.all([
+  const [waitingCount, newsletterCount, openQuestions, cards, briefing, weeks, goals, milestones, followUps, ginaTasks, decisions, deskTodos, closingChecks, sopItems] = await Promise.all([
     countNeedsReview(),
+    countNeedsGina().catch(() => 0),
     prisma.reviewItem.count({ where: { itemType: "question", currentStatus: "needs_review", incomplete: false } }),
     listCards(),
     prisma.briefing.findUnique({ where: { id: "latest" } }),
@@ -37,6 +44,11 @@ export default async function TodayPage() {
     prisma.closingCheck.findMany({ where: { day: { in: closingDays } } }),
     prisma.sopItem.findMany({ orderBy: { sortOrder: "asc" } }),
   ]);
+  const scheduled = cards.filter((card) => {
+    if (card.currentStatus !== "scheduled" || !card.scheduledFor) return false;
+    const day = todayChicago(new Date(card.scheduledFor));
+    return day >= weekStart && day <= nextWeekEnd;
+  });
   const stale = cards.filter((card) => {
     if (card.currentStatus !== "approved" || !card.approvedAt) return false;
     if (card.progress && card.progress !== "approved") return false;
@@ -60,7 +72,7 @@ export default async function TodayPage() {
     },
     ...sections.map((section) => ({ title: section.title, body: section.body })),
   ];
-  const reviewPosts = cards.filter((card) => !card.isSample && !card.incomplete && (card.currentStatus === "needs_review" || card.currentStatus === "edited"));
+  const reviewPosts = cards.filter((card) => !card.isSample && !card.incomplete && !card.needsFilming && (card.currentStatus === "needs_review" || card.currentStatus === "edited"));
   const firstName = viewer.name.split(" ")[0];
 
   return (
@@ -84,6 +96,11 @@ export default async function TodayPage() {
         <p className="font-serif text-2xl">{waitingCount ? `${waitingCount} waiting for you` : "Inbox is clear"}</p>
         <p className="mt-1 text-sm">Open Inbox to approve posts one at a time.</p>
       </Link>
+      <Link href="/newsletter?status=needs_gina" className="mb-3 block rounded-card border border-line bg-card p-4 shadow-card" data-testid="today-newsletter">
+        <p className="font-serif text-2xl">{newsletterCount ? `${newsletterCount} Needs Dr. Gina` : "No newsletters waiting on Dr. Gina"}</p>
+        <p className="mt-1 text-sm">Open Newsletter to review the letters.</p>
+      </Link>
+      <ScheduledCard items={scheduled} thisWeekEnd={thisWeekEnd} />
       <FollowUpLists
         data={followUps}
         film={ginaTasks.filter((task) => task.kind === "film").map((task) => ({ id: task.id, title: task.title, reelKey: task.reelKey, status: task.status }))}
@@ -271,6 +288,53 @@ function toWeek(row: {
   note: string | null;
 }): WeekRow {
   return row;
+}
+
+function ScheduledCard({
+  items,
+  thisWeekEnd,
+}: {
+  items: { postKey: string; title: string; scheduledFor: string | null; scheduledPlatforms: string[] }[];
+  thisWeekEnd: string;
+}) {
+  const thisWeek = items.filter((item) => item.scheduledFor && todayChicago(new Date(item.scheduledFor)) <= thisWeekEnd);
+  const nextWeek = items.filter((item) => item.scheduledFor && todayChicago(new Date(item.scheduledFor)) > thisWeekEnd);
+  return (
+    <section className="mb-3 rounded-card border border-line bg-card p-4 shadow-card" data-testid="today-scheduled">
+      <h2 className="font-serif text-2xl">Scheduled posts</h2>
+      <ScheduleGroup label="This week" items={thisWeek} />
+      <ScheduleGroup label="Next week" items={nextWeek} />
+    </section>
+  );
+}
+
+function ScheduleGroup({
+  label,
+  items,
+}: {
+  label: string;
+  items: { postKey: string; title: string; scheduledFor: string | null; scheduledPlatforms: string[] }[];
+}) {
+  return (
+    <div className="mt-3">
+      <p className="text-sm font-semibold">{label}</p>
+      {items.length === 0 ? <p className="mt-1 text-sm text-muted">Nothing scheduled.</p> : null}
+      <ul className="mt-1 flex flex-col gap-2">
+        {items.map((item) => (
+          <li key={item.postKey} className="text-sm">
+            <Link href={`/inbox?item=${encodeURIComponent(item.postKey)}`} className="font-semibold text-accent-deep">
+              {item.title}
+            </Link>
+            <span className="text-muted">
+              {" "}
+              · {item.scheduledFor ? formatWhen(new Date(item.scheduledFor)) : ""}
+              {item.scheduledPlatforms.length ? ` · ${item.scheduledPlatforms.join(", ")}` : ""}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
 function toGoal(row: {

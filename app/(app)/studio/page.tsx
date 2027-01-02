@@ -9,7 +9,7 @@ export const metadata = { title: "Studio" };
 export default async function StudioPage({ searchParams }: { searchParams: Promise<{ reel?: string }> }) {
   const params = await searchParams;
   await requireStaffPage();
-  const [reels, assets, memos, ideas] = await Promise.all([
+  const [reels, assets, memos, ideas, postIdeas, filming] = await Promise.all([
     prisma.studioReel.findMany({ orderBy: [{ sortOrder: "asc" }, { title: "asc" }] }),
     prisma.studioAsset.findMany({
       orderBy: { createdAt: "desc" },
@@ -20,6 +20,15 @@ export default async function StudioPage({ searchParams }: { searchParams: Promi
       select: { id: true, title: true, idea: true, mime: true },
     }),
     prisma.studioIdea.findMany({ orderBy: { createdAt: "desc" } }),
+    prisma.postIdea.findMany({
+      orderBy: { createdAt: "desc" },
+      select: { id: true, kind: true, body: true, link: true, note: true, fromName: true, status: true, mediaMime: true },
+    }),
+    prisma.reviewItem.findMany({
+      where: { needsFilming: true, isSample: false, currentStatus: { in: ["needs_review", "edited", "needs_edits"] } },
+      orderBy: { updatedAt: "desc" },
+      select: { postKey: true, title: true, filmingBrief: true, assignee: true, format: true },
+    }),
   ]);
 
   return (
@@ -34,6 +43,8 @@ export default async function StudioPage({ searchParams }: { searchParams: Promi
         assets={assets}
         memos={memos}
         ideas={ideas}
+        postIdeas={postIdeas}
+        filming={filming}
         initialReel={params.reel}
       />
     </>

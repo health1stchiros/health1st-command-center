@@ -1,8 +1,9 @@
+import { withWriteErrors } from "@/lib/server-error";
 import { NextResponse } from "next/server";
 import { verifyPushSignature } from "@/lib/decisions";
 import { prisma } from "@/lib/prisma";
 
-export async function POST(request: Request) {
+async function POSTHandler(request: Request) {
   const raw = await request.text();
   const header = request.headers.get("x-hh-signature") || "";
   const secret = process.env.DECISION_PUSH_SECRET || "";
@@ -20,3 +21,5 @@ export async function POST(request: Request) {
   }
   return NextResponse.json({ ok: true, stub: true, matched });
 }
+
+export const POST = withWriteErrors("/api/hooks/decision", "POST", POSTHandler);

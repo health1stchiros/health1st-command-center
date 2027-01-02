@@ -46,6 +46,9 @@ model ReviewItem {
   progress        String?
   progressNote    String?
   scheduledFor    String?
+  scheduledPlatforms String?
+  ghlPostIds      String?
+  scheduleError   String?
   link            String?
   cta             String?
   hashtags        String?
@@ -57,6 +60,12 @@ model ReviewItem {
   readiness       String?
   readinessNote   String?
   suggestedSchedule String?
+  scheduleReason  String?
+  purpose         String?
+  authorityAngle  String?
+  offer           String?
+  needsFilming    Boolean   @default(false)
+  filmingBrief    String?
   isSample        Boolean   @default(false)
   complianceHold  Boolean   @default(false)
   teamUpdated     Boolean   @default(false)
@@ -193,6 +202,23 @@ model StudioMemo {
   createdAt DateTime @default(now())
 }
 
+model PostIdea {
+  id         String   @id @default(cuid())
+  kind       String   @default("idea")
+  body       String
+  link       String?
+  note       String?
+  fromName   String
+  status     String   @default("new")
+  mediaMime  String?
+  mediaBytes Bytes?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}
+
 model StudioIdea {
   id        String   @id @default(cuid())
   bank      String
@@ -283,6 +309,58 @@ model DeskTodo {
   done      Boolean  @default(false)
   sortOrder Int
   createdAt DateTime @default(now())
+}
+
+model ServerError {
+  id        String   @id @default(cuid())
+  route     String
+  method    String
+  message   String
+  stack     String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model Newsletter {
+  id           String   @id
+  subject      String
+  previewText  String   @default("")
+  status       String   @default("draft")
+  ginaNote     String   @default("")
+  healthTip    String   @default("")
+  events       String   @default("")
+  offerCta     String   @default("")
+  foundations  String   @default("")
+  bodyHtml     String   @default("")
+  bodyText     String   @default("")
+  imageUrls    String   @default("[]")
+  editComment  String?
+  version      Int      @default(1)
+  month        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([status])
+}
+
+model NewsletterVersion {
+  id           String   @id @default(cuid())
+  newsletterId String
+  version      Int
+  subject      String
+  previewText  String
+  snapshotJson String
+  createdBy    String
+  createdAt    DateTime @default(now())
+
+  @@index([newsletterId])
+}
+
+model AppSetting {
+  id        String   @id
+  value     String
+  updatedAt DateTime @updatedAt
 }
 
 model DecisionPrompt {
